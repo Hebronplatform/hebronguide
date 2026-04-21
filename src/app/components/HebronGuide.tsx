@@ -2,14 +2,14 @@
  * HebronGuide - Seattle 정착 가이드 PWA
  *
  * ══ DESIGN SYSTEM ══════════════════════════════════════════
- * Background:  #0d1117
- * Surface:     #161b22
- * Surface-2:   #1c2128
+ * Background:  #f5f7f4
+ * Surface:     #ffffff
+ * Surface-2:   #eef1ee
  * Gold accent: #C9A227
- * Mint accent: #6EE7B7
- * Text-1:      #ECFDF5
- * Text-2:      rgba(236,253,245,0.65)
- * Text-3:      rgba(167,243,208,0.55)
+ * Mint accent: #2d7a5a (dark mint for light bg)
+ * Text-1:      #1a2e1e
+ * Text-2:      #6b7f6b
+ * Text-3:      #4a6741
  *
  * Tab structure (v2):
  *   🏠 홈   | 🛬 정착  | ⛪ 교회  | 🍽️ 맛집  | 🌆 탐방  | 🆘 도움
@@ -38,7 +38,7 @@ import {
    TOKENS
 ───────────────────────────────────────── */
 const GOLD = "#C9A227";
-const MINT = "#6EE7B7";
+const MINT = "#2d7a5a";
 
 /* ─────────────────────────────────────────
    ICON COMPONENT
@@ -98,7 +98,7 @@ function DualClock() {
   return (
     <div
       style={{
-        background: "linear-gradient(135deg, rgba(201,162,39,0.07) 0%, rgba(110,231,183,0.05) 100%)",
+        background: "linear-gradient(135deg, rgba(201,162,39,0.07) 0%, rgba(45,122,90,0.05) 100%)",
         border: "1px solid rgba(201,162,39,0.18)",
         borderRadius: 14,
         padding: "10px 14px",
@@ -108,41 +108,41 @@ function DualClock() {
       }}
     >
       {/* Seattle */}
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2, paddingRight: 12, borderRight: "1px solid rgba(255,255,255,0.08)" }}>
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2, paddingRight: 12, borderRight: "1px solid rgba(0,0,0,0.08)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
           <span style={{ fontSize: 11 }}>🇺🇸</span>
           <span style={{ fontFamily: "Manrope,sans-serif", fontWeight: 700, fontSize: 9, color: GOLD, letterSpacing: "0.6px", textTransform: "uppercase" }}>
             {label.seattle}
           </span>
         </div>
-        <div style={{ fontFamily: "Manrope,sans-serif", fontWeight: 800, fontSize: 15, color: "#ECFDF5", letterSpacing: "-0.3px", lineHeight: 1 }}>
+        <div style={{ fontFamily: "Manrope,sans-serif", fontWeight: 800, fontSize: 15, color: "#1a2e1e", letterSpacing: "-0.3px", lineHeight: 1 }}>
           {seattleTime}
         </div>
-        <div style={{ fontFamily: "Manrope,sans-serif", fontSize: 9, color: "rgba(167,243,208,0.5)" }}>
+        <div style={{ fontFamily: "Manrope,sans-serif", fontSize: 9, color: "#6b7f6b" }}>
           {seattleDate}
         </div>
       </div>
 
       {/* 시차 */}
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "0 10px", gap: 1 }}>
-        <span style={{ fontFamily: "Manrope,sans-serif", fontWeight: 700, fontSize: 8, color: "rgba(255,255,255,0.22)", letterSpacing: "0.4px" }}>
+        <span style={{ fontFamily: "Manrope,sans-serif", fontWeight: 700, fontSize: 8, color: "rgba(0,0,0,0.22)", letterSpacing: "0.4px" }}>
           {lang === "ko" ? "시차" : "GAP"}
         </span>
         <span style={{ fontFamily: "Manrope,sans-serif", fontWeight: 800, fontSize: 11, color: MINT }}>+17h</span>
       </div>
 
       {/* Korea */}
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2, paddingLeft: 12, borderLeft: "1px solid rgba(255,255,255,0.08)" }}>
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2, paddingLeft: 12, borderLeft: "1px solid rgba(0,0,0,0.08)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
           <span style={{ fontSize: 11 }}>🇰🇷</span>
           <span style={{ fontFamily: "Manrope,sans-serif", fontWeight: 700, fontSize: 9, color: MINT, letterSpacing: "0.6px", textTransform: "uppercase" }}>
             {label.korea}
           </span>
         </div>
-        <div style={{ fontFamily: "Manrope,sans-serif", fontWeight: 800, fontSize: 15, color: "#ECFDF5", letterSpacing: "-0.3px", lineHeight: 1 }}>
+        <div style={{ fontFamily: "Manrope,sans-serif", fontWeight: 800, fontSize: 15, color: "#1a2e1e", letterSpacing: "-0.3px", lineHeight: 1 }}>
           {koreaTime}
         </div>
-        <div style={{ fontFamily: "Manrope,sans-serif", fontSize: 9, color: "rgba(167,243,208,0.5)" }}>
+        <div style={{ fontFamily: "Manrope,sans-serif", fontSize: 9, color: "#6b7f6b" }}>
           {koreaDate}
         </div>
       </div>
@@ -156,7 +156,7 @@ function DualClock() {
 function SectionDivider() {
   return (
     <div className="w-full h-px my-1" style={{
-      background: "linear-gradient(90deg, transparent 0%, rgba(110,231,183,0.15) 30%, rgba(201,162,39,0.2) 60%, transparent 100%)"
+      background: "linear-gradient(90deg, transparent 0%, rgba(45,122,90,0.15) 30%, rgba(201,162,39,0.2) 60%, transparent 100%)"
     }} />
   );
 }
@@ -168,15 +168,15 @@ interface StatCardProps { label: string; value: string; icon?: React.ReactNode; 
 function StatCard({ label, value, icon }: StatCardProps) {
   return (
     <div className="relative rounded-[16px] p-[16px] flex flex-col gap-[6px] transition-all duration-200 hover:scale-105" style={{
-      background: "rgba(255,255,255,0.06)",
+      background: "rgba(0,0,0,0.06)",
       backdropFilter: "blur(12px)",
       WebkitBackdropFilter: "blur(12px)",
-      border: "1px solid rgba(255,255,255,0.1)",
-      boxShadow: "0 4px 24px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.08)"
+      border: "1px solid rgba(0,0,0,0.10)",
+      boxShadow: "0 4px 24px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.6)"
     }}>
-      <span className="uppercase tracking-[0.6px]" style={{ color: "rgba(167,243,208,0.65)", fontFamily: "Manrope,sans-serif", fontWeight: 700, fontSize: 9 }}>{label}</span>
+      <span className="uppercase tracking-[0.6px]" style={{ color: "#4a6741", fontFamily: "Manrope,sans-serif", fontWeight: 700, fontSize: 9 }}>{label}</span>
       <div className="flex items-end gap-[5px]">
-        <span style={{ color: "#ECFDF5", fontFamily: "Manrope,sans-serif", fontWeight: 700, fontSize: 22, lineHeight: 1 }}>{value}</span>
+        <span style={{ color: "#1a2e1e", fontFamily: "Manrope,sans-serif", fontWeight: 700, fontSize: 22, lineHeight: 1 }}>{value}</span>
         {icon && <span className="mb-[2px]">{icon}</span>}
       </div>
     </div>
@@ -244,16 +244,16 @@ function CategoryItem({ label, pathKey, vb, active = false, onClick }: CategoryI
     <button onClick={onClick} className="flex flex-col items-center gap-[8px] cursor-pointer border-0 bg-transparent p-0 hover:scale-105 transition-transform duration-200">
       <div className="flex items-center justify-center" style={{
         width: 60, height: 60, borderRadius: 18,
-        background: active ? "rgba(110,231,183,0.12)" : "#1c2128",
-        boxShadow: active ? `0 0 0 1.5px ${MINT}, 0 4px 12px rgba(0,0,0,0.3)` : "0 2px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.04)",
-        border: active ? `1.5px solid ${MINT}` : "1px solid rgba(255,255,255,0.06)",
+        background: active ? "rgba(45,122,90,0.12)" : "#eef1ee",
+        boxShadow: active ? `0 0 0 1.5px ${MINT}, 0 4px 12px rgba(0,0,0,0.1)` : "0 2px 8px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.8)",
+        border: active ? `1.5px solid ${MINT}` : "1px solid rgba(0,0,0,0.08)",
         transition: "all 0.2s ease"
       }}>
         <div style={{ width: 24, height: 24 }}>
-          <IconBox pathKey={pathKey} vb={vb} fill={active ? MINT : "rgba(110,231,183,0.75)"} />
+          <IconBox pathKey={pathKey} vb={vb} fill={active ? MINT : "#4a6741"} />
         </div>
       </div>
-      <span style={{ fontFamily: "Manrope,sans-serif", fontWeight: 600, fontSize: 11, color: active ? MINT : "rgba(236,253,245,0.65)", transition: "color 0.2s ease" }}>
+      <span style={{ fontFamily: "Manrope,sans-serif", fontWeight: 600, fontSize: 11, color: active ? MINT : "#6b7f6b", transition: "color 0.2s ease" }}>
         {label}
       </span>
     </button>
@@ -269,11 +269,11 @@ function SettleFirstSection() {
     <section className="flex flex-col gap-[20px]">
       <div className="flex items-center gap-[10px]">
         <div className="pl-[12px]" style={{ borderLeft: `3px solid ${GOLD}` }}>
-          <h2 className="m-0" style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 20, letterSpacing: "-0.5px", color: "#ECFDF5" }}>
+          <h2 className="m-0" style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 20, letterSpacing: "-0.5px", color: "#1a2e1e" }}>
             {t("settle.title")}
           </h2>
         </div>
-        <div className="px-[10px] py-[3px] rounded-[10px]" style={{ border: `1px solid rgba(110,231,183,0.3)`, background: "rgba(110,231,183,0.06)" }}>
+        <div className="px-[10px] py-[3px] rounded-[10px]" style={{ border: `1px solid rgba(45,122,90,0.3)`, background: "rgba(45,122,90,0.08)" }}>
           <span className="uppercase tracking-[0.5px]" style={{ fontFamily: "Manrope,sans-serif", fontWeight: 600, fontSize: 10, color: MINT }}>
             {t("settle.badge")}
           </span>
@@ -322,7 +322,7 @@ interface ArticleCardProps {
 function ArticleCard({ imageSrc, category, title, excerpt, readTime = "5분", isLarge = false }: ArticleCardProps) {
   const { t } = useI18n();
   return (
-    <div className="relative overflow-hidden flex flex-col" style={{ borderRadius: 20, background: "#161b22", boxShadow: "0 8px 32px rgba(0,0,0,0.4), 0 2px 8px rgba(0,0,0,0.3)", border: "1px solid rgba(255,255,255,0.06)" }}>
+    <div className="relative overflow-hidden flex flex-col" style={{ borderRadius: 20, background: "#ffffff", boxShadow: "0 8px 32px rgba(0,0,0,0.08), 0 2px 8px rgba(0,0,0,0.06)", border: "1px solid rgba(0,0,0,0.06)" }}>
       <div className="relative overflow-hidden" style={{ height: isLarge ? 220 : 160 }}>
         <ImageWithFallback src={imageSrc} alt={title} className="w-full h-full object-cover" style={{ transition: "transform 0.4s ease" }} />
         <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0) 20%, rgba(1,22,13,0.6) 70%, rgba(1,22,13,0.95) 100%)" }} />
@@ -333,8 +333,8 @@ function ArticleCard({ imageSrc, category, title, excerpt, readTime = "5분", is
         </div>
       </div>
       <div className="flex flex-col gap-[8px] px-[16px] py-[14px]">
-        <h3 className="m-0" style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: isLarge ? 700 : 600, fontSize: isLarge ? 18 : 15, lineHeight: 1.45, color: "#ECFDF5", letterSpacing: "-0.3px" }}>{title}</h3>
-        <p className="m-0" style={{ fontFamily: "Manrope,sans-serif", fontWeight: 400, fontSize: 12, lineHeight: 1.6, color: "rgba(236,253,245,0.55)" }}>{excerpt}</p>
+        <h3 className="m-0" style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: isLarge ? 700 : 600, fontSize: isLarge ? 18 : 15, lineHeight: 1.45, color: "#1a2e1e", letterSpacing: "-0.3px" }}>{title}</h3>
+        <p className="m-0" style={{ fontFamily: "Manrope,sans-serif", fontWeight: 400, fontSize: 12, lineHeight: 1.6, color: "#6b7f6b" }}>{excerpt}</p>
         <div className="flex items-center gap-[6px] mt-[2px]">
           <div style={{ width: 4, height: 4, borderRadius: "50%", background: GOLD }} />
           <span style={{ fontFamily: "Manrope,sans-serif", fontWeight: 600, fontSize: 10, color: "rgba(201,162,39,0.75)" }}>{readTime}{t("readtime.suffix")}</span>
@@ -358,7 +358,7 @@ function LifestyleTipsSection() {
       <div className="flex items-center gap-[12px]">
         <BarChartDecor />
         <div className="pl-[12px]" style={{ borderLeft: `3px solid ${GOLD}` }}>
-          <h2 className="m-0" style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 20, letterSpacing: "-0.5px", color: "#ECFDF5" }}>
+          <h2 className="m-0" style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 20, letterSpacing: "-0.5px", color: "#1a2e1e" }}>
             {t("tips.title")}
           </h2>
         </div>
@@ -384,7 +384,7 @@ function QuickChips() {
     <div className="flex gap-[8px] overflow-x-auto pb-[2px]" style={{ scrollbarWidth: "none" }}>
       {chipKeys.map((key, i) => (
         <button key={i} onClick={() => setActive(i)} className="flex-shrink-0 px-[14px] py-[6px] rounded-[20px] border-0 cursor-pointer hover:scale-105 active:scale-95"
-          style={{ background: i === active ? `rgba(201,162,39,0.15)` : "rgba(255,255,255,0.04)", border: `1px solid ${i === active ? "rgba(201,162,39,0.5)" : "rgba(255,255,255,0.08)"}`, fontFamily: "Manrope,sans-serif", fontWeight: i === active ? 700 : 500, fontSize: 12, color: i === active ? GOLD : "rgba(236,253,245,0.5)", transition: "all 0.2s ease" }}>
+          style={{ background: i === active ? `rgba(201,162,39,0.15)` : "rgba(0,0,0,0.04)", border: `1px solid ${i === active ? "rgba(201,162,39,0.5)" : "rgba(0,0,0,0.08)"}`, fontFamily: "Manrope,sans-serif", fontWeight: i === active ? 700 : 500, fontSize: 12, color: i === active ? GOLD : "#6b7f6b", transition: "all 0.2s ease" }}>
           {t(key)}
         </button>
       ))}
@@ -426,16 +426,16 @@ interface ScreenHeaderProps {
 function ScreenHeader({ emoji, titleKo, titleEn, descKo, descEn, accentColor }: ScreenHeaderProps) {
   const { lang } = useI18n();
   return (
-    <div className="px-[20px] pt-[24px] pb-[20px]" style={{ borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
+    <div className="px-[20px] pt-[24px] pb-[20px]" style={{ borderBottom: "1px solid rgba(0,0,0,0.07)" }}>
       <div className="flex items-center gap-[14px]">
         <div className="flex items-center justify-center" style={{ width: 52, height: 52, borderRadius: 16, background: `${accentColor}22`, border: `1px solid ${accentColor}44`, fontSize: 26 }}>
           {emoji}
         </div>
         <div>
-          <h2 className="m-0" style={{ fontFamily: "'Noto Sans KR',sans-serif", fontWeight: 700, fontSize: 22, letterSpacing: "-0.5px", color: "#ECFDF5" }}>
+          <h2 className="m-0" style={{ fontFamily: "'Noto Sans KR',sans-serif", fontWeight: 700, fontSize: 22, letterSpacing: "-0.5px", color: "#1a2e1e" }}>
             {lang === "ko" ? titleKo : titleEn}
           </h2>
-          <p className="m-0 mt-[3px]" style={{ fontFamily: "Manrope,sans-serif", fontSize: 11, color: "rgba(236,253,245,0.45)" }}>
+          <p className="m-0 mt-[3px]" style={{ fontFamily: "Manrope,sans-serif", fontSize: 11, color: "#6b7f6b" }}>
             {lang === "ko" ? descKo : descEn}
           </p>
         </div>
@@ -449,10 +449,10 @@ function ScreenHeader({ emoji, titleKo, titleEn, descKo, descEn, accentColor }: 
 ───────────────────────────────────────── */
 function SubTabBar({ tabs, active, onChange, accentColor = "rgba(255,255,255,0.9)" }: { tabs: string[]; active: number; onChange: (i: number) => void; accentColor?: string }) {
   return (
-    <div className="flex overflow-x-auto" style={{ scrollbarWidth: "none", borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
+    <div className="flex overflow-x-auto" style={{ scrollbarWidth: "none", borderBottom: "1px solid rgba(0,0,0,0.08)" }}>
       {tabs.map((tab, i) => (
         <button key={i} onClick={() => onChange(i)} className="flex-shrink-0 border-0 cursor-pointer hover:opacity-80"
-          style={{ padding: "10px 16px", background: "transparent", fontFamily: "Manrope,sans-serif", fontWeight: 700, fontSize: 12, color: i === active ? "#fff" : "rgba(236,253,245,0.4)", borderBottom: i === active ? `2px solid ${accentColor}` : "2px solid transparent", whiteSpace: "nowrap", transition: "all 0.2s ease" }}>
+          style={{ padding: "10px 16px", background: "transparent", fontFamily: "Manrope,sans-serif", fontWeight: 700, fontSize: 12, color: i === active ? "#1a2e1e" : "#6b7f6b", borderBottom: i === active ? `2px solid ${accentColor}` : "2px solid transparent", whiteSpace: "nowrap", transition: "all 0.2s ease" }}>
           {tab}
         </button>
       ))}
@@ -470,10 +470,10 @@ interface InfoCardProps {
 }
 function InfoCard({ title, accentColor = "rgba(255,255,255,0.25)", children }: InfoCardProps) {
   return (
-    <div style={{ background: "rgba(255,255,255,0.05)", borderRadius: 16, marginBottom: 12, overflow: "hidden", border: "1px solid rgba(255,255,255,0.07)", borderLeft: `3px solid ${accentColor}` }}>
+    <div style={{ background: "rgba(0,0,0,0.04)", borderRadius: 16, marginBottom: 12, overflow: "hidden", border: "1px solid rgba(0,0,0,0.07)", borderLeft: `3px solid ${accentColor}` }}>
       {title && (
         <div style={{ padding: "14px 18px 10px" }}>
-          <div style={{ fontFamily: "'Noto Sans KR',sans-serif", fontWeight: 800, fontSize: 14, color: "#ECFDF5", letterSpacing: "-0.2px" }}>{title}</div>
+          <div style={{ fontFamily: "'Noto Sans KR',sans-serif", fontWeight: 800, fontSize: 14, color: "#1a2e1e", letterSpacing: "-0.2px" }}>{title}</div>
         </div>
       )}
       <div style={{ padding: title ? "0 18px 16px" : "16px 18px" }}>{children}</div>
@@ -491,8 +491,8 @@ function StepItem({ num, title, desc, accentColor = MINT }: { num: number; title
         <span style={{ fontFamily: "Manrope,sans-serif", fontWeight: 800, fontSize: 11, color: accentColor }}>{num}</span>
       </div>
       <div style={{ flex: 1 }}>
-        <div style={{ fontFamily: "'Noto Sans KR',sans-serif", fontWeight: 700, fontSize: 13, color: "#ECFDF5", marginBottom: 3 }}>{title}</div>
-        <div style={{ fontFamily: "Manrope,sans-serif", fontSize: 11, lineHeight: 1.65, color: "rgba(236,253,245,0.6)" }}>{desc}</div>
+        <div style={{ fontFamily: "'Noto Sans KR',sans-serif", fontWeight: 700, fontSize: 13, color: "#1a2e1e", marginBottom: 3 }}>{title}</div>
+        <div style={{ fontFamily: "Manrope,sans-serif", fontSize: 11, lineHeight: 1.65, color: "#4a6741" }}>{desc}</div>
       </div>
     </div>
   );
@@ -503,15 +503,15 @@ function StepItem({ num, title, desc, accentColor = MINT }: { num: number; title
 ───────────────────────────────────────── */
 function PlaceCard({ emoji, name, nameEn, desc, tags, accentColor = MINT }: { emoji: string; name: string; nameEn?: string; desc: string; tags?: string[]; accentColor?: string }) {
   return (
-    <div className="transition-all duration-200 hover:scale-[1.02] hover:border-opacity-20" style={{ background: "rgba(255,255,255,0.05)", borderRadius: 16, padding: "14px 16px", border: "1px solid rgba(255,255,255,0.07)" }}>
+    <div className="transition-all duration-200 hover:scale-[1.02] hover:border-opacity-20" style={{ background: "rgba(0,0,0,0.04)", borderRadius: 16, padding: "14px 16px", border: "1px solid rgba(0,0,0,0.07)" }}>
       <div className="flex items-start gap-[12px]">
         <div className="flex-shrink-0 flex items-center justify-center" style={{ width: 44, height: 44, borderRadius: 13, background: `${accentColor}18`, fontSize: 20 }}>
           {emoji}
         </div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontFamily: "'Noto Sans KR',sans-serif", fontWeight: 700, fontSize: 14, color: "#ECFDF5" }}>{name}</div>
-          {nameEn && <div style={{ fontFamily: "Manrope,sans-serif", fontSize: 10, color: "rgba(236,253,245,0.4)", marginTop: 1 }}>{nameEn}</div>}
-          <div style={{ fontFamily: "Manrope,sans-serif", fontSize: 11, lineHeight: 1.6, color: "rgba(236,253,245,0.6)", marginTop: 5 }}>{desc}</div>
+          <div style={{ fontFamily: "'Noto Sans KR',sans-serif", fontWeight: 700, fontSize: 14, color: "#1a2e1e" }}>{name}</div>
+          {nameEn && <div style={{ fontFamily: "Manrope,sans-serif", fontSize: 10, color: "#6b7f6b", marginTop: 1 }}>{nameEn}</div>}
+          <div style={{ fontFamily: "Manrope,sans-serif", fontSize: 11, lineHeight: 1.6, color: "#4a6741", marginTop: 5 }}>{desc}</div>
           {tags && (
             <div className="flex flex-wrap gap-[5px] mt-[8px]">
               {tags.map((tag, i) => (
@@ -530,11 +530,11 @@ function PlaceCard({ emoji, name, nameEn, desc, tags, accentColor = MINT }: { em
 ───────────────────────────────────────── */
 function EmergencyRow({ emoji, title, number, desc }: { emoji: string; title: string; number: string; desc: string }) {
   return (
-    <a href={`tel:${number.replace(/\D/g, "")}`} className="transition-colors duration-200 hover:bg-[rgba(248,113,113,0.08)]" style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 18px", borderBottom: "1px solid rgba(255,255,255,0.06)", textDecoration: "none" }}>
+    <a href={`tel:${number.replace(/\D/g, "")}`} className="transition-colors duration-200 hover:bg-[rgba(248,113,113,0.08)]" style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 18px", borderBottom: "1px solid rgba(0,0,0,0.06)", textDecoration: "none" }}>
       <div style={{ width: 42, height: 42, borderRadius: 13, background: "rgba(239,68,68,0.15)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, flexShrink: 0 }}>{emoji}</div>
       <div style={{ flex: 1 }}>
-        <div style={{ fontFamily: "'Noto Sans KR',sans-serif", fontWeight: 700, fontSize: 14, color: "#ECFDF5" }}>{title}</div>
-        <div style={{ fontFamily: "Manrope,sans-serif", fontSize: 11, color: "rgba(236,253,245,0.5)", marginTop: 2 }}>{desc}</div>
+        <div style={{ fontFamily: "'Noto Sans KR',sans-serif", fontWeight: 700, fontSize: 14, color: "#1a2e1e" }}>{title}</div>
+        <div style={{ fontFamily: "Manrope,sans-serif", fontSize: 11, color: "#6b7f6b", marginTop: 2 }}>{desc}</div>
       </div>
       <div style={{ fontFamily: "Manrope,sans-serif", fontWeight: 800, fontSize: 16, color: "#F87171" }}>{number}</div>
     </a>
@@ -675,7 +675,7 @@ function SettleScreen() {
         {/* 팁 배너 */}
         <div style={{ background: "rgba(96,165,250,0.08)", border: "1px solid rgba(96,165,250,0.2)", borderRadius: 14, padding: "14px 16px", marginTop: 8 }}>
           <div style={{ fontFamily: "Manrope,sans-serif", fontWeight: 700, fontSize: 11, color: accent, marginBottom: 4 }}>💡 {lang === "ko" ? "한인 커뮤니티 팁" : "Korean Community Tip"}</div>
-          <div style={{ fontFamily: "Manrope,sans-serif", fontSize: 11, lineHeight: 1.7, color: "rgba(236,253,245,0.65)" }}>
+          <div style={{ fontFamily: "Manrope,sans-serif", fontSize: 11, lineHeight: 1.7, color: "#4a6741" }}>
             {lang === "ko"
               ? "카카오오픈채팅 '시애틀한인' 검색 — 실시간 정착 정보, 중고물품 거래, 룸메이트 구하기 등 활발하게 운영 중"
               : "Search KakaoTalk Open Chat '시애틀한인' — active community for real-time settlement tips, used goods, and roommate search"}
@@ -744,7 +744,7 @@ function ChurchScreen() {
               <div style={{ fontFamily: "Manrope,sans-serif", fontWeight: 800, fontSize: 12, color: accent, marginBottom: 8, letterSpacing: "0.5px" }}>
                 ⛪ {lang === "ko" ? "교회가 중요한 이유" : "Why churches matter"}
               </div>
-              <div style={{ fontFamily: "Manrope,sans-serif", fontSize: 12, lineHeight: 1.8, color: "rgba(236,253,245,0.72)" }}>
+              <div style={{ fontFamily: "Manrope,sans-serif", fontSize: 12, lineHeight: 1.8, color: "#4a6741" }}>
                 {lang === "ko"
                   ? "시애틀 한인 교회는 단순한 예배 공간이 아닙니다. 정착 상담, 영어 수업, 취업 네트워크, 자녀 교육, 커뮤니티 연결까지 — 새 이민자에게 가장 빠른 적응 창구입니다."
                   : "Korean churches in Seattle are far more than places of worship. Settlement counseling, English classes, job networks, children's education, community connection — the fastest path to adapting for new immigrants."}
@@ -758,8 +758,8 @@ function ChurchScreen() {
                 { n: "365일", l: lang === "ko" ? "커뮤니티 활동" : "Community Activities" },
               ].map((s, i) => (
                 <div key={i} style={{ background: "rgba(192,132,252,0.1)", borderRadius: 14, padding: "14px 16px", border: "1px solid rgba(192,132,252,0.2)", textAlign: "center" }}>
-                  <div style={{ fontFamily: "Manrope,sans-serif", fontWeight: 900, fontSize: 22, color: "#fff" }}>{s.n}</div>
-                  <div style={{ fontFamily: "Manrope,sans-serif", fontSize: 11, color: "rgba(236,253,245,0.55)", marginTop: 3 }}>{s.l}</div>
+                  <div style={{ fontFamily: "Manrope,sans-serif", fontWeight: 900, fontSize: 22, color: "#1a2e1e" }}>{s.n}</div>
+                  <div style={{ fontFamily: "Manrope,sans-serif", fontSize: 11, color: "#6b7f6b", marginTop: 3 }}>{s.l}</div>
                 </div>
               ))}
             </div>
@@ -849,7 +849,7 @@ function DiningScreen() {
         </div>
         <div style={{ background: "rgba(251,146,60,0.08)", border: "1px solid rgba(251,146,60,0.2)", borderRadius: 14, padding: "14px 16px", marginTop: 8 }}>
           <div style={{ fontFamily: "Manrope,sans-serif", fontWeight: 700, fontSize: 11, color: accent, marginBottom: 4 }}>🗺️ {lang === "ko" ? "위치 찾기" : "Find Locations"}</div>
-          <div style={{ fontFamily: "Manrope,sans-serif", fontSize: 11, lineHeight: 1.7, color: "rgba(236,253,245,0.65)" }}>
+          <div style={{ fontFamily: "Manrope,sans-serif", fontSize: 11, lineHeight: 1.7, color: "#4a6741" }}>
             {lang === "ko"
               ? "Google Maps에서 'Korean restaurant Lynnwood WA' 또는 '한인 맛집 시애틀' 검색. Yelp 한국어 리뷰도 활용하세요."
               : "Search 'Korean restaurant Lynnwood WA' on Google Maps or check Yelp for Korean reviews."}
@@ -986,7 +986,7 @@ function HelpScreen() {
           {/* 안전 팁 */}
           <div style={{ margin: "16px 16px 0", background: "rgba(248,113,113,0.07)", border: "1px solid rgba(248,113,113,0.18)", borderRadius: 14, padding: "14px 16px" }}>
             <div style={{ fontFamily: "Manrope,sans-serif", fontWeight: 700, fontSize: 11, color: accent, marginBottom: 6 }}>💡 {lang === "ko" ? "시애틀 안전 팁" : "Seattle Safety Tips"}</div>
-            <div style={{ fontFamily: "Manrope,sans-serif", fontSize: 11, lineHeight: 1.8, color: "rgba(236,253,245,0.65)" }}>
+            <div style={{ fontFamily: "Manrope,sans-serif", fontSize: 11, lineHeight: 1.8, color: "#4a6741" }}>
               {lang === "ko"
                 ? "• 다운타운 파이오니어 스퀘어·3rd Ave 야간 주의\n• 차량 내 귀중품 절대 방치 금지\n• 자전거·차량 반드시 잠금\n• 홈리스 밀집 지역 (SODO, 3rd Ave) 인지"
                 : "• Avoid Pioneer Square & 3rd Ave downtown at night\n• Never leave valuables visible in car\n• Always lock bikes & vehicles\n• Be aware of high homeless population areas (SODO, 3rd Ave)"}
@@ -1010,7 +1010,7 @@ function HelpScreen() {
           </div>
           <div style={{ background: "rgba(248,113,113,0.07)", border: "1px solid rgba(248,113,113,0.18)", borderRadius: 14, padding: "14px 16px", marginTop: 8 }}>
             <div style={{ fontFamily: "Manrope,sans-serif", fontWeight: 700, fontSize: 11, color: accent, marginBottom: 4 }}>ℹ️ {lang === "ko" ? "안내" : "Note"}</div>
-            <div style={{ fontFamily: "Manrope,sans-serif", fontSize: 11, lineHeight: 1.7, color: "rgba(236,253,245,0.65)" }}>
+            <div style={{ fontFamily: "Manrope,sans-serif", fontSize: 11, lineHeight: 1.7, color: "#4a6741" }}>
               {lang === "ko"
                 ? "이 가이드의 정보는 참고용입니다. 중요한 결정 전 반드시 전문가(변호사·의사·회계사)와 상담하세요."
                 : "Information in this guide is for reference only. Always consult a professional (attorney, doctor, accountant) before important decisions."}
@@ -1054,11 +1054,11 @@ function BottomNav({ activeIndex, onChange }: BottomNavProps) {
         height: 68,
         left: "50%",
         transform: "translateX(-50%)",
-        background: "rgba(13,17,23,0.92)",
+        background: "rgba(245,247,244,0.96)",
         backdropFilter: "blur(20px)",
         WebkitBackdropFilter: "blur(20px)",
-        borderTop: "1px solid rgba(255,255,255,0.07)",
-        boxShadow: "0 -4px 24px rgba(0,0,0,0.5)",
+        borderTop: "1px solid rgba(0,0,0,0.08)",
+        boxShadow: "0 -4px 24px rgba(0,0,0,0.08)",
         paddingLeft: 4,
         paddingRight: 4,
       }}
@@ -1080,14 +1080,14 @@ function BottomNav({ activeIndex, onChange }: BottomNavProps) {
             )}
             <item.LucideIcon
               size={19}
-              color={isActive ? MINT : "rgba(110,231,183,0.32)"}
+              color={isActive ? MINT : "rgba(45,122,90,0.45)"}
               strokeWidth={isActive ? 2.2 : 1.5}
             />
             <span style={{
               fontFamily: "Manrope,sans-serif",
               fontWeight: isActive ? 700 : 500,
               fontSize: 9,
-              color: isActive ? MINT : "rgba(110,231,183,0.32)",
+              color: isActive ? MINT : "rgba(45,122,90,0.45)",
               transition: "color 0.2s ease",
               whiteSpace: "nowrap",
             }}>
@@ -1110,14 +1110,14 @@ function AppBar() {
       className="sticky top-0 z-40 flex items-center justify-between px-[20px] w-full max-w-[430px] md:max-w-[768px] lg:max-w-[1200px]"
       style={{
         height: 56,
-        background: "rgba(13,17,23,0.9)",
+        background: "rgba(245,247,244,0.95)",
         backdropFilter: "blur(16px)",
         WebkitBackdropFilter: "blur(16px)",
-        borderBottom: "1px solid rgba(255,255,255,0.06)",
+        borderBottom: "1px solid rgba(0,0,0,0.06)",
       }}
     >
       <div className="flex items-center gap-[10px]">
-        <div className="flex items-center justify-center overflow-hidden" style={{ width: 34, height: 34, borderRadius: 10, border: "1px solid rgba(110,231,183,0.25)", background: "rgba(27,67,50,0.6)", flexShrink: 0 }}>
+        <div className="flex items-center justify-center overflow-hidden" style={{ width: 34, height: 34, borderRadius: 10, border: "1px solid rgba(45,122,90,0.25)", background: "rgba(45,122,90,0.1)", flexShrink: 0 }}>
           <img src={logoImg} alt="HebronGuide Logo" style={{ width: 28, height: 28, objectFit: "contain" }}
             onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; const fb = e.currentTarget.nextElementSibling as HTMLElement; if (fb) fb.style.display = "block"; }} />
           <span style={{ fontSize: 16, display: "none" }}>🌲</span>
@@ -1125,9 +1125,9 @@ function AppBar() {
         <div className="flex flex-col" style={{ lineHeight: 1 }}>
           <div>
             <span style={{ fontFamily: "Manrope, sans-serif", fontWeight: 800, fontSize: 13, letterSpacing: "1.5px", color: GOLD }}>HEBRON</span>
-            <span style={{ fontFamily: "Manrope, sans-serif", fontWeight: 600, fontSize: 13, letterSpacing: "1.5px", color: "rgba(236,253,245,0.75)" }}>GUIDE</span>
+            <span style={{ fontFamily: "Manrope, sans-serif", fontWeight: 600, fontSize: 13, letterSpacing: "1.5px", color: "#4a6741" }}>GUIDE</span>
           </div>
-          <div style={{ fontFamily: "Manrope, sans-serif", fontWeight: 500, fontSize: 9, letterSpacing: "0.5px", color: "rgba(110,231,183,0.5)", marginTop: 2 }}>
+          <div style={{ fontFamily: "Manrope, sans-serif", fontWeight: 500, fontSize: 9, letterSpacing: "0.5px", color: MINT, marginTop: 2 }}>
             {t("brand.sub")}
           </div>
         </div>
@@ -1135,7 +1135,7 @@ function AppBar() {
 
       <div className="flex items-center gap-[8px]">
         {/* 언어 토글: KO / EN / ES */}
-        <div className="flex items-center" style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: 2, gap: 2 }}>
+        <div className="flex items-center" style={{ background: "rgba(0,0,0,0.05)", border: "1px solid rgba(0,0,0,0.10)", borderRadius: 10, padding: 2, gap: 2 }}>
           {(["en", "ko", "es"] as const).map((l) => (
             <button
               key={l}
@@ -1148,7 +1148,7 @@ function AppBar() {
                 transition: "all 0.2s ease",
               }}
             >
-              <span style={{ fontFamily: "Manrope, sans-serif", fontWeight: 700, fontSize: 10, letterSpacing: "0.5px", color: lang === l ? GOLD : "rgba(236,253,245,0.4)" }}>
+              <span style={{ fontFamily: "Manrope, sans-serif", fontWeight: 700, fontSize: 10, letterSpacing: "0.5px", color: lang === l ? GOLD : "#6b7f6b" }}>
                 {l.toUpperCase()}
               </span>
             </button>
@@ -1156,7 +1156,7 @@ function AppBar() {
         </div>
         <button
           className="flex items-center justify-center border-0 cursor-pointer hover:scale-110 active:scale-95 transition-transform duration-200"
-          style={{ width: 36, height: 36, borderRadius: 12, background: "rgba(110,231,183,0.08)", border: "1px solid rgba(110,231,183,0.2)" }}
+          style={{ width: 36, height: 36, borderRadius: 12, background: "rgba(45,122,90,0.08)", border: "1px solid rgba(45,122,90,0.2)" }}
         >
           <div style={{ width: 17, height: 17 }}>
             <IconBox pathKey="p10cae140" vb="0 0 17.19 17.19" fill={MINT} />
@@ -1185,7 +1185,7 @@ export function HebronGuide() {
   return (
     <div
       className="flex flex-col min-h-screen mx-auto relative max-w-[430px] md:max-w-[768px] lg:max-w-[1200px]"
-      style={{ background: "#0d1117" }}
+      style={{ background: "#f5f7f4" }}
     >
       <AppBar />
       <main className="flex-1 overflow-y-auto" style={{ paddingBottom: 72 }}>
