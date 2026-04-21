@@ -10,6 +10,7 @@ const TRANSPARENT_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABC
 /** Resolves Figma-proprietary module protocols so standard Vite can build */
 const figmaCompatPlugin = {
   name: 'figma-compat',
+  enforce: 'pre' as const,
   resolveId(id: string) {
     if (id.startsWith('figma:')) return '\0figma-compat:' + id.slice(6)
   },
@@ -105,10 +106,4 @@ export default defineConfig({
     },
   },
   assetsInclude: ['**/*.svg', '**/*.csv'],
-  build: {
-    rollupOptions: {
-      // Externalize ALL figma: protocol imports so Rollup never tries to bundle them
-      external: (id: string) => id.startsWith('figma:'),
-    },
-  },
 })
