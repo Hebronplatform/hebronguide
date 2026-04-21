@@ -1,6 +1,12 @@
 {
   "rewrites": [
-    { "source": "/",              "destination": "/landing.html" },
+    { "source": "/",              "destination": "/hub.html" },
+    { "source": "/seattle",       "destination": "/seattle/index.html" },
+    { "source": "/dallas",        "destination": "/dallas/index.html" },
+    { "source": "/sf",            "destination": "/sf/index.html" },
+    { "source": "/newyork",       "destination": "/newyork/index.html" },
+    { "source": "/nashville",     "destination": "/nashville/index.html" },
+    { "source": "/vancouver",     "destination": "/vancouver/index.html" },
     { "source": "/app",           "destination": "/index.html" },
     { "source": "/app/(.*)",      "destination": "/index.html" },
     { "source": "/((?!api/).*)",  "destination": "/index.html" }
