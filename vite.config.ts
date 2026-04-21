@@ -105,4 +105,10 @@ export default defineConfig({
     },
   },
   assetsInclude: ['**/*.svg', '**/*.csv'],
+  build: {
+    rollupOptions: {
+      // Externalize ALL figma: protocol imports so Rollup never tries to bundle them
+      external: (id: string) => id.startsWith('figma:'),
+    },
+  },
 })
