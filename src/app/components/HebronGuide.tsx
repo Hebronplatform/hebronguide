@@ -201,9 +201,9 @@ function HeroCard() {
   const { t } = useI18n();
   return (
     <div className="relative w-full overflow-hidden" style={{ height: 480, borderRadius: 28, boxShadow: "0 32px 64px -12px rgba(0,0,0,0.6), 0 8px 24px rgba(0,0,0,0.4)" }}>
-      <img src={imgHeroCard} alt="시애틀 전경" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: "center 40%", filter: "brightness(1.15) saturate(1.3) hue-rotate(-15deg)" }} />
-      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(10,40,80,0.08) 0%, rgba(1,30,20,0.06) 40%, rgba(1,22,13,0.82) 100%)" }} />
-      <div className="absolute inset-x-0 top-0 h-32" style={{ background: "linear-gradient(180deg, rgba(10,40,100,0.15) 0%, transparent 100%)" }} />
+      <img src={imgHeroCard} alt="시애틀 전경" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: "center 40%", filter: "brightness(1.2) saturate(1.6) hue-rotate(-30deg)" }} />
+      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(10,50,140,0.12) 0%, rgba(1,30,20,0.04) 45%, rgba(1,22,13,0.80) 100%)" }} />
+      <div className="absolute inset-x-0 top-0 h-40" style={{ background: "linear-gradient(180deg, rgba(10,60,180,0.22) 0%, transparent 100%)" }} />
       <div className="absolute bottom-0 left-0 right-0 flex flex-col gap-[20px] p-[28px]">
         <div className="flex flex-col gap-[6px]">
           <div className="self-start px-[10px] py-[3px] rounded-[10px]" style={{ background: "rgba(255,255,255,0.12)", backdropFilter: "blur(6px)", border: "1px solid rgba(255,255,255,0.15)" }}>
