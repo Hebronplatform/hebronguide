@@ -4,8 +4,29 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// Transparent 1×1 PNG (base64) — fallback for Figma-hosted assets
+const TRANSPARENT_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
+
+/** Resolves Figma-proprietary module protocols so standard Vite can build */
+const figmaCompatPlugin = {
+  name: 'figma-compat',
+  resolveId(id: string) {
+    if (id.startsWith('figma:')) return '\0figma-compat:' + id.slice(6)
+  },
+  load(id: string) {
+    if (!id.startsWith('\0figma-compat:')) return
+    const sub = id.slice('\0figma-compat:'.length)
+    if (sub.startsWith('asset/')) {
+      return `export default '${TRANSPARENT_PNG}'`
+    }
+    // figma:foundry-client-api and any other figma: namespace
+    return `export default {};\nexport const registerComponent = () => {};\nexport const foundryClientApi = {};`
+  },
+}
+
 export default defineConfig({
   plugins: [
+    figmaCompatPlugin,
     react(),
     tailwindcss(),
     VitePWA({
