@@ -18,7 +18,7 @@
 
 import { useState, useEffect } from "react";
 import svgPaths from "../../imports/svg-uguh2ql8id";
-const imgHeroCard = "https://images.unsplash.com/photo-1503614472-8c93d56e92ce?w=1200&q=80";
+const imgHeroCard = "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Seattle_Kerry_Park_Skyline.jpg/1280px-Seattle_Kerry_Park_Skyline.jpg";
 const imgCoffee = "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800&q=80";
 const imgLifestyle = "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&q=80";
 import logoImg from "../../imports/icon-192.png";
