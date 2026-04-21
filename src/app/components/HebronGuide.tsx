@@ -18,9 +18,9 @@
 
 import { useState, useEffect } from "react";
 import svgPaths from "../../imports/svg-uguh2ql8id";
-import imgHeroCard from "figma:asset/192be0315fbee450067b5cec733ab5600b865bef.png";
-import imgCoffee from "figma:asset/fe381a34067adeb6e9caadfc0a4e850da80c76af.png";
-import imgLifestyle from "figma:asset/63b376d5837a1a7af896901fec0ae775f193cf30.png";
+const imgHeroCard = "https://images.unsplash.com/photo-1503614472-8c93d56e92ce?w=1200&q=80";
+const imgCoffee = "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800&q=80";
+const imgLifestyle = "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&q=80";
 import logoImg from "../../imports/icon-192.png";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { useI18n } from "./I18nContext";
