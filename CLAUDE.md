@@ -479,6 +479,7 @@ HebronGuide는 부분이 전체에 얽혀 있다 — **Vite 빌드 · 서비스�
 | **글로벌 한인 크리스천 커뮤니티 로드맵** (모으기·지속수익화 3층) | `GLOBAL_COMMUNITY_ROADMAP.md` |
 | **디아스포라 이주 물결 전략** (예비이민자 관문·2030/4050 세그먼트·나그네 신학, 물질주의 프레임 배격) | `DIASPORA_MIGRATION_STRATEGY.md` |
 | 6개 서비스 사업계획 + **헤브론 패스 검증 게이트** | `PEOPLE_CONNECT_BIZPLAN.md` |
+| **One Day's Wages(Eugene Cho)와 비교 — "환대를 보편 가치로"** (목사님 문장 2026-11-14 · 돈은 멀리, 사람은 가까이 · 한 단위 후보 "한 끼, 한 사람" · 모금 구조는 가져오지 않음) | `BENCHMARK_ODW.md` |
 
 ### 폴 김 목사가 새 인사이트 공유 시 Claude Code 자동 실행
 
