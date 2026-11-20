@@ -479,6 +479,8 @@ HebronGuide는 부분이 전체에 얽혀 있다 — **Vite 빌드 · 서비스�
 | **글로벌 한인 크리스천 커뮤니티 로드맵** (모으기·지속수익화 3층) | `GLOBAL_COMMUNITY_ROADMAP.md` |
 | **디아스포라 이주 물결 전략** (예비이민자 관문·2030/4050 세그먼트·나그네 신학, 물질주의 프레임 배격) | `DIASPORA_MIGRATION_STRATEGY.md` |
 | 6개 서비스 사업계획 + **헤브론 패스 검증 게이트** | `PEOPLE_CONNECT_BIZPLAN.md` |
+| **HebronPeople 선정 기준 — 환대와 섬김의 루브릭** (위대함=섬김 막10:43-45 · 20년 이상 지금도 · 대상은 그리스도인(교회가 확인) · 문턱 9 · 표지 7 · 핵심 셋 2 이상+합 14 · 유명도·정치·기부·신앙의 깊이 점수 제외 · 3인 심사 · 점수 비공개) | `HEBRONPEOPLE_RUBRIC.md` |
+| **HebronPeople 설계 — 함께 쓰는 기록, 여러 언어로** (열린 제안·닫힌 게시 · 다섯 자리 · 증언 링크 · 언어 무관 사실/언어별 글 분리 · 증언은 원문이 기준 · /en/ 주소+hreflang · 언어 추가 조건=검토자 · api 12 한도 대비) | `HEBRONPEOPLE_ARCHITECTURE.md` |
 | **One Day's Wages(Eugene Cho)와 비교 — "환대를 보편 가치로"** (목사님 문장 2026-11-14 · 돈은 멀리, 사람은 가까이 · 한 단위 후보 "한 끼, 한 사람" · 모금 구조는 가져오지 않음) | `BENCHMARK_ODW.md` |
 
 ### 폴 김 목사가 새 인사이트 공유 시 Claude Code 자동 실행
