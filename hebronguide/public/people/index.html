@@ -103,6 +103,9 @@ section > p{margin-top:12px;font-size:16px;}
 .tips h3{font-size:16px;font-weight:700;color:var(--color-text-primary);margin-bottom:6px;}
 .tips ol{margin:0;padding-left:20px;display:grid;gap:4px;}
 .tips b{color:var(--color-text-primary);}
+.en-h{margin-top:18px;font-size:16px;font-weight:700;}
+.en-list{margin:6px 0 14px;padding-left:20px;}
+.en-list a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;}
 .note{margin-top:44px;padding:18px;border-radius:14px;background:var(--color-chip);font-size:14px;color:var(--color-text-secondary);}
 .note p+p{margin-top:8px;}
 
@@ -189,6 +192,8 @@ footer a{display:inline-flex;align-items:center;min-height:44px;}
     <p><em>People who walked with God.</em></p>
     <p>People who, for 20 years or more, have welcomed the stranger and served in low places, even if the world does not remember their names. We record them one at a time, in the words of those who received their welcome.</p>
     <p>The world builds halls of fame; the kingdom of God keeps a record of witnesses — so that beyond these faces, He is seen (Hebrews 12:1–2).</p>
+    <h3 class="en-h">People, A–Z by family name</h3>
+    <ul class="en-list" id="en-list"></ul>
     <p>We do not call anyone great. We write down what witnesses saw, with a source for every sentence, and only with the person's permission. There are no rankings. Each page links to the people who welcomed them and the people they welcomed.</p>
   </section>
 </main>
@@ -199,10 +204,10 @@ footer a{display:inline-flex;align-items:center;min-height:44px;}
 
 <script>
 (function () {
-  // 실린 사람 — 가나다순. 새 쪽을 만들면 한 줄 더한다.
+  // 실린 사람 — 한글은 이름 가나다순, 영문은 성(family name) ABC순으로 자동 정렬. 새 쪽을 만들면 한 줄 더한다(nameEn · familyEn · whereEn 함께).
   // 본인 허락 · 증언 셋 이상 · 3인 심사를 마친 분만 여기에 더한다 (docs/HEBRONPEOPLE_RUBRIC.md)
   var PEOPLE = [
-    { slug: 'ahn-jeongseop', name: '안정섭', where: '미시시피', role: '목회자', photo: 'img/ahn-jeongseop-face.jpg',
+    { slug: 'ahn-jeongseop', name: '안정섭', nameEn: 'Jeongseop Ahn', familyEn: 'Ahn', where: '미시시피', whereEn: 'Mississippi', role: '목회자', photo: 'img/ahn-jeongseop-face.jpg',
       line: '성경 본문의 뿌리까지 내려갔다가, 주일마다 성도 곁으로 돌아온 목사.',
       tags: ['목회자', '신약학자', '전 초등학교 교사'] }
   ];
@@ -237,6 +242,11 @@ footer a{display:inline-flex;align-items:center;min-height:44px;}
     pick = b.getAttribute('data-r'); drawChips(); draw();
   });
   drawChips(); draw();
+  var en = document.getElementById('en-list');
+  if (en) en.innerHTML = PEOPLE.slice().sort(function (a, b) { return (a.familyEn + ' ' + a.nameEn).localeCompare(b.familyEn + ' ' + b.nameEn, 'en'); }).map(function (p) {
+    var given = p.nameEn.replace(p.familyEn, '').trim();
+    return '<li><a href="/people/' + esc(p.slug) + '.html">' + esc(p.familyEn) + ', ' + esc(given) + '</a> · ' + esc(p.whereEn) + '</li>';
+  }).join('');
 })();
 </script>
 </body>
