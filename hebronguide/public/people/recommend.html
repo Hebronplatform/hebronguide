@@ -72,6 +72,11 @@ details .inner .field:first-child{margin-top:4px;}
 
 footer{max-width:640px;margin:0 auto;padding:0 16px 40px;font-size:13px;color:var(--color-text-muted);}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
+.tips{margin-top:18px;padding:16px 18px;border-radius:14px;background:var(--color-chip);font-size:15px;color:var(--color-text-secondary);}
+.tips h3{font-size:16px;font-weight:700;color:var(--color-text-primary);margin-bottom:6px;}
+.tips ol{margin:0;padding-left:20px;display:grid;gap:4px;}
+.tips b{color:var(--color-text-primary);}
+.tips{margin:0 0 24px;}
 </style>
 </head>
 <body>
@@ -90,10 +95,18 @@ footer{max-width:640px;margin:0 auto;padding:0 16px 40px;font-size:13px;color:va
 </header>
 
 <main>
+  <aside class="tips" aria-labelledby="h-tips">
+    <h3 id="h-tips">이렇게 올리면 됩니다</h3>
+    <ol>
+      <li><b>장면 하나</b> — 칭찬보다, 그분이 당신을 맞아 준 그날을 적어 주세요.</li>
+      <li><b>언제 · 어디서</b> — 대략이라도 괜찮습니다.</li>
+      <li><b>함께 본 두 사람</b> — 그 장면을 확인해 줄 수 있는 분의 이름.</li>
+    </ol>
+  </aside>
   <form id="f" novalidate>
     <div class="field">
       <label for="p_name">그분의 이름 <span class="req">필수</span></label>
-      <p class="help">직분이 있다면 함께 적어 주세요. 예: 김영희 권사, 이철수 집사</p>
+      <p class="help">하시는 일이 있다면 함께 적어 주세요. 예: 김영희 · 식당 운영, 이철수 · 초등학교 교사</p>
       <input id="p_name" type="text" required maxlength="60" autocomplete="off">
     </div>
 
