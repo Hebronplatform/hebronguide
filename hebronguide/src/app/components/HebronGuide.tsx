@@ -28349,15 +28349,19 @@ function Brand() {
   );
 }
 
+/* 커뮤니티는 앱 안 화면이 아니라 모든 도시가 함께 쓰는 정적 페이지다 */
+const COMMUNITY_URL = "/community.html";
+
 function DesktopSidebar({ activeTab, onNavigate, onSearch }: { activeTab: number; onNavigate: (tab: number, subTab?: number) => void; onSearch?: () => void }) {
   const { lang } = useI18n();
   const city = useCityConfig();
   const ko = lang === "ko";
-  const SIDEBAR_ITEMS = [
-    /* 위 넷은 폰 아래 탭과 같은 이름·순서 (2026-11-02) */
+  const SIDEBAR_ITEMS: { tab: number; href?: string; labelKo: string; labelEn: string }[] = [
+    /* 위 다섯은 폰 아래 탭과 같은 이름·순서 (2026-11-02, 커뮤니티 더함 2026-12-30) */
     { tab: 0,  labelKo: "홈",    labelEn: "Home" },
     { tab: 1,  labelKo: "첫 주", labelEn: "Week 1" },
     { tab: 2,  labelKo: "사람",  labelEn: "People" },
+    { tab: -1, href: COMMUNITY_URL, labelKo: "커뮤니티", labelEn: "Community" },
     { tab: 5,  labelKo: "도움",  labelEn: "Help" },
     { tab: 3,  labelKo: "맛집",  labelEn: "Food" },
     { tab: 4,  labelKo: "탐방",  labelEn: "Explore" },
@@ -28388,16 +28392,14 @@ function DesktopSidebar({ activeTab, onNavigate, onSearch }: { activeTab: number
         <nav aria-label={ko ? `${city.nameKo} 메뉴` : `${city.nameEn} menu`} style={{ marginTop: 10 }}>
           {SIDEBAR_ITEMS.map((item, i) => {
             const isActive = activeTab === item.tab;
-            return (
-              <button key={item.tab} type="button" onClick={() => onNavigate(item.tab)} aria-current={isActive ? "page" : undefined}
-                className="hover:underline"
-                style={{ display: "block", width: "100%", minHeight: 46, padding: "9px 20px", textAlign: "left", fontSize: 18, lineHeight: "26px",
-                  borderLeft: `4px solid ${isActive ? "var(--ink)" : "transparent"}`,
-                  background: isActive ? "var(--color-surface-warm)" : "transparent",
-                  fontWeight: isActive ? 800 : 600, marginTop: i === 4 ? 14 : 0, textUnderlineOffset: 5 }}>
-                {ko ? item.labelKo : item.labelEn}
-              </button>
-            );
+            const label = ko ? item.labelKo : item.labelEn;
+            const style: React.CSSProperties = { display: "block", width: "100%", minHeight: 46, padding: "9px 20px", textAlign: "left", fontSize: 18, lineHeight: "26px",
+              borderLeft: `4px solid ${isActive ? "var(--ink)" : "transparent"}`,
+              background: isActive ? "var(--color-surface-warm)" : "transparent",
+              fontWeight: isActive ? 800 : 600, marginTop: i === 5 ? 14 : 0, textUnderlineOffset: 5 };
+            return item.href
+              ? <a key={item.labelEn} href={item.href} className="hover:underline" style={style}>{label}</a>
+              : <button key={item.labelEn} type="button" onClick={() => onNavigate(item.tab)} aria-current={isActive ? "page" : undefined} className="hover:underline" style={style}>{label}</button>;
           })}
         </nav>
       </div>
@@ -29210,17 +29212,19 @@ const MORE_SECTIONS = [
 ];
 
 /* ─────────────────────────────────────────
-   하단 네비 4개 탭 — 홈 · 첫 주 · 사람 · 도움 (2026-11-02, 설계도 ⑨-5)
+   하단 네비 5개 탭 — 홈 · 첫 주 · 사람 · 커뮤니티 · 도움
+   (넷은 2026-11-02, 설계도 ⑨-5. 커뮤니티는 도시 화면에서 찾을 수 없다는 말씀으로 2026-12-30 더함)
    송곳 목표("첫 주에 혼자 밥 먹지 않게")가 탭 하나(사람)를 갖는다.
    탐방·맛집·취업·교육·생활비·업소는 홈의 "생활 정보 전체 보기"와 검색으로 간다.
    사람 = 지금은 교회 화면(식탁 배너 포함). 설계도 ⑦-5에서 교회+식탁+사람 연결을 합친다.
 ───────────────────────────────────────── */
-const NAV_ITEMS = [
-  { id: "home",   tab: 0, icon: Home,          labelKo: "홈",   labelEn: "Home"   },
-  { id: "week1",  tab: 1, icon: ClipboardList, labelKo: "첫 주", labelEn: "Week 1" },
-  { id: "people", tab: 2, icon: Users,         labelKo: "사람", labelEn: "People" },
-  { id: "help",   tab: 5, icon: HeartPulse,    labelKo: "도움", labelEn: "Help"   },
-] as const;
+const NAV_ITEMS: { id: string; tab: number; href?: string; labelKo: string; labelEn: string }[] = [
+  { id: "home",   tab: 0, labelKo: "홈",   labelEn: "Home"   },
+  { id: "week1",  tab: 1, labelKo: "첫 주", labelEn: "Week 1" },
+  { id: "people", tab: 2, labelKo: "사람", labelEn: "People" },
+  { id: "community", tab: -1, href: COMMUNITY_URL, labelKo: "커뮤니티", labelEn: "Community" },
+  { id: "help",   tab: 5, labelKo: "도움", labelEn: "Help"   },
+];
 
 /* 홈의 "생활 정보 전체 보기"가 아래 시트를 연다 — 탭 칸을 하나 쓰지 않고 같은 시트를 쓴다 */
 const OPEN_MORE_EVENT = "hg:open-more";
@@ -29341,15 +29345,16 @@ function BottomNav({ activeIndex, onChange, onSearchToggle, onShareToggle, onTra
       <nav className="fixed bottom-0 inset-x-0 z-50 lg:hidden" aria-label={lang === "ko" ? "아래 메뉴" : "Main menu"}
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)", background: "var(--color-surface)", borderTop: "1px solid var(--color-border)" }}>
         <div className="jg">
-          <div className="tb" style={{ borderTop: 0, maxWidth: 760, margin: "0 auto" }}>
+          {/* 칸 너비는 글자 길이대로 — 똑같이 다섯으로 나누면 좁은 폰에서 "커뮤니티"가 넘친다 */}
+          <div className="tb" style={{ borderTop: 0, maxWidth: 760, margin: "0 auto", gridTemplateColumns: "repeat(5, auto)" }}>
             {NAV_ITEMS.map((item) => {
               const isActive = activeIndex === item.tab;
-              return (
-                <button key={item.id} type="button" onClick={() => handleNavClick(item)} aria-current={isActive ? "page" : undefined}
-                  className={isActive ? "tbi on" : "tbi"} style={{ padding: "16px 0 18px", fontSize: 18 }}>
-                  {lang === "ko" ? item.labelKo : item.labelEn}
-                </button>
-              );
+              const label = lang === "ko" ? item.labelKo : item.labelEn;
+              const style: React.CSSProperties = { padding: "16px 0 18px", fontSize: "clamp(16px, 4.6vw, 18px)", whiteSpace: "nowrap" };
+              return item.href
+                ? <a key={item.id} href={item.href} className="tbi" style={style}>{label}</a>
+                : <button key={item.id} type="button" onClick={() => handleNavClick(item)} aria-current={isActive ? "page" : undefined}
+                    className={isActive ? "tbi on" : "tbi"} style={style}>{label}</button>;
             })}
           </div>
         </div>
