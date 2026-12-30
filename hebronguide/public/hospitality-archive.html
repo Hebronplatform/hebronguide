@@ -9,93 +9,119 @@
 <meta property="og:title" content="환대 기록관 — HebronGuide">
 <meta property="og:description" content="지나간 식탁을 기억합니다. 주마다 남기는 환대의 기록.">
 <meta property="og:type" content="website">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap" rel="stylesheet"/>
+<link rel="icon" href="/icon-192.png"/>
+<meta name="theme-color" content="#FFFFFF"/>
+<script>
+/* 언어 결정 — 고른 것 > 윈도우·브라우저 언어 > 영어. 우선 두 언어만.
+   검색 로봇은 늘 바탕 언어(한국어)로 — 로봇 브라우저는 영어라 영어 제목이 검색에 뜨는 것을 막는다 (목사님 2026-11-08 「한국어를 첫째로」 · 웹 노출 정본 2-A). 보여 주는 글은 사람과 같다. */
+(function(){
+  var bot=/bot|crawl|spider|slurp|yeti|daum|bingpreview|facebookexternalhit|embedly|headless|lighthouse/i.test(navigator.userAgent||'')||navigator.webdriver===true;
+  if(bot){ document.documentElement.lang='ko'; return; }
+  var lang=null;
+  try{ var s=localStorage.getItem('hg_lang'); if(s==='ko'||s==='en') lang=s; }catch(e){}
+  if(!lang){
+    var p=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];
+    lang='en';
+    for(var i=0;i<p.length;i++){ if(String(p[i]||'').toLowerCase().indexOf('ko')===0){ lang='ko'; break; } }
+  }
+  document.documentElement.lang=lang;
+})();
+</script>
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"/>
+<link rel="stylesheet" href="/jogakbo.css"/>
 <style>
-:root{
-  --color-background:#FAF6EF; --color-surface:#FFFFFF; --color-border:#E8DDCC;
-  --color-text-primary:#2A1E16; --color-text-secondary:#5E4B3C; --color-text-muted:#7A6656;
-  --color-accent:#A8722A; --color-focus:#A8722A; --color-chip:#F3EADB;
+/* 지난 소식 — 포스터를 크게, 주마다 묶어 넘겨 보는 사진첩처럼 */
+.jg main[lang="ko"]{word-break:keep-all}
+.jg .ar{padding-top:28px}
+.jg .ar .tabs:empty{display:none}
+.jg .week{margin-top:48px;border-top:2px solid var(--ink);padding-top:16px}
+.jg .wk-t{font-size:21px;font-weight:800;letter-spacing:-.03em;line-height:1.4}
+.jg .wk-d{color:var(--sub)}
+.jg .rec{display:block;margin-top:20px}
+.jg .rec+.rec{margin-top:44px}
+.jg .rec img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:top;background:var(--mist)}
+.jg .rec .where{margin-top:16px;font-weight:700;color:var(--sub)}
+.jg .rec .t{font-size:24px;font-weight:800;line-height:1.35;letter-spacing:-.04em;margin-top:2px;overflow-wrap:anywhere}
+.jg .rec .m{margin-top:6px}
+.jg a.rec:hover .t{color:var(--primary)}
+.jg .rec .note{margin-top:14px;padding:14px 16px;background:var(--sun);font-weight:600}
+.jg .st{margin-top:40px;padding:32px 0 36px;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.jg .st b{display:block;font-size:24px;font-weight:800;letter-spacing:-.035em;line-height:1.4}
+.jg .st p{margin-top:6px;color:var(--sub)}
+.jg .st .btn{margin-top:20px}
+.jg .how{margin-top:72px}
+.jg .how p+p{margin-top:10px}
+.jg .how .acts{margin-top:22px;display:flex;flex-wrap:wrap;gap:12px}
+.jg .how .btn+.btn{background:var(--paper);border:2px solid var(--ink);padding-top:12px;padding-bottom:12px}
+.jg .ar-n{margin-top:32px;color:var(--sub);font-size:17px}
+@media (min-width:600px){
+.jg .rec{display:grid;grid-template-columns:240px minmax(0,1fr);column-gap:32px;align-items:center}
+.jg .rec.no{display:block}
+.jg .rec .where{margin-top:0}
 }
-*{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:'Pretendard Variable',Geist,-apple-system,BlinkMacSystemFont,sans-serif;
-  background:var(--color-background);color:var(--color-text-primary);line-height:1.7;
-  -webkit-font-smoothing:antialiased;word-break:keep-all;}
-a{color:inherit;}
-:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px;border-radius:6px;}
-
-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;
-  padding:8px 16px;border-bottom:1px solid var(--color-border);background:var(--color-surface);}
-nav a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center;gap:6px;}
-.logo{font-weight:800;font-size:16px;}
-.back{font-size:14px;color:var(--color-text-secondary);}
-
-header{max-width:720px;margin:0 auto;padding:32px 16px 8px;}
-.kicker{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--color-accent);}
-h1{margin-top:6px;font-size:clamp(28px,7vw,38px);font-weight:800;line-height:1.25;letter-spacing:-.01em;}
-.sub{margin-top:10px;font-size:16px;color:var(--color-text-secondary);}
-
-main{max-width:720px;margin:0 auto;padding:12px 16px 56px;}
-
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px;}
-.chips button{min-height:44px;padding:0 16px;border-radius:9999px;border:1px solid var(--color-border);
-  background:var(--color-surface);color:var(--color-text-primary);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;}
-.chips button[aria-pressed="true"]{background:var(--color-text-primary);color:#fff;border-color:var(--color-text-primary);}
-
-.week{margin-top:28px;}
-.week h2{font-size:15px;font-weight:700;color:var(--color-text-muted);padding-bottom:8px;border-bottom:1px solid var(--color-border);}
-.rec{display:flex;gap:14px;margin-top:14px;padding:14px;border-radius:14px;background:var(--color-surface);
-  border:1px solid var(--color-border);text-decoration:none;}
-.rec img{width:96px;height:128px;object-fit:cover;border-radius:10px;flex-shrink:0;border:1px solid var(--color-border);background:var(--color-chip);}
-.rec .b{flex:1;min-width:0;}
-.rec .where{font-size:13px;font-weight:700;color:var(--color-accent);}
-.rec .t{margin-top:2px;font-size:17px;font-weight:700;line-height:1.4;}
-.rec .m{margin-top:4px;font-size:14px;color:var(--color-text-secondary);}
-.rec .note{margin-top:8px;font-size:15px;color:var(--color-text-primary);padding-left:10px;border-left:3px solid var(--color-accent);}
-
-.empty{margin-top:24px;padding:28px 18px;border:1px dashed var(--color-border);border-radius:14px;text-align:center;color:var(--color-text-secondary);}
-.empty b{display:block;color:var(--color-text-primary);font-size:17px;margin-bottom:6px;}
-
-.how{margin-top:36px;padding:18px;border-radius:14px;background:var(--color-chip);font-size:15px;color:var(--color-text-secondary);}
-.how b{color:var(--color-text-primary);}
-.how a{font-weight:700;color:var(--color-text-primary);display:inline-flex;align-items:center;min-height:44px;}
-
-footer{max-width:720px;margin:0 auto;padding:0 16px 40px;font-size:13px;color:var(--color-text-muted);}
-footer a{display:inline-flex;align-items:center;min-height:44px;}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
+@media (min-width:900px){
+.jg .ar{padding-top:44px}
+.jg .week{display:grid;grid-template-columns:260px minmax(0,1fr);column-gap:56px;margin-top:64px;padding-top:28px}
+.jg .wk-h{position:sticky;top:112px;align-self:start}
+.jg .wk-t{font-size:24px}
+.jg .rec{grid-template-columns:300px minmax(0,1fr);column-gap:44px;margin-top:0}
+.jg .rec+.rec{margin-top:56px}
+.jg .rec .t{font-size:34px;margin-top:6px}
+.jg .rec .m{font-size:20px;margin-top:12px}
+.jg .st{margin-top:56px;padding:44px 0 48px}
+.jg .how{max-width:760px;margin-top:112px}
+}
 </style>
 </head>
-<body>
-<nav>
-  <a class="logo" href="/">HebronGuide</a>
-  <a class="back" href="/hospitality-board.html">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-    지금 열린 행사
-  </a>
-</nav>
+<body class="jg">
+<!-- hd:community -->
+<a class="vh-f" href="#main"><span class="ko">본문으로 건너뛰기</span><span class="en">Skip to content</span></a>
+<header class="hd"><div class="in hd-in">
+<a class="brand" href="/"><svg class="mark" viewBox="0 0 30 30" width="30" height="30" aria-hidden="true" focusable="false"><path d="M15,0.5 L10,10 L15,15 Z" fill="#FFC53A"/><path d="M15,0.5 L20,10 L15,15 Z" fill="#FFB120"/><path d="M29.5,15 L20,10 L15,15 Z" fill="#FF8F6E"/><path d="M29.5,15 L20,20 L15,15 Z" fill="#FF714E"/><path d="M15,29.5 L20,20 L15,15 Z" fill="#5CC79A"/><path d="M15,29.5 L10,20 L15,15 Z" fill="#3DB47D"/><path d="M0.5,15 L10,20 L15,15 Z" fill="#4AA8DC"/><path d="M0.5,15 L10,10 L15,15 Z" fill="#2D8ECF"/><rect x="12.5" y="12.5" width="5" height="5" fill="#FFFFFF"/></svg><span>HebronGuide<sup class="tm-mark">™</sup></span></a>
+<div class="hd-r"><button class="tl-b" type="button" id="lang-btn" onclick="toggleLang()" aria-label="언어 바꾸기, Change language"><span id="lang-label" lang="en">English</span></button><div class="mn"><button class="mb" type="button" id="hgBurger" onclick="toggleMenu()" aria-expanded="false" aria-controls="hgDrawer"><span class="ko">메뉴</span><span class="en">Menu</span></button>
+<div class="mp" id="hgDrawer">
+<ul><li><a class="row" href="/people/"><span><span class="ko">환대의 얼굴들</span><span class="en">Faces of Hospitality</span></span></a></li></ul>
+<p class="mt"><span class="ko">처음 오신 분</span><span class="en">Just arriving</span></p><ul>
+<li><a class="row" href="/arrive.html"><span><span class="ko">막 도착했어요</span><span class="en">Just arrived</span></span></a></li>
+<li><a class="row" href="/hospitality-board.html"><span><span class="ko">게시판</span><span class="en">Board</span></span></a></li>
+<li><a class="row" href="/faq.html"><span><span class="ko">자주 묻는 질문</span><span class="en">FAQ</span></span></a></li>
+<li><a class="row" href="/about.html"><span><span class="ko">헤브론 이야기</span><span class="en">About Hebron</span></span></a></li>
+<li><a class="row" href="/career-ready.html"><span><span class="ko">환대의 커리어</span><span class="en">Career Ready</span></span></a></li>
+</ul><p class="mt"><span class="ko">함께하는 분</span><span class="en">Joining in</span></p><ul>
+<li><a class="row" href="/ad-request.html#list"><span><span class="ko">무료 등재 신청</span><span class="en">List for free</span></span><span class="sub"><span class="ko">교회와 업소</span><span class="en">churches and businesses</span></span></a></li>
+<li><a class="row" href="/volunteer.html"><span><span class="ko">환대의 자원봉사</span><span class="en">Volunteer</span></span></a></li>
+<li><a class="row" href="/donate.html"><span><span class="ko">환대의 후원</span><span class="en">Support</span></span></a></li>
+<li><a class="row" href="https://nanuriweb.com" target="_blank" rel="noopener"><span><span class="ko">홈페이지 제작 나누리웹</span><span class="en">Websites by NanuriWeb</span></span></a></li>
+</ul><p class="mt"><span class="ko">커뮤니티</span><span class="en">Community</span></p><ul>
+<li><a class="row" href="/community.html#posts"><span><span class="ko">이웃 글</span><span class="en">Neighbor posts</span></span></a></li>
+<li><a class="row" href="/community.html#jobs"><span><span class="ko">구인구직</span><span class="en">Jobs</span></span></a></li>
+</ul></div></div></div>
+<nav class="gn" aria-label="주요 메뉴, Main menu"><a class="tl" href="/#cities"><span class="ko">도시</span><span class="en">City</span></a><a class="tl" href="/arrive.html"><span class="ko">도착</span><span class="en">Arrived</span></a><a class="tl" href="/open.html"><span class="ko">돕기</span><span class="en">Lend a hand</span></a><a class="tl" href="/people/"><span class="ko">얼굴들</span><span class="en">People</span></a><a class="tl on" href="/community.html" aria-current="page"><span class="ko">커뮤니티</span><span class="en">Community</span></a></nav>
+</div></header>
+<div class="mv" id="hgMenuOverlay" onclick="closeMenu()"></div>
+<!-- /hd -->
+<p class="en in ko-note" lang="en">This page is only in Korean for now.</p>
+<main id="main" class="in ar" lang="ko">
+  <h1 class="h1 h1c">환대 기록관</h1>
+  <p class="lead">누군가 식탁을 차렸고, 누군가 그 자리에 앉았습니다.<br>지나간 자리를 주마다 남겨 둡니다.</p>
+  <div class="tabs" id="chips" role="group" aria-label="도시로 보기"></div>
+  <div id="list" aria-live="polite"><div class="st"><p>기록을 불러오고 있어요.</p></div></div>
 
-<header>
-  <p class="kicker">Hospitality Archive</p>
-  <h1>환대 기록관</h1>
-  <p class="sub">누군가 식탁을 차렸고, 누군가 그 자리에 앉았습니다.<br>지나간 자리를 주마다 남겨 둡니다.</p>
-</header>
-
-<main>
-  <div class="chips" id="chips" role="group" aria-label="도시로 보기"></div>
-  <div id="list" aria-live="polite"></div>
-
-  <section class="how">
+  <section class="how" aria-label="기록관 안내">
     <p><b>행사를 마치면 저절로 이곳에 옮겨집니다.</b> 게시판에서 내려간 행사의 포스터와 안내가 그 주의 기록으로 남습니다.</p>
-    <p style="margin-top:8px">마친 뒤에 함께한 분들의 한 줄 감사를 보내 주시면, 허락을 받은 것만 기록에 더합니다.</p>
-    <a href="/ad-request.html">우리 교회의 식탁도 올리기 &rarr;</a>
+    <p>마친 뒤에 함께한 분들의 한 줄 감사를 보내 주시면, 허락을 받은 것만 기록에 더합니다.</p>
+    <div class="acts"><a class="btn" href="/ad-request.html">우리 교회의 식탁도 올리기</a><a class="btn" href="/hospitality-board.html">지금 열린 행사</a></div>
+    <p class="ar-n">기록은 주최 측이 밝힌 안내를 그대로 옮긴 것입니다.</p>
   </section>
 </main>
-
-<footer>
-  <p>기록은 주최 측이 밝힌 안내를 그대로 옮긴 것입니다.</p>
-  <p>&copy; 2026 Hebron Platform LLC · <a href="/">hebronguide.com</a></p>
-</footer>
-
+<!-- ft -->
+<footer class="ft"><div class="in">
+<div class="ft-b"><p class="ft-l"><span class="ko">어디에 도착하든, 첫 밤이 혼자가 아니도록.</span><span class="en">Wherever you land, so the first night isn’t spent alone.</span></p>
+<p class="ft-k"><a class="tl" href="mailto:Hebronplatform@gmail.com">Hebronplatform@gmail.com</a><a class="tl" href="/privacy.html"><span class="ko">개인정보</span><span class="en">Privacy</span></a><a class="tl" href="/terms.html"><span class="ko">이용약관</span><span class="en">Terms</span></a></p>
+<p class="sm">© 2026 HebronGuide™ Hebron Platform LLC, <span class="ko">무단 전재와 복제 금지</span><span class="en">All rights reserved</span></p></div>
+</div></footer>
+<!-- /ft -->
+<script src="/jogakbo.js"></script>
 <script>
 (function () {
   var listEl = document.getElementById('list');
@@ -110,18 +136,18 @@ footer a{display:inline-flex;align-items:center;min-height:44px;}
   function weekLabel(m) {
     var s = new Date(m); var e = new Date(m); e.setDate(e.getDate() + 6);
     var nth = ['첫째', '둘째', '셋째', '넷째', '다섯째'][Math.floor((s.getDate() - 1) / 7)] || '';
-    return s.getFullYear() + '년 ' + (s.getMonth() + 1) + '월 ' + nth + ' 주 · '
-      + (s.getMonth() + 1) + '/' + s.getDate() + '–' + (e.getMonth() + 1) + '/' + e.getDate();
+    return [s.getFullYear() + '년 ' + (s.getMonth() + 1) + '월 ' + nth + ' 주',
+      (s.getMonth() + 1) + '/' + s.getDate() + '–' + (e.getMonth() + 1) + '/' + e.getDate()];
   }
   function cityText(e) {
     return (e.cities || []).filter(function (c) { return c !== 'all'; })
-      .map(function (c) { return names[c] || c; }).join(' · ');
+      .map(function (c) { return names[c] || c; }).join(', ');
   }
 
   function draw() {
     var rows = all.filter(function (e) { return pick === 'all' || (e.cities || []).indexOf(pick) >= 0; });
     if (!rows.length) {
-      listEl.innerHTML = '<div class="empty"><b>아직 남겨진 기록이 없습니다</b>첫 식탁이 끝나면 이곳에 남습니다.</div>';
+      listEl.innerHTML = '<div class="st"><b>아직 남겨진 기록이 없습니다</b><p>첫 식탁이 끝나면 이곳에 남습니다.</p></div>';
       return;
     }
     var groups = {}, order = [];
@@ -132,16 +158,17 @@ footer a{display:inline-flex;align-items:center;min-height:44px;}
     });
     order.sort(function (a, b) { return b - a; });   // 최근 주가 위
     listEl.innerHTML = order.map(function (k) {
-      return '<section class="week"><h2>' + esc(weekLabel(k)) + '</h2>' + groups[k].map(function (e) {
-        var img = e.poster ? '<img src="' + esc(e.poster) + '" alt="" loading="lazy" width="96" height="128">' : '';
+      var w = weekLabel(k);
+      return '<section class="week"><div class="wk-h"><h2 class="wk-t">' + esc(w[0]) + '</h2><p class="wk-d">' + esc(w[1]) + '</p></div><div>' + groups[k].map(function (e) {
+        var img = e.poster ? '<img src="' + esc(e.poster) + '" alt="" loading="lazy" width="300" height="400">' : '';
         var note = e.recordKo ? '<p class="note">' + esc(e.recordKo) + '</p>' : '';
-        var tag = e.page ? 'a' : 'div';
-        return '<' + tag + ' class="rec"' + (e.page ? ' href="' + esc(e.page) + '"' : '') + '>' + img
-          + '<div class="b"><p class="where">' + esc(cityText(e)) + '</p>'
-          + '<p class="t">' + esc(e.titleKo) + '</p>'
-          + '<p class="m">' + esc([e.hostKo, e.whenKo].filter(Boolean).join(' · ')) + '</p>'
+        var tag = e.page ? 'a' : 'div', where = cityText(e);
+        return '<' + tag + ' class="rec' + (img ? '' : ' no') + '"' + (e.page ? ' href="' + esc(e.page) + '"' : '') + '>' + img
+          + '<div>' + (where ? '<p class="where">' + esc(where) + '</p>' : '')
+          + '<h3 class="t">' + esc(e.titleKo) + '</h3>'
+          + [e.hostKo, e.whenKo].filter(Boolean).map(function (x) { return '<p class="m">' + esc(x) + '</p>'; }).join('')
           + note + '</div></' + tag + '>';
-      }).join('') + '</section>';
+      }).join('') + '</div></section>';
     }).join('');
   }
 
@@ -150,24 +177,33 @@ footer a{display:inline-flex;align-items:center;min-height:44px;}
     all.forEach(function (e) { (e.cities || []).forEach(function (c) { if (c !== 'all' && seen.indexOf(c) < 0) seen.push(c); }); });
     if (seen.length < 2) { chipsEl.innerHTML = ''; return; }
     chipsEl.innerHTML = ['all'].concat(seen).map(function (c) {
-      return '<button type="button" data-c="' + esc(c) + '" aria-pressed="' + (c === pick) + '">' + esc(c === 'all' ? '전체' : (names[c] || c)) + '</button>';
+      return '<button type="button" class="tab' + (c === pick ? ' on' : '') + '" data-c="' + esc(c) + '" aria-pressed="' + (c === pick) + '">' + esc(c === 'all' ? '전체' : (names[c] || c)) + '</button>';
     }).join('');
   }
   chipsEl.addEventListener('click', function (ev) {
     var b = ev.target.closest('button'); if (!b) return;
     pick = b.getAttribute('data-c'); drawChips(); draw();
+    [].forEach.call(chipsEl.children, function (x) { if (x.getAttribute('data-c') === pick) x.focus(); });
   });
 
   var getJSON = function (u) { return fetch(u, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
-  Promise.all([getJSON('/events.json'), getJSON('/cities.json')]).then(function (res) {
-    var data = res[0] || { events: [] };
-    (res[1] || []).forEach(function (c) { names[c.slug] = c.nameKo; });
-    // 끝난 행사만: until 이 오늘보다 앞이고, archive:false 가 아닌 것
-    all = (data.events || []).filter(function (e) {
-      return e && e.until && e.archive !== false && new Date(e.until + 'T00:00:00') < today;
+  function start() {
+    Promise.all([getJSON('/events.json'), getJSON('/cities.json')]).then(function (res) {
+      if (!res[0]) {                                   // 못 불러온 것과 비어 있는 것은 다르다
+        chipsEl.innerHTML = '';
+        listEl.innerHTML = '<div class="st"><b>기록을 불러오지 못했습니다</b><p>잠시 뒤에 다시 열어 주세요.</p><button type="button" class="btn go" id="again">다시 불러오기</button></div>';
+        document.getElementById('again').addEventListener('click', start);
+        return;
+      }
+      (res[1] || []).forEach(function (c) { names[c.slug] = c.nameKo; });
+      // 끝난 행사만: until 이 오늘보다 앞이고, archive:false 가 아닌 것
+      all = (res[0].events || []).filter(function (e) {
+        return e && e.until && e.archive !== false && new Date(e.until + 'T00:00:00') < today;
+      });
+      drawChips(); draw();
     });
-    drawChips(); draw();
-  });
+  }
+  start();
 })();
 </script>
 </body>

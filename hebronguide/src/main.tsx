@@ -167,69 +167,30 @@ function UpdateBanner() {
     <div
       role="status"
       aria-live="polite"
+      className="jg"
       style={{
         position: 'fixed',
-        bottom: 'calc(72px + env(safe-area-inset-bottom, 0px))',
+        bottom: 'calc(84px + env(safe-area-inset-bottom, 0px))',
         left: '50%',
         transform: 'translateX(-50%)',
         zIndex: 9999,
-        background: 'rgba(26,37,53,0.97)',
-        border: '1px solid rgba(110,231,183,0.35)',
-        borderRadius: 14,
-        padding: '12px 14px',
-        display: 'flex',
-        alignItems: 'center',
-        gap: 10,
-        boxShadow: '0 6px 24px rgba(0,0,0,0.35)',
-        minWidth: 280,
-        maxWidth: 'min(calc(100vw - 32px), 380px)',
-        backdropFilter: 'blur(8px)',
+        boxSizing: 'border-box',
+        width: 'min(calc(100vw - 32px), 420px)',
+        minHeight: 0,
+        padding: 18,
+        background: '#FFFFFF',
+        border: '2px solid #12302F',
+        borderRadius: 12,
       }}
     >
-      <span style={{ fontSize: 18, lineHeight: 1 }}>🌿</span>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontFamily: 'Geist,Pretendard Variable,sans-serif', fontWeight: 800, fontSize: 12, color: '#ECFDF5' }}>
-          새로운 정보가 도착했어요
-        </div>
-        <div style={{ fontFamily: 'Geist,Pretendard Variable,sans-serif', fontSize: 10, color: 'rgba(236,253,245,0.6)', marginTop: 2, lineHeight: 1.4 }}>
-          잠시만 새로 고치면 최신 안내를 보실 수 있어요
-        </div>
+      <p style={{ fontWeight: 800, fontSize: 18, lineHeight: '26px' }}>새 안내가 있어요</p>
+      <p style={{ marginTop: 2, fontSize: 17, lineHeight: '26px' }}>한 번 새로 열면 바로 보여요.</p>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 14 }}>
+        <button type="button" className="btn bl" onClick={onApply} disabled={busy}>
+          {busy ? '여는 중' : '새로 열기'}
+        </button>
+        <button type="button" className="btn" onClick={dismiss}>나중에</button>
       </div>
-      <button
-        onClick={dismiss}
-        aria-label="나중에"
-        style={{
-          background: 'transparent',
-          border: 'none',
-          padding: '6px 8px',
-          fontFamily: 'Geist,Pretendard Variable,sans-serif',
-          fontSize: 11,
-          color: 'rgba(236,253,245,0.45)',
-          cursor: 'pointer',
-        }}
-      >
-        나중에
-      </button>
-      <button
-        onClick={onApply}
-        disabled={busy}
-        style={{
-          background: 'linear-gradient(135deg, #6EE7B7, rgba(110,231,183,0.85))',
-          border: 'none',
-          borderRadius: 10,
-          padding: '7px 13px',
-          fontFamily: 'Geist,Pretendard Variable,sans-serif',
-          fontWeight: 800,
-          fontSize: 11,
-          color: '#0b1326',
-          cursor: busy ? 'wait' : 'pointer',
-          opacity: busy ? 0.6 : 1,
-          whiteSpace: 'nowrap',
-          transition: 'opacity 0.15s',
-        }}
-      >
-        {busy ? '적용 중...' : '지금 적용'}
-      </button>
     </div>
   );
 }

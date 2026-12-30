@@ -1,791 +1,160 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
+<script>
+/* 언어 결정 — 고른 것 > 윈도우·브라우저 언어 > 영어. 우선 두 언어만.
+   검색 로봇은 늘 바탕 언어(한국어)로 — 로봇 브라우저는 영어라 영어 제목이 검색에 뜨는 것을 막는다 (목사님 2026-11-08 「한국어를 첫째로」 · 웹 노출 정본 2-A). 보여 주는 글은 사람과 같다. */
+(function(){
+  var bot=/bot|crawl|spider|slurp|yeti|daum|bingpreview|facebookexternalhit|embedly|headless|lighthouse/i.test(navigator.userAgent||'')||navigator.webdriver===true;
+  if(bot){ document.documentElement.lang='ko'; return; }
+  var lang=null;
+  try{ var s=localStorage.getItem('hg_lang'); if(s==='ko'||s==='en') lang=s; }catch(e){}
+  if(!lang){
+    var p=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];
+    lang='en';
+    for(var i=0;i<p.length;i++){ if(String(p[i]||'').toLowerCase().indexOf('ko')===0){ lang='ko'; break; } }
+  }
+  document.documentElement.lang=lang;
+})();
+</script>
+<meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>헤브론 소식 — HebronGuide 뉴스레터</title>
   <meta name="description" content="이민자·이주자를 위한 주간 커뮤니티 뉴스레터. 비자·이민 정책, 도시별 한인 소식, 교회 행사, 따뜻한 이야기.">
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Geist:wght@400..800&display=swap" rel="stylesheet" />
+<meta name="theme-color" content="#FFFFFF"/>
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"/>
-  <style>
-    /* ── Reset & Base ─────────────────────────────────────────── */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html, body {
-      background: #0d1117;
-      color: #ECFDF5;
-      font-family: 'Pretendard Variable', sans-serif;
-      font-size: 16px;
-      line-height: 1.7;
-      min-height: 100vh;
-    }
-
-    /* ── Custom Properties ────────────────────────────────────── */
-    :root {
-      --gold: #C9A227;
-      --gold-light: #e0b840;
-      --mint: #6EE7B7;
-      --bg: #0d1117;
-      --surface: #161b22;
-      --surface-hover: #1c2230;
-      --border: rgba(201, 162, 39, 0.18);
-      --text: #ECFDF5;
-      --text-muted: #9ca3af;
-      --radius: 14px;
-    }
-
-    /* ── Typography ───────────────────────────────────────────── */
-    .cinzel { font-family: 'Cinzel', serif; }
-
-    /* ── Nav ──────────────────────────────────────────────────── */
-    nav {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(13, 17, 23, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 0 clamp(1rem, 5vw, 3rem);
-    }
-
-    .nav-inner {
-      max-width: 960px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 60px;
-    }
-
-    .nav-logo {
-      font-family: 'Cinzel', serif;
-      font-size: 1.2rem;
-      font-weight: 700;
-      color: var(--gold);
-      text-decoration: none;
-      letter-spacing: 0.04em;
-    }
-
-    .nav-back {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      text-decoration: none;
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-      transition: color 0.2s;
-    }
-
-    .nav-back:hover { color: var(--gold); }
-
-    /* ── Page Wrapper ─────────────────────────────────────────── */
-    main {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 0 clamp(1rem, 5vw, 2.5rem) 5rem;
-    }
-
-    /* ── Hero ─────────────────────────────────────────────────── */
-    .hero {
-      text-align: center;
-      padding: clamp(3rem, 8vw, 6rem) 0 clamp(2rem, 5vw, 3.5rem);
-    }
-
-    .hero-label {
-      display: inline-block;
-      font-family: 'Cinzel', serif;
-      font-size: .78rem;
-      font-weight: 600;
-      letter-spacing: 0.18em;
-      color: var(--gold);
-      text-transform: uppercase;
-      background: rgba(201, 162, 39, 0.1);
-      border: 1px solid rgba(201, 162, 39, 0.3);
-      padding: 0.35rem 1rem;
-      border-radius: 100px;
-      margin-bottom: 1.5rem;
-    }
-
-    .hero h1 {
-      font-family: 'Pretendard Variable', sans-serif;
-      font-size: clamp(2.4rem, 6vw, 4rem);
-      font-weight: 700;
-      color: var(--text);
-      line-height: 1.2;
-      margin-bottom: 0.8rem;
-    }
-
-    .hero h1 span { color: var(--gold); }
-
-    .hero-sub-ko {
-      font-size: clamp(1rem, 2.5vw, 1.2rem);
-      font-weight: 500;
-      color: var(--mint);
-      margin-bottom: 0.4rem;
-    }
-
-    .hero-sub-en {
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      font-style: italic;
-      margin-bottom: 1.4rem;
-    }
-
-    .hero-desc {
-      font-size: 0.95rem;
-      color: var(--text-muted);
-      background: var(--surface);
-      display: inline-block;
-      padding: 0.6rem 1.4rem;
-      border-radius: 100px;
-      border: 1px solid var(--border);
-      line-height: 1.5;
-    }
-
-    /* ── Section Titles ───────────────────────────────────────── */
-    .section-title {
-      font-size: 1.3rem;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 1.4rem;
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-    }
-
-    .section-title::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: var(--border);
-    }
-
-    section { margin-bottom: clamp(2.5rem, 6vw, 4rem); }
-
-    /* ── Content Cards (What's Inside) ───────────────────────── */
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 1rem;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.4rem 1.2rem;
-      transition: border-color 0.2s, transform 0.2s;
-    }
-
-    .card:hover {
-      border-color:#C9A227;
-      transform: translateY(-2px);
-    }
-
-    .card-icon {
-      font-size: 1.8rem;
-      margin-bottom: 0.7rem;
-      display: block;
-    }
-
-    .card h3 {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--gold);
-      margin-bottom: 0.35rem;
-    }
-
-    .card p {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      line-height: 1.55;
-    }
-
-    /* ── Subscription Form ────────────────────────────────────── */
-    .form-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: clamp(1.5rem, 4vw, 2.5rem);
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
-      margin-bottom: 1rem;
-    }
-
-    @media (max-width: 540px) {
-      .form-row { grid-template-columns: 1fr; }
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-    }
-
-    .form-group.full { grid-column: 1 / -1; }
-
-    label {
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: var(--text-muted);
-      letter-spacing: 0.03em;
-    }
-
-    input[type="text"],
-    input[type="email"],
-    select {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(201, 162, 39, 0.2);
-      border-radius: 8px;
-      color: var(--text);
-      font-family: 'Pretendard Variable', sans-serif;
-      font-size: 0.9rem;
-      padding: 0.65rem 0.9rem;
-      transition: border-color 0.2s, box-shadow 0.2s;
-      width: 100%;
-      outline: none;
-      -webkit-appearance: none;
-      appearance: none;
-    }
-
-    select {
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='%23C9A227'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 0.8rem center;
-      padding-right: 2.2rem;
-      cursor: pointer;
-    }
-
-    select option {
-      background: #1c2230;
-      color: var(--text);
-    }
-
-    input::placeholder { color: rgba(156, 163, 175, 0.55); }
-
-    input:focus, select:focus {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.12);
-    }
-
-    input:invalid:not(:placeholder-shown) {
-      border-color: #f87171;
-    }
-
-    /* Language radio group */
-    .radio-group {
-      display: flex;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      align-items: center;
-      padding-top: 0.2rem;
-    }
-
-    .radio-group label {
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-      font-size: 0.85rem;
-      color: var(--text);
-      cursor: pointer;
-      font-weight: 400;
-    }
-
-    .radio-group input[type="radio"] {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--gold);
-      cursor: pointer;
-      padding: 0;
-    }
-
-    /* Submit button */
-    .btn-subscribe {
-      display: block;
-      width: 100%;
-      padding: 0.9rem 2rem;
-      margin-top: 1.4rem;
-      border: none;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--gold), var(--gold-light));
-      color: #0d1117;
-      font-family: 'Pretendard Variable', sans-serif;
-      font-size: 1rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      cursor: pointer;
-      transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
-      box-shadow: 0 4px 18px rgba(201, 162, 39, 0.3);
-    }
-
-    .btn-subscribe:hover {
-      opacity: 0.92;
-      transform: translateY(-1px);
-      box-shadow: 0 6px 24px rgba(201, 162, 39, 0.4);
-    }
-
-    .btn-subscribe:active { transform: translateY(0); }
-
-    .form-footnote {
-      text-align: center;
-      margin-top: 0.75rem;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    /* Success message */
-    .success-msg {
-      display: none;
-      background: rgba(110, 231, 183, 0.1);
-      border: 1px solid rgba(110, 231, 183, 0.4);
-      border-radius: 10px;
-      padding: 1rem 1.4rem;
-      color: var(--mint);
-      font-size: 0.95rem;
-      text-align: center;
-      margin-top: 1.2rem;
-      font-weight: 500;
-    }
-
-    .success-msg.visible { display: block; }
-
-    /* ── SNS Section ──────────────────────────────────────────── */
-    .sns-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 0.85rem;
-    }
-
-    .sns-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      padding: 0.75rem 0.6rem;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      text-decoration: none;
-      font-size: 0.82rem;
-      font-weight: 600;
-      font-family: 'Pretendard Variable', sans-serif;
-      transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
-      cursor: pointer;
-    }
-
-    .sns-btn:hover {
-      transform: translateY(-2px);
-      filter: brightness(1.08);
-      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
-    }
-
-    .sns-btn svg {
-      flex-shrink: 0;
-    }
-
-    .sns-kakao {
-      background: #FEE500;
-      color: #3A1D00;
-    }
-
-    .sns-telegram {
-      background: #2AABEE;
-      color: #fff;
-    }
-
-    .sns-instagram {
-      background: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
-      color: #fff;
-    }
-
-    .sns-youtube {
-      background: #FF0000;
-      color: #fff;
-    }
-
-    .sns-facebook {
-      background: #1877F2;
-      color: #fff;
-    }
-
-    .sns-x {
-      background: #000;
-      color: #fff;
-      border-color: rgba(255,255,255,.62);
-    }
-
-    /* ── Previous Issues ──────────────────────────────────────── */
-    .issues-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.9rem;
-    }
-
-    .issue-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.1rem 1.3rem;
-      display: flex;
-      align-items: flex-start;
-      gap: 1rem;
-      transition: border-color 0.2s;
-    }
-
-    .issue-card:hover { border-color:#C9A227; }
-
-    .issue-icon {
-      font-size: 1.5rem;
-      flex-shrink: 0;
-      margin-top: 0.1rem;
-    }
-
-    .issue-body { flex: 1; }
-
-    .issue-body h4 {
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 0.25rem;
-    }
-
-    .issue-body p {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      line-height: 1.5;
-    }
-
-    .issue-tag {
-      font-size: .78rem;
-      font-weight: 600;
-      color: var(--gold);
-      background: rgba(201, 162, 39, 0.1);
-      border: 1px solid rgba(201, 162, 39, 0.25);
-      padding: 0.15rem 0.55rem;
-      border-radius: 100px;
-      white-space: nowrap;
-      align-self: flex-start;
-      flex-shrink: 0;
-    }
-
-    /* ── Footer ───────────────────────────────────────────────── */
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 2.5rem clamp(1rem, 5vw, 2.5rem);
-      text-align: center;
-    }
-
-    .footer-inner {
-      max-width: 960px;
-      margin: 0 auto;
-    }
-
-    .footer-logo {
-      font-family: 'Cinzel', serif;
-      color: var(--gold);
-      font-size: 1rem;
-      font-weight: 700;
-      margin-bottom: 1rem;
-      display: block;
-    }
-
-    .footer-links {
-      display: flex;
-      justify-content: center;
-      gap: 1.5rem;
-      flex-wrap: wrap;
-      margin-bottom: 1rem;
-    }
-
-    .footer-links a {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      text-decoration: none;
-      transition: color 0.2s;
-    }
-
-    .footer-links a:hover { color: var(--gold); }
-
-    .footer-copy {
-      font-size: 0.75rem;
-      color: rgba(156, 163, 175, 0.5);
-    }
-
-    /* ── Divider ──────────────────────────────────────────────── */
-    .divider {
-      height: 1px;
-      background: var(--border);
-      margin: clamp(2rem, 5vw, 3.5rem) 0;
-    }
-
-    /* ── Print CSS ────────────────────────────────────────────── */
-    @media print {
-      nav,
-      .btn-subscribe,
-      .sns-grid,
-      .nav-back,
-      .form-footnote {
-        display: none !important;
-      }
-
-      body {
-        background: #fff;
-        color: #111;
-        font-size: 12pt;
-      }
-
-      .form-box,
-      .card,
-      .issue-card {
-        border: 1px solid #ccc;
-        background: #f9f9f9;
-      }
-
-      a { color: inherit; text-decoration: none; }
-    }
-  
-  /* 손가락 크기 · 초점 (2026-11-03) */
-  button,input,select,textarea{font-family:inherit;}
-  input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select{min-height:44px;}
-  input[type=checkbox],input[type=radio]{width:20px;height:20px;}
-  footer a{display:inline-flex;align-items:center;min-height:44px;}
-  :focus-visible{outline:3px solid #F0C040;outline-offset:2px;}
-  .nav-logo,.nav-back{display:inline-flex;align-items:center;min-height:44px;}
-  .radio-group label,label:has(> input[type=radio]),label:has(> input[type=checkbox]){display:inline-flex;align-items:center;gap:6px;min-height:44px;}
-  /* 흰 글씨가 읽히는 짙기 (대비 4.5 이상) */
-  .sns-telegram{background:#0B79B5;}
-  .sns-youtube{background:#CC0000;}
-  .sns-facebook{background:#1466D6;}
-  .sns-btn{min-height:44px;}
-  .footer-copy{color:rgba(156,163,175,.9);}
-  .footer-links a,div[style*="justify-content:center;gap:18px"] > a{display:inline-flex;align-items:center;min-height:44px;}
-  .footer-links a,div[style*="justify-content:center;gap:18px"] > a{min-width:44px;justify-content:center;}
-  input[type=checkbox]{width:20px;height:20px;}
+<link rel="stylesheet" href="/jogakbo.css"/>
+<style>
+.jg main{word-break:keep-all}
+.jg .fx{padding-top:28px}
+.jg .wy{margin-top:28px;border-bottom:1px solid var(--line)}
+.jg .wy>div{padding:14px 0;border-top:1px solid var(--line)}
+.jg .wy dt{font-weight:700}
+.jg .wy dd{color:var(--sub);margin-top:2px}
+.jg .fb{margin-top:44px}
+.jg .fb .fg{margin-top:24px}
+.jg .rq,.jg .op{font-weight:500;color:var(--sub);margin-left:6px}
+.jg .rq{color:var(--ink)}
+.jg textarea.inp{min-height:132px;line-height:1.6;resize:vertical}
+.jg select.inp{-webkit-appearance:none;appearance:none;line-height:24px;padding-right:48px;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='%2312302F' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 18px center}
+.jg .inp[aria-invalid="true"]{border-color:var(--warn)}
+.jg .error-msg{display:none;margin-top:6px;font-size:17px;font-weight:600;color:var(--warn)}
+.jg .error .error-msg{display:block}
+.jg fieldset{border:0;margin:0;padding:0;min-width:0}
+.jg legend{padding:0;font-weight:700;margin-bottom:8px}
+.jg .pks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.jg .fg .rd{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 14px;margin:0;border:2px solid var(--edge);border-radius:12px;font-weight:600;line-height:1.35;cursor:pointer}
+.jg .fg .rd:hover{background:var(--mist)}
+.jg .fg .rd:has(input:checked){border-color:var(--ink);background:var(--mint)}
+.jg input[type=radio],.jg input[type=checkbox]{flex:none;width:24px;height:24px;margin:0;accent-color:var(--primary)}
+.jg .fg .ag{display:flex;align-items:flex-start;gap:12px;min-height:48px;padding:10px 0;margin:0;font-weight:500;cursor:pointer}
+.jg .fb .go{width:100%;min-height:60px;font-size:19px}
+.jg .go:disabled{background:var(--mist);color:var(--sub);cursor:default}
+.jg .ok-m{width:64px;height:64px;margin-bottom:18px}
+.jg .ends{margin-top:72px;display:flex;flex-wrap:wrap;gap:0 24px}
+.jg .ends .tl,.jg .ul{text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--edge);text-decoration-thickness:2px}
+@media (min-width:900px){.jg .fx{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:80px;align-items:start;padding-top:56px}.jg .fx .h1c{font-size:54px}.jg .fx .h2{font-size:32px}.jg .fb{margin-top:8px}.jg .ends{margin-top:112px}}
+.jg #success-msg{display:none;margin-top:18px;padding:22px;background:var(--mint);border-right:6px solid var(--mint-e);border-bottom:6px solid var(--mint-e)}
+.jg #success-msg.visible{display:block}
+.jg #success-msg .ul{font-weight:700;text-decoration-color:var(--ink);display:inline-block;padding:10px 0;min-height:44px}
+.jg .pk3{display:grid;gap:10px}
+.jg .fg :disabled{opacity:.6}
+.jg .li2 li{padding:18px 0}
+.jg .li2 .h3+p,.jg .li2 h3+p{margin-top:4px;color:var(--sub)}
+.jg .li2 h3{font-size:20px;font-weight:700;letter-spacing:-.025em;line-height:1.45}
+.jg .li2 .tag{margin-bottom:8px}
+@media (min-width:480px){.jg .pk3{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
-<body>
-
-<!-- ── Navigation ──────────────────────────────────────────────── -->
-<nav>
-  <div class="nav-inner">
-    <a href="/" class="nav-logo cinzel">HebronGuide</a>
-    <a href="/" class="nav-back">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
-      돌아가기
-    </a>
-  </div>
-</nav>
-
-<!-- ── Main ─────────────────────────────────────────────────────── -->
-<main>
-
-  <!-- Hero -->
-  <section class="hero">
-    <div class="hero-label cinzel">HEBRONGUIDE NEWSLETTER</div>
-    <h1>헤브론 <span>소식</span></h1>
-    <p class="hero-sub-ko">이민자·이주자를 위한 주간 커뮤니티 뉴스레터</p>
-    <p class="hero-sub-en">Weekly news for Korean immigrants &amp; diaspora communities</p>
-    <div class="hero-desc">비자·이민 정책 &nbsp;·&nbsp; 도시별 한인 소식 &nbsp;·&nbsp; 교회 행사 &nbsp;·&nbsp; 정착 정보 &nbsp;·&nbsp; 따뜻한 이야기</div>
-  </section>
-
-  <!-- What's Inside -->
-  <section>
-    <h2 class="section-title">뉴스레터 주요 내용</h2>
-    <div class="cards-grid">
-      <div class="card">
-        <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9.5 5V4a2.5 2.5 0 0 1 5 0v1"/><path d="M9 4.5h6"/></svg></span>
-        <h3>이민·비자 정보</h3>
-        <p>최신 이민 정책·비자 변화를 쉽게 이해할 수 있도록 한국어로 요약해 드립니다.</p>
-      </div>
-      <div class="card">
-        <span class="card-icon"></span>
-        <h3>도시별 커뮤니티</h3>
-        <p>81개+ 도시 한인 커뮤니티 소식 — 행사, 모임, 지역 뉴스를 한눈에 확인하세요.</p>
-      </div>
-      <div class="card">
-        <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 2v5"/><path d="M9.5 4.5h5"/><path d="M6 22V11l6-4 6 4v11"/><path d="M10 22v-5h4v5"/></svg></span>
-        <h3>교회 &amp; 행사</h3>
-        <p>협력교회 행사·예배 안내, 새 이민자 환영 프로그램 및 특별 집회 정보.</p>
-      </div>
-      <div class="card">
-        <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M5 20c0-8 5-14 14-15-1 9-7 14-14 15z"/><path d="M9 16c2-3 5-5 8-6"/></svg></span>
-        <h3>따뜻한 이야기</h3>
-        <p>이민자의 삶을 붙드는 한 말씀 — 타향살이의 외로움을 함께 이겨내는 따뜻한 메시지.</p>
-      </div>
-    </div>
-  </section>
-
-  <div class="divider"></div>
-
-  <!-- Subscription Form -->
-  <section>
-    <h2 class="section-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg> 무료 구독 신청</h2>
-    <div class="form-box">
-      <form id="newsletter-form" novalidate>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="name">이름</label>
-            <input type="text" id="name" name="name" placeholder="이름 (선택)" autocomplete="given-name" />
-          </div>
-          <div class="form-group">
-            <label for="email">이메일 주소 <span style="color:var(--gold)">*</span></label>
-            <input type="email" id="email" name="email" placeholder="이메일 주소 *" required autocomplete="email" />
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="city">도시</label>
-            <select id="city" name="city">
-              <option value="">주요 도시 선택</option>
-              <option value="시애틀"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M5 20c0-8 5-14 14-15-1 9-7 14-14 15z"/><path d="M9 16c2-3 5-5 8-6"/></svg> 시애틀 (Seattle)</option>
-              <option value="달라스"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 3.5l2.6 5.3 5.9.8-4.3 4.1 1 5.8L12 16.8 6.8 19.5l1-5.8L3.5 9.6l5.9-.8z"/></svg> 달라스 (Dallas)</option>
-              <option value="LA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg> LA (Los Angeles)</option>
-              <option value="뉴욕">뉴욕 (New York)</option>
-              <option value="토론토"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M5 20c0-8 5-14 14-15-1 9-7 14-14 15z"/><path d="M9 16c2-3 5-5 8-6"/></svg> 토론토 (Toronto)</option>
-              <option value="기타"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 1 0-13 0c0 5 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg> 기타</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>언어 선호</label>
-            <div class="radio-group">
-              <label>
-                <input type="radio" name="lang" value="한국어" checked />
-                한국어
-              </label>
-              <label>
-                <input type="radio" name="lang" value="English" />
-                English
-              </label>
-              <label>
-                <input type="radio" name="lang" value="Español" />
-                Español
-              </label>
-            </div>
-          </div>
-        </div>
-
-        <button type="submit" class="btn-subscribe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg> 구독 신청하기</button>
-        <p class="form-footnote">무료 &nbsp;·&nbsp; 언제든 해지 가능 &nbsp;·&nbsp; 스팸 없음</p>
-      </form>
-      <div id="success-msg" class="success-msg">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4.5 12.5 9 17 19.5 6.5"/></svg> 구독 신청이 접수됐습니다! 첫 뉴스레터를 기대해 주세요.
-      </div>
-    </div>
-  </section>
-
-  <div class="divider"></div>
-
-  <!-- SNS Follow -->
-  <section>
-    <h2 class="section-title">SNS로도 만나요</h2>
-    <div class="sns-grid">
-
-      <!-- 카카오 -->
-      <a href="#" class="sns-btn sns-kakao" aria-label="카카오 채널">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 3C6.48 3 2 6.48 2 10.8c0 2.74 1.6 5.16 4.04 6.64L5 21l4.36-2.28c.85.18 1.73.28 2.64.28 5.52 0 10-3.48 10-7.8S17.52 3 12 3z"/>
-        </svg>
-        카카오 채널
-      </a>
-
-      <!-- Telegram -->
-      <a href="#" class="sns-btn sns-telegram" aria-label="Telegram">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M21.05 3.28L2.44 10.55c-1.23.47-1.22 1.13-.23 1.43l4.74 1.48 1.84 5.63c.22.62.11.87.76.87.5 0 .72-.23 1-.5l2.4-2.33 5 3.68c.92.51 1.58.25 1.81-.85l3.27-15.4c.33-1.34-.51-1.95-1.98-1.38z"/>
-        </svg>
-        Telegram
-      </a>
-
-      <!-- Instagram -->
-      <a href="#" class="sns-btn sns-instagram" aria-label="Instagram">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/>
-        </svg>
-        Instagram
-      </a>
-
-      <!-- YouTube -->
-      <a href="#" class="sns-btn sns-youtube" aria-label="YouTube">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M23.495 6.205a3.007 3.007 0 00-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 00.527 6.205a31.247 31.247 0 00-.522 5.805 31.247 31.247 0 00.522 5.783 3.007 3.007 0 002.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 002.088-2.088 31.247 31.247 0 00.5-5.783 31.247 31.247 0 00-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/>
-        </svg>
-        YouTube
-      </a>
-
-      <!-- Facebook -->
-      <a href="#" class="sns-btn sns-facebook" aria-label="Facebook">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.513c-1.491 0-1.956.93-1.956 1.886v2.267h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/>
-        </svg>
-        Facebook
-      </a>
-
-      <!-- X / Twitter -->
-      <a href="#" class="sns-btn sns-x" aria-label="X (Twitter)">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-        </svg>
-        X
-      </a>
-
-    </div>
-  </section>
-
-  <div class="divider"></div>
-
-  <!-- Previous Issues Preview -->
-  <section>
-    <h2 class="section-title">이런 소식을 전합니다</h2>
-    <div class="issues-list">
-      <div class="issue-card">
-        <span class="issue-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 9h16"/><path d="M8 3v4"/><path d="M16 3v4"/></svg></span>
-        <div class="issue-body">
-          <h4>2026년 최신 H-1B 비자 변경사항 정리</h4>
-          <p>트럼프 행정부 이민 정책 최신 업데이트, 한국인 취업 비자 신청자에게 미치는 영향 분석 및 주의사항...</p>
-        </div>
-        <span class="issue-tag">이민·비자</span>
-      </div>
-      <div class="issue-card">
-        <span class="issue-icon"></span>
-        <div class="issue-body">
-          <h4>시애틀 한인 커뮤니티 5월 행사 모음</h4>
-          <p>린우드 한인 축제, 벨뷰 봄 음악회, 한인 연합 기도회 일정 외 5월 주요 한인 행사 한눈에 모아보기...</p>
-        </div>
-        <span class="issue-tag">커뮤니티</span>
-      </div>
-      <div class="issue-card">
-        <span class="issue-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 2v5"/><path d="M9.5 4.5h5"/><path d="M6 22V11l6-4 6 4v11"/><path d="M10 22v-5h4v5"/></svg></span>
-        <div class="issue-body">
-          <h4>새 이민자 환영 교회 특집</h4>
-          <p>81개 도시 협력교회들이 준비한 환영 프로그램 — 정착 지원, 생활 통역 봉사, 새 가족 모임 안내...</p>
-        </div>
-        <span class="issue-tag">교회·행사</span>
-      </div>
-    </div>
-  </section>
-
+<body class="jg">
+<!-- hd: -->
+<a class="vh-f" href="#main"><span class="ko">본문으로 건너뛰기</span><span class="en">Skip to content</span></a>
+<header class="hd"><div class="in hd-in">
+<a class="brand" href="/"><svg class="mark" viewBox="0 0 30 30" width="30" height="30" aria-hidden="true" focusable="false"><path d="M15,0.5 L10,10 L15,15 Z" fill="#FFC53A"/><path d="M15,0.5 L20,10 L15,15 Z" fill="#FFB120"/><path d="M29.5,15 L20,10 L15,15 Z" fill="#FF8F6E"/><path d="M29.5,15 L20,20 L15,15 Z" fill="#FF714E"/><path d="M15,29.5 L20,20 L15,15 Z" fill="#5CC79A"/><path d="M15,29.5 L10,20 L15,15 Z" fill="#3DB47D"/><path d="M0.5,15 L10,20 L15,15 Z" fill="#4AA8DC"/><path d="M0.5,15 L10,10 L15,15 Z" fill="#2D8ECF"/><rect x="12.5" y="12.5" width="5" height="5" fill="#FFFFFF"/></svg><span>HebronGuide<sup class="tm-mark">™</sup></span></a>
+<div class="hd-r"><button class="tl-b" type="button" id="lang-btn" onclick="toggleLang()" aria-label="언어 바꾸기, Change language"><span id="lang-label" lang="en">English</span></button><div class="mn"><button class="mb" type="button" id="hgBurger" onclick="toggleMenu()" aria-expanded="false" aria-controls="hgDrawer"><span class="ko">메뉴</span><span class="en">Menu</span></button>
+<div class="mp" id="hgDrawer">
+<ul><li><a class="row" href="/people/"><span><span class="ko">환대의 얼굴들</span><span class="en">Faces of Hospitality</span></span></a></li></ul>
+<p class="mt"><span class="ko">처음 오신 분</span><span class="en">Just arriving</span></p><ul>
+<li><a class="row" href="/arrive.html"><span><span class="ko">막 도착했어요</span><span class="en">Just arrived</span></span></a></li>
+<li><a class="row" href="/hospitality-board.html"><span><span class="ko">게시판</span><span class="en">Board</span></span></a></li>
+<li><a class="row" href="/faq.html"><span><span class="ko">자주 묻는 질문</span><span class="en">FAQ</span></span></a></li>
+<li><a class="row" href="/about.html"><span><span class="ko">헤브론 이야기</span><span class="en">About Hebron</span></span></a></li>
+<li><a class="row" href="/career-ready.html"><span><span class="ko">환대의 커리어</span><span class="en">Career Ready</span></span></a></li>
+</ul><p class="mt"><span class="ko">함께하는 분</span><span class="en">Joining in</span></p><ul>
+<li><a class="row" href="/ad-request.html#list"><span><span class="ko">무료 등재 신청</span><span class="en">List for free</span></span><span class="sub"><span class="ko">교회와 업소</span><span class="en">churches and businesses</span></span></a></li>
+<li><a class="row" href="/volunteer.html"><span><span class="ko">환대의 자원봉사</span><span class="en">Volunteer</span></span></a></li>
+<li><a class="row" href="/donate.html"><span><span class="ko">환대의 후원</span><span class="en">Support</span></span></a></li>
+<li><a class="row" href="https://nanuriweb.com" target="_blank" rel="noopener"><span><span class="ko">홈페이지 제작 나누리웹</span><span class="en">Websites by NanuriWeb</span></span></a></li>
+</ul><p class="mt"><span class="ko">커뮤니티</span><span class="en">Community</span></p><ul>
+<li><a class="row" href="/community.html#posts"><span><span class="ko">이웃 글</span><span class="en">Neighbor posts</span></span></a></li>
+<li><a class="row" href="/community.html#jobs"><span><span class="ko">구인구직</span><span class="en">Jobs</span></span></a></li>
+</ul></div></div></div>
+<nav class="gn" aria-label="주요 메뉴, Main menu"><a class="tl" href="/#cities"><span class="ko">도시</span><span class="en">City</span></a><a class="tl" href="/arrive.html"><span class="ko">도착</span><span class="en">Arrived</span></a><a class="tl" href="/open.html"><span class="ko">돕기</span><span class="en">Lend a hand</span></a><a class="tl" href="/people/"><span class="ko">얼굴들</span><span class="en">People</span></a><a class="tl" href="/community.html"><span class="ko">커뮤니티</span><span class="en">Community</span></a></nav>
+</div></header>
+<div class="mv" id="hgMenuOverlay" onclick="closeMenu()"></div>
+<!-- /hd -->
+<p class="en in ko-note" lang="en">This page is only in Korean for now.</p>
+<main id="main" class="in" lang="ko">
+<div class="fx">
+<div class="fx-i">
+<h1 class="h1 h1c">헤브론 소식</h1>
+<p class="lead">이민자·이주자를 위한 주간 커뮤니티 뉴스레터</p>
+<p class="sm" lang="en">Weekly news for Korean immigrants &amp; diaspora communities</p>
+<dl class="wy">
+<div><dt>신청하는 것</dt><dd>비자·이민 정책, 도시별 한인 소식, 교회 행사, 정착 정보, 따뜻한 이야기를 담은 소식지</dd></div>
+<div><dt>준비할 것</dt><dd>이메일 주소 하나</dd></div>
+<div><dt>보내시면</dt><dd>쓰시는 메일 앱에 신청 메일이 채워져 열려요. 그 메일을 보내 주시면 신청이 닿습니다.</dd></div>
+</dl>
+</div>
+<div class="fb">
+<h2 class="h2">무료 구독 신청</h2>
+<form id="newsletter-form" class="fg" novalidate>
+<div class="field" id="f-email"><label for="email">이메일 주소<span class="rq">(필수)</span></label><input class="inp" type="email" id="email" name="email" placeholder="예: name@example.com" required autocomplete="email" aria-describedby="e-email"/><p class="error-msg" id="e-email">올바른 이메일을 입력해 주세요</p></div>
+<div><label for="name">이름<span class="op">(선택)</span></label><input class="inp" type="text" id="name" name="name" placeholder="이름" autocomplete="given-name"/></div>
+<div><label for="city">도시<span class="op">(선택)</span></label><select class="inp" id="city" name="city">
+<option value="">주요 도시 선택</option>
+<option value="시애틀">시애틀 (Seattle)</option>
+<option value="달라스">달라스 (Dallas)</option>
+<option value="LA">LA (Los Angeles)</option>
+<option value="뉴욕">뉴욕 (New York)</option>
+<option value="토론토">토론토 (Toronto)</option>
+<option value="기타">기타</option>
+</select></div>
+<fieldset><legend>언어 선호</legend><div class="pk3">
+<label class="rd"><input type="radio" name="lang" value="한국어" checked/>한국어</label>
+<label class="rd"><input type="radio" name="lang" value="English"/><span lang="en">English</span></label>
+<label class="rd"><input type="radio" name="lang" value="Español"/><span lang="es">Español</span></label>
+</div></fieldset>
+<div><button type="submit" class="btn go btn-subscribe">구독 신청하기</button><p class="hint">무료이고, 언제든 해지할 수 있어요. 스팸은 없습니다.</p></div>
+</form>
+<div id="success-msg" role="status" tabindex="-1"><p><b>메일 앱이 열렸어요.</b> 채워진 메일을 그대로 보내 주시면 구독 신청이 접수됩니다. 첫 뉴스레터를 기대해 주세요.</p>
+<p><a class="ul" id="mailAgain" href="mailto:hebronplatform@gmail.com">메일이 안 열렸으면 다시 열기</a></p><p>그래도 안 열리면 hebronplatform@gmail.com 으로 「뉴스레터 구독」이라고 적어 보내 주세요.</p></div>
+</div>
+</div>
+<div class="sec gd">
+<section><h2 class="h2">뉴스레터 주요 내용</h2><ul class="ls li2">
+<li><h3>이민·비자 정보</h3><p>최신 이민 정책·비자 변화를 쉽게 이해할 수 있도록 한국어로 요약해 드립니다.</p></li>
+<li><h3>도시별 커뮤니티</h3><p>81개+ 도시 한인 커뮤니티 소식. 행사, 모임, 지역 뉴스를 한눈에 확인하세요.</p></li>
+<li><h3>교회와 행사</h3><p>협력교회 행사·예배 안내, 새 이민자 환영 프로그램 및 특별 집회 정보.</p></li>
+<li><h3>따뜻한 이야기</h3><p>이민자의 삶을 붙드는 한 말씀. 타향살이의 외로움을 함께 이겨내는 따뜻한 메시지.</p></li>
+</ul></section>
+<section><h2 class="h2">이런 소식을 전합니다</h2><ul class="ls li2">
+<li><span class="tag ts">이민·비자</span><h3>2026년 최신 H-1B 비자 변경사항 정리</h3><p>트럼프 행정부 이민 정책 최신 업데이트, 한국인 취업 비자 신청자에게 미치는 영향 분석 및 주의사항...</p></li>
+<li><span class="tag tg">커뮤니티</span><h3>시애틀 한인 커뮤니티 5월 행사 모음</h3><p>린우드 한인 축제, 벨뷰 봄 음악회, 한인 연합 기도회 일정 외 5월 주요 한인 행사 한눈에 모아보기...</p></li>
+<li><span class="tag to">교회·행사</span><h3>새 이민자 환영 교회 특집</h3><p>81개 도시 협력교회들이 준비한 환영 프로그램. 정착 지원, 생활 통역 봉사, 새 가족 모임 안내...</p></li>
+</ul></section>
+</div>
+<section class="sec"><h2 class="h2">카카오로도 만나요</h2><p style="margin-top:8px"><a class="btn" href="https://pf.kakao.com/_dxdxlbX" target="_blank" rel="noopener" style="margin-top:10px">카카오 채널 보기</a></p></section>
+<nav class="ends" aria-label="이어 보기"><a class="tl" href="/seattle/">HebronGuide 메인으로 돌아가기</a><a class="tl" href="/founding-partner.html">협력 신청</a><a class="tl" href="/ad-request.html">무료 등재</a><a class="tl" href="/about.html">소개</a><a class="tl" href="/privacy.html">개인정보 처리방침</a><a class="tl" href="/terms.html">이용약관</a></nav>
 </main>
-
-<!-- ── Footer ──────────────────────────────────────────────────── -->
-<footer>
-  <div class="footer-inner">
-    <span class="footer-logo cinzel">HebronGuide</span>
-    <div class="footer-links">
-      <a href="about.html">소개</a>
-      <a href="privacy.html">개인정보 처리방침</a>
-      <a href="terms.html">이용약관</a>
-    </div>
-    <p class="footer-copy">&copy; 2026 HebronGuide. All rights reserved.</p>
-  </div>
-</footer>
-
-<!-- ── Script ───────────────────────────────────────────────────── -->
+<!-- ft -->
+<footer class="ft"><div class="in">
+<div class="ft-b"><p class="ft-l"><span class="ko">어디에 도착하든, 첫 밤이 혼자가 아니도록.</span><span class="en">Wherever you land, so the first night isn’t spent alone.</span></p>
+<p class="ft-k"><a class="tl" href="mailto:Hebronplatform@gmail.com">Hebronplatform@gmail.com</a><a class="tl" href="/privacy.html"><span class="ko">개인정보</span><span class="en">Privacy</span></a><a class="tl" href="/terms.html"><span class="ko">이용약관</span><span class="en">Terms</span></a></p>
+<p class="sm">© 2026 HebronGuide™ Hebron Platform LLC, <span class="ko">무단 전재와 복제 금지</span><span class="en">All rights reserved</span></p></div>
+</div></footer>
+<!-- /ft -->
+<script src="/jogakbo.js"></script>
 <script>
   document.getElementById('newsletter-form').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -799,8 +168,8 @@
     // Basic email validation
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       emailInput.focus();
-      emailInput.style.borderColor = '#f87171';
-      emailInput.style.boxShadow = '0 0 0 3px rgba(248,113,113,0.15)';
+      emailInput.setAttribute('aria-invalid', 'true');
+      document.getElementById('f-email').classList.add('error');
       return;
     }
 
@@ -820,7 +189,10 @@
     window.location.href = mailto;
 
     // Show success message
-    document.getElementById('success-msg').classList.add('visible');
+    var done = document.getElementById('success-msg');
+    document.getElementById('mailAgain').href = mailto;
+    done.classList.add('visible');
+    done.focus();
 
     // Disable form fields
     var form = document.getElementById('newsletter-form');
@@ -831,27 +203,10 @@
 
   // Clear error styling on email input when user starts typing again
   document.getElementById('email').addEventListener('input', function () {
-    this.style.borderColor = '';
-    this.style.boxShadow = '';
+    this.removeAttribute('aria-invalid');
+    document.getElementById('f-email').classList.remove('error');
   });
 </script>
-
-<!-- ── 메인으로 돌아가기 ── -->
-<div style="text-align:center;padding:44px 24px 64px;border-top:1px solid rgba(255,255,255,0.07);background:#0d1117;">
-  <a href="/seattle/" style="display:inline-flex;align-items:center;gap:10px;background:rgba(201,162,39,0.12);border:1px solid rgba(201,162,39,0.35);color:#C9A227;text-decoration:none;padding:14px 36px;border-radius:50px;font-weight:800;font-size:.95rem;font-family:'Pretendard Variable',sans-serif;letter-spacing:.01em;transition:background .2s;">
-    ← &nbsp;HebronGuide 메인으로 돌아가기
-  </a>
-  <div style="margin-top:20px;display:flex;justify-content:center;gap:18px;flex-wrap:wrap;align-items:center;">
-    <a href="/founding-partner.html" style="font-size:.78rem;color:rgba(236,253,245,.62);text-decoration:none;font-family:'Pretendard Variable',sans-serif;">협력 신청</a>
-    <span style="color:rgba(255,255,255,.62);">·</span>
-    <a href="/ad-request.html" style="font-size:.78rem;color:rgba(236,253,245,.62);text-decoration:none;font-family:'Pretendard Variable',sans-serif;">무료 등재</a>
-    <span style="color:rgba(255,255,255,.62);">·</span>
-    <a href="/about.html" style="font-size:.78rem;color:rgba(236,253,245,.62);text-decoration:none;font-family:'Pretendard Variable',sans-serif;">소개</a>
-    <span style="color:rgba(255,255,255,.62);">·</span>
-    <a href="/privacy.html" style="font-size:.78rem;color:rgba(236,253,245,.62);text-decoration:none;font-family:'Pretendard Variable',sans-serif;">개인정보</a>
-  </div>
-  <div style="margin-top:14px;font-size:.78rem;color:rgba(236,253,245,.62);font-family:'Pretendard Variable',sans-serif;">© 2026 HebronGuide · hebronguide.com</div>
-</div>
 <script>
 /* HebronGuide — 도시 자동 복귀 (모든 사용자가 자기 도시로) */
 (function(){

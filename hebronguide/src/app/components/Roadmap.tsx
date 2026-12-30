@@ -20,9 +20,9 @@ interface Phase {
 }
 
 const statusLabel: Record<Status, { label: string; color: string }> = {
-  done: { label: "완료", color: "#6EE7B7" },
-  inprogress: { label: "진행중", color: "#C9A227" },
-  todo: { label: "예정", color: "#64748b" },
+  done: { label: "완료", color: "var(--color-success)" },
+  inprogress: { label: "진행중", color: "var(--color-accent-text)" },
+  todo: { label: "예정", color: "var(--color-text-muted)" },
 };
 
 const phases: Phase[] = [
@@ -30,8 +30,8 @@ const phases: Phase[] = [
     id: 1,
     phase: "PHASE 1",
     title: "제품 완성 (Product Completion)",
-    color: "#6EE7B7",
-    accent: "rgba(110,231,183,0.08)",
+    color: "var(--color-primary)",
+    accent: "var(--mint)",
     icon: "🛠",
     deadline: "~2주",
     tasks: [
@@ -50,8 +50,8 @@ const phases: Phase[] = [
     id: 2,
     phase: "PHASE 2",
     title: "배포 & 도메인 (Launch)",
-    color: "#C9A227",
-    accent: "rgba(201,162,39,0.08)",
+    color: "var(--color-primary)",
+    accent: "var(--sun)",
     icon: "🚀",
     deadline: "~1주",
     tasks: [
@@ -68,8 +68,8 @@ const phases: Phase[] = [
     id: 3,
     phase: "PHASE 3",
     title: "검색 & 신뢰 (SEO & Trust)",
-    color: "#818cf8",
-    accent: "rgba(129,140,248,0.08)",
+    color: "var(--color-primary)",
+    accent: "var(--sky)",
     icon: "🔍",
     deadline: "~2주",
     tasks: [
@@ -86,8 +86,8 @@ const phases: Phase[] = [
     id: 4,
     phase: "PHASE 4",
     title: "글로벌 비즈니스 (Business Setup)",
-    color: "#f472b6",
-    accent: "rgba(244,114,182,0.08)",
+    color: "var(--color-primary)",
+    accent: "var(--rose)",
     icon: "🌐",
     deadline: "~1개월",
     tasks: [
@@ -104,8 +104,8 @@ const phases: Phase[] = [
     id: 5,
     phase: "PHASE 5",
     title: "성장 & 확장 (Growth)",
-    color: "#34d399",
-    accent: "rgba(52,211,153,0.08)",
+    color: "var(--color-primary)",
+    accent: "var(--mint)",
     icon: "📈",
     deadline: "지속",
     tasks: [
@@ -133,9 +133,9 @@ function PhaseCard({ phase, expanded, onToggle }: { phase: Phase; expanded: bool
   return (
     <div
       style={{
-        background: "#161b22",
-        border: `1px solid ${expanded ? phase.color : "#21262d"}`,
-        borderRadius: 16,
+        background: "var(--color-surface)",
+        border: `1px solid ${expanded ? phase.color : "var(--color-border)"}`,
+        borderRadius: 0,
         overflow: "hidden",
         transition: "border-color 0.2s",
       }}
@@ -154,31 +154,30 @@ function PhaseCard({ phase, expanded, onToggle }: { phase: Phase; expanded: bool
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <span style={{ fontSize: 24 }}>{phase.icon}</span>
           <div style={{ flex: 1 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-              <span style={{ fontSize: 11, fontWeight: 700, color: phase.color, letterSpacing: 1, fontFamily: "monospace" }}>
+              <span style={{ fontSize: 17, fontWeight: 700, color: phase.color }}>
                 {phase.phase}
               </span>
-              <span style={{ fontSize: 11, color: "#64748b", background: "#0d1117", borderRadius: 4, padding: "1px 6px" }}>
+              <span style={{ fontSize: 16, color: "var(--color-text-secondary)", background: "var(--color-surface)", borderRadius: 0, padding: "1px 6px" }}>
                 {phase.deadline}
               </span>
             </div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: "#e6edf3" }}>{phase.title}</div>
+            <div style={{ fontSize: 18, fontWeight: 700, color: "var(--color-text-primary)" }}>{phase.title}</div>
           </div>
           <div style={{ textAlign: "right" }}>
-            <div style={{ fontSize: 20, fontWeight: 800, color: phase.color }}>{pct}%</div>
-            <div style={{ fontSize: 10, color: "#64748b" }}>완료</div>
+            <div style={{ fontSize: 21, fontWeight: 800, color: phase.color }}>{pct}%</div>
+            <div style={{ fontSize: 16, color: "var(--color-text-secondary)" }}>완료</div>
           </div>
         </div>
         {/* Progress bar */}
-        <div style={{ marginTop: 12, height: 4, background: "#21262d", borderRadius: 2, overflow: "hidden" }}>
+        <div style={{ marginTop: 12, height: 4, background: "var(--color-border)", borderRadius: 0, overflow: "hidden" }}>
           <div
             style={{
               height: "100%",
               width: `${pct}%`,
-              background: `linear-gradient(90deg, ${phase.color}, ${phase.color}99)`,
-              borderRadius: 2,
+              background: "var(--color-primary)",
+              borderRadius: 0,
               transition: "width 0.5s",
             }}
           />
@@ -198,7 +197,7 @@ function PhaseCard({ phase, expanded, onToggle }: { phase: Phase; expanded: bool
                   alignItems: "flex-start",
                   gap: 10,
                   padding: "10px 0",
-                  borderBottom: i < phase.tasks.length - 1 ? "1px solid #21262d" : "none",
+                  borderBottom: i < phase.tasks.length - 1 ? "1px solid var(--color-border)" : "none",
                 }}
               >
                 <span
@@ -212,19 +211,19 @@ function PhaseCard({ phase, expanded, onToggle }: { phase: Phase; expanded: bool
                   }}
                 />
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 13, color: task.status === "done" ? "#64748b" : "#e6edf3", lineHeight: 1.5 }}>
+                  <div style={{ fontSize: 16, color: task.status === "done" ? "var(--color-text-secondary)" : "var(--color-text-primary)", lineHeight: 1.5 }}>
                     {task.status === "done" ? <s>{task.text}</s> : task.text}
                   </div>
                   {task.note && (
-                    <div style={{ fontSize: 11, color: "#64748b", marginTop: 2 }}>↳ {task.note}</div>
+                    <div style={{ fontSize: 16, color: "var(--color-text-secondary)", marginTop: 2 }}>{task.note.replace(/^👤\s*/, "")}</div>
                   )}
                 </div>
                 <span
                   style={{
-                    fontSize: 10,
+                    fontSize: 16,
                     color: s.color,
-                    border: `1px solid ${s.color}44`,
-                    borderRadius: 4,
+                    border: "1px solid var(--color-border)",
+                    borderRadius: 0,
                     padding: "1px 6px",
                     flexShrink: 0,
                     whiteSpace: "nowrap",
@@ -254,63 +253,61 @@ export function Roadmap() {
     <div
       style={{
         minHeight: "100vh",
-        background: "#0d1117",
-        fontFamily: "'Segoe UI', system-ui, sans-serif",
+        background: "var(--color-surface)",
         paddingBottom: 80,
       }}
     >
       {/* Hero Banner */}
       <div
         style={{
-          background: "linear-gradient(135deg, #161b22 0%, #0d1117 100%)",
-          borderBottom: "1px solid #21262d",
+          background: "var(--color-surface)",
+          borderBottom: "1px solid var(--color-border)",
           padding: "32px 20px 24px",
         }}
       >
         <div style={{ maxWidth: 600, margin: "0 auto" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-            <span style={{ fontSize: 28 }}>🗺</span>
             <div>
-              <div style={{ fontSize: 11, color: "#C9A227", fontWeight: 700, letterSpacing: 1.5, textTransform: "uppercase" }}>
+              <div style={{ fontSize: 17, color: "var(--color-text-primary)", fontWeight: 700 }}>
                 HebronGuide.com
               </div>
-              <div style={{ fontSize: 22, fontWeight: 800, color: "#e6edf3", lineHeight: 1.2 }}>
+              <h1 style={{ margin: 0, fontSize: 28, fontWeight: 800, color: "var(--color-text-primary)", lineHeight: 1.3 }}>
                 글로벌 론칭 로드맵
-              </div>
+              </h1>
             </div>
           </div>
-          <div style={{ fontSize: 13, color: "#8b949e", marginBottom: 20, lineHeight: 1.6 }}>
+          <div style={{ fontSize: 16, color: "var(--color-text-secondary)", marginBottom: 20, lineHeight: 1.6 }}>
             시애틀 정착 가이드 → 글로벌 이민자 플랫폼으로의 성장 계획
           </div>
 
           {/* Overall Progress */}
-          <div style={{ background: "#161b22", borderRadius: 12, padding: "16px 18px", border: "1px solid #21262d" }}>
+          <div style={{ background: "var(--color-surface)", borderRadius: 0, padding: "16px 18px", border: "1px solid var(--color-border)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-              <span style={{ fontSize: 13, color: "#8b949e" }}>전체 진행률</span>
-              <span style={{ fontSize: 22, fontWeight: 800, color: "#C9A227" }}>{totalPct}%</span>
+              <span style={{ fontSize: 16, color: "var(--color-text-secondary)" }}>전체 진행률</span>
+              <span style={{ fontSize: 26, fontWeight: 800, color: "var(--color-text-primary)" }}>{totalPct}%</span>
             </div>
-            <div style={{ height: 6, background: "#21262d", borderRadius: 3, overflow: "hidden", marginBottom: 12 }}>
+            <div style={{ height: 6, background: "var(--color-border)", borderRadius: 0, overflow: "hidden", marginBottom: 12 }}>
               <div
                 style={{
                   height: "100%",
                   width: `${totalPct}%`,
-                  background: "linear-gradient(90deg, #C9A227, #6EE7B7)",
-                  borderRadius: 3,
+                  background: "var(--color-primary)",
+                  borderRadius: 0,
                 }}
               />
             </div>
             <div style={{ display: "flex", gap: 16 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#6EE7B7", display: "inline-block" }} />
-                <span style={{ fontSize: 12, color: "#8b949e" }}>완료 <strong style={{ color: "#e6edf3" }}>{totalDone}</strong></span>
+                <span style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--color-primary)", display: "inline-block" }} />
+                <span style={{ fontSize: 16, color: "var(--color-text-secondary)" }}>완료 <strong style={{ color: "var(--color-text-primary)" }}>{totalDone}</strong></span>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#C9A227", display: "inline-block" }} />
-                <span style={{ fontSize: 12, color: "#8b949e" }}>진행중 <strong style={{ color: "#e6edf3" }}>{totalInProgress}</strong></span>
+                <span style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--color-accent-text)", display: "inline-block" }} />
+                <span style={{ fontSize: 16, color: "var(--color-text-secondary)" }}>진행중 <strong style={{ color: "var(--color-text-primary)" }}>{totalInProgress}</strong></span>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#64748b", display: "inline-block" }} />
-                <span style={{ fontSize: 12, color: "#8b949e" }}>예정 <strong style={{ color: "#e6edf3" }}>{totalTodo}</strong></span>
+                <span style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--color-text-muted)", display: "inline-block" }} />
+                <span style={{ fontSize: 16, color: "var(--color-text-secondary)" }}>예정 <strong style={{ color: "var(--color-text-primary)" }}>{totalTodo}</strong></span>
               </div>
             </div>
           </div>
@@ -329,9 +326,9 @@ export function Roadmap() {
         ))}
 
         {/* Key Principles */}
-        <div style={{ background: "#161b22", border: "1px solid #21262d", borderRadius: 16, padding: "20px" }}>
-          <div style={{ fontSize: 14, fontWeight: 700, color: "#e6edf3", marginBottom: 14, display: "flex", alignItems: "center", gap: 8 }}>
-            <span>💡</span> 핵심 원칙
+        <div style={{ background: "var(--color-surface)", border: "1px solid var(--color-border)", borderRadius: 0, padding: "20px" }}>
+          <div style={{ fontSize: 18, fontWeight: 700, color: "var(--color-text-primary)", marginBottom: 14, display: "flex", alignItems: "center", gap: 8 }}>
+            핵심 원칙
           </div>
           {[
             { icon: "🎯", title: "MVP 우선", desc: "완벽함보다 빠른 출시. 시장 반응을 먼저 확인한다." },
@@ -340,17 +337,16 @@ export function Roadmap() {
             { icon: "🔒", title: "신뢰가 자산", desc: "개인정보·법적 컴플라이언스는 타협하지 않는다." },
           ].map((item, i) => (
             <div key={i} style={{ display: "flex", gap: 12, marginBottom: i < 3 ? 12 : 0 }}>
-              <span style={{ fontSize: 18, flexShrink: 0 }}>{item.icon}</span>
               <div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: "#e6edf3" }}>{item.title}</div>
-                <div style={{ fontSize: 12, color: "#8b949e", lineHeight: 1.5 }}>{item.desc}</div>
+                <div style={{ fontSize: 16, fontWeight: 600, color: "var(--color-text-primary)" }}>{item.title}</div>
+                <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.5 }}>{item.desc}</div>
               </div>
             </div>
           ))}
         </div>
 
         {/* Footer note */}
-        <div style={{ textAlign: "center", fontSize: 11, color: "#464f59", padding: "8px 0" }}>
+        <div style={{ textAlign: "center", fontSize: 16, color: "var(--color-text-secondary)", padding: "8px 0" }}>
           마지막 업데이트: 2026년 4월 · HebronGuide Team
         </div>
       </div>

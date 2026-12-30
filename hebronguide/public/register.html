@@ -1,264 +1,106 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
+<script>
+/* 언어 결정 — 고른 것 > 윈도우·브라우저 언어 > 영어. 우선 두 언어만.
+   검색 로봇은 늘 바탕 언어(한국어)로 — 로봇 브라우저는 영어라 영어 제목이 검색에 뜨는 것을 막는다 (목사님 2026-11-08 「한국어를 첫째로」 · 웹 노출 정본 2-A). 보여 주는 글은 사람과 같다. */
+(function(){
+  var bot=/bot|crawl|spider|slurp|yeti|daum|bingpreview|facebookexternalhit|embedly|headless|lighthouse/i.test(navigator.userAgent||'')||navigator.webdriver===true;
+  if(bot){ document.documentElement.lang='ko'; return; }
+  var lang=null;
+  try{ var s=localStorage.getItem('hg_lang'); if(s==='ko'||s==='en') lang=s; }catch(e){}
+  if(!lang){
+    var p=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];
+    lang='en';
+    for(var i=0;i<p.length;i++){ if(String(p[i]||'').toLowerCase().indexOf('ko')===0){ lang='ko'; break; } }
+  }
+  document.documentElement.lang=lang;
+})();
+</script>
+<meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>등록 · Register — HebronGuide</title>
   <meta name="description" content="HebronGuide 개인·교회·사업체 등록 허브">
   <link rel="icon" href="/icon-192.png">
-  <style>
-    :root {
-      --bg: #0d1117;
-      --card: #161b22;
-      --border: rgba(255,255,255,.1);
-      --gold: #C9A227;
-      --mint: #6EE7B7;
-      --text: #e6edf3;
-      --muted: #8b949e;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0 }
-    body { background: var(--bg); color: var(--text); font-family: -apple-system, 'Pretendard Variable', sans-serif; min-height: 100vh }
-
-    html[lang="en"] .ko { display: none !important }
-    html[lang="ko"] .en { display: none !important }
-
-    /* ── 언어바 ── */
-    .lang-bar { background: rgba(255,255,255,.04); border-bottom: 1px solid var(--border); padding: 8px 20px; display: flex; align-items: center; justify-content: space-between }
-    .lang-bar a { color: var(--muted); text-decoration: none; font-size: .85rem }
-    .lang-bar a:hover { color: var(--mint) }
-    .lang-btn { background: none; border: 1px solid var(--border); color: var(--muted); padding: 4px 12px; border-radius: 6px; cursor: pointer; font-size: .8rem; transition: .2s }
-    .lang-btn.active, .lang-btn:hover { border-color: var(--mint); color: var(--mint) }
-
-    /* ── 헤더 ── */
-    .hero { text-align: center; padding: 48px 20px 32px }
-    .hero-badge { display: inline-block; background: rgba(201,162,39,.12); border: 1px solid rgba(201,162,39,.3); color: var(--gold); border-radius: 20px; padding: 4px 14px; font-size: .8rem; margin-bottom: 16px }
-    .hero-title { font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: 800; margin-bottom: 10px }
-    .hero-sub { color: var(--muted); font-size: .95rem; max-width: 480px; margin: 0 auto; line-height: 1.6 }
-
-    /* ── 그리드 ── */
-    .grid { max-width: 900px; margin: 0 auto; padding: 0 16px 60px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px }
-
-    /* ── 카드 ── */
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; text-decoration: none; color: var(--text); display: flex; flex-direction: column; gap: 10px; transition: .2s; position: relative; overflow: hidden }
-    .card:hover { border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.3) }
-    .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent, var(--gold)); border-radius: 16px 16px 0 0 }
-
-    .card-icon { font-size: 2rem; margin-bottom: 4px }
-    .card-title { font-size: 1.05rem; font-weight: 700 }
-    .card-sub { font-size: .82rem; color: var(--muted); line-height: 1.5 }
-    .card-arrow { margin-top: auto; font-size: .85rem; color: var(--gold); font-weight: 600 }
-
-    /* ── 색상 강조 ── */
-    .c-mint { --accent: #6EE7B7 }
-    .c-blue { --accent: #60A5FA }
-    .c-purple { --accent: #A78BFA }
-    .c-orange { --accent: #FB923C }
-    .c-pink { --accent: #F472B6 }
-    .c-gold { --accent: #C9A227 }
-
-    /* ── 구분선 ── */
-    .section-title { max-width: 900px; margin: 32px auto 12px; padding: 0 16px; font-size: .8rem; font-weight: 700; color: var(--muted); letter-spacing: .08em; text-transform: uppercase }
-
-    /* ── 도움말 ── */
-    .help-row { max-width: 900px; margin: 0 auto 48px; padding: 0 16px }
-    .help-box { background: rgba(110,231,183,.06); border: 1px solid rgba(110,231,183,.15); border-radius: 12px; padding: 16px 20px; display: flex; align-items: center; gap: 14px }
-    .help-icon { font-size: 1.4rem; flex-shrink: 0 }
-    .help-text { font-size: .85rem; color: var(--muted); line-height: 1.5 }
-    .help-text a { color: var(--mint); text-decoration: none }
-    .help-text a:hover { text-decoration: underline }
-  
-  /* 손가락 크기 · 초점 (2026-11-03) */
-  button,input,select,textarea{font-family:inherit;}
-  input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select{min-height:44px;}
-  input[type=checkbox],input[type=radio]{width:20px;height:20px;}
-  footer a{display:inline-flex;align-items:center;min-height:44px;}
-  :focus-visible{outline:3px solid #F0C040;outline-offset:2px;}
-  .lang-bar > a,a[href^="mailto:"]{display:inline-flex;align-items:center;min-height:44px;}
-  .lang-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;}
-</style>
+<meta name="theme-color" content="#FFFFFF"/>
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"/>
+<link rel="stylesheet" href="/jogakbo.css"/>
+<style>
+.jg main{word-break:keep-all}
+html[lang="en"] .jg main{word-break:normal}
+.jg .rh{padding-top:28px}
+.jg .rg4{margin-top:56px}
+.jg .rg4 .ls{margin-top:6px}
+.jg .rr{display:block;padding:18px 0}
+.jg .rr b{display:block;font-size:21px;font-weight:700;letter-spacing:-.025em;line-height:1.4;text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--edge);text-decoration-thickness:2px}
+.jg .rr:hover b{color:var(--primary)}
+.jg .rr span.d{display:block;color:var(--sub);margin-top:4px}
+.jg .ask{margin-top:72px}
+.jg .ask .btn{margin-top:14px;white-space:normal}
+.jg .ask .qq{margin-top:28px}
+.jg .ask .m{text-decoration:underline;text-underline-offset:4px;display:inline-block;padding:9px 0}
+@media (min-width:900px){.jg .rh{padding-top:56px}.jg .rg4{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);column-gap:56px;margin-top:64px;padding-top:0}.jg .rg4 .ls{margin-top:-10px}.jg .rg4 .h2{font-size:32px}.jg .ask{margin-top:96px;display:grid;grid-template-columns:1fr 1fr;column-gap:56px;align-items:center}.jg .ask .qq{margin-top:0}}
+</style>
 </head>
-<body>
+<body class="jg">
+<!-- hd: -->
+<a class="vh-f" href="#main"><span class="ko">본문으로 건너뛰기</span><span class="en">Skip to content</span></a>
+<header class="hd"><div class="in hd-in">
+<a class="brand" href="/"><svg class="mark" viewBox="0 0 30 30" width="30" height="30" aria-hidden="true" focusable="false"><path d="M15,0.5 L10,10 L15,15 Z" fill="#FFC53A"/><path d="M15,0.5 L20,10 L15,15 Z" fill="#FFB120"/><path d="M29.5,15 L20,10 L15,15 Z" fill="#FF8F6E"/><path d="M29.5,15 L20,20 L15,15 Z" fill="#FF714E"/><path d="M15,29.5 L20,20 L15,15 Z" fill="#5CC79A"/><path d="M15,29.5 L10,20 L15,15 Z" fill="#3DB47D"/><path d="M0.5,15 L10,20 L15,15 Z" fill="#4AA8DC"/><path d="M0.5,15 L10,10 L15,15 Z" fill="#2D8ECF"/><rect x="12.5" y="12.5" width="5" height="5" fill="#FFFFFF"/></svg><span>HebronGuide<sup class="tm-mark">™</sup></span></a>
+<div class="hd-r"><button class="tl-b" type="button" id="lang-btn" onclick="toggleLang()" aria-label="언어 바꾸기, Change language"><span id="lang-label" lang="en">English</span></button><div class="mn"><button class="mb" type="button" id="hgBurger" onclick="toggleMenu()" aria-expanded="false" aria-controls="hgDrawer"><span class="ko">메뉴</span><span class="en">Menu</span></button>
+<div class="mp" id="hgDrawer">
+<ul><li><a class="row" href="/people/"><span><span class="ko">환대의 얼굴들</span><span class="en">Faces of Hospitality</span></span></a></li></ul>
+<p class="mt"><span class="ko">처음 오신 분</span><span class="en">Just arriving</span></p><ul>
+<li><a class="row" href="/arrive.html"><span><span class="ko">막 도착했어요</span><span class="en">Just arrived</span></span></a></li>
+<li><a class="row" href="/hospitality-board.html"><span><span class="ko">게시판</span><span class="en">Board</span></span></a></li>
+<li><a class="row" href="/faq.html"><span><span class="ko">자주 묻는 질문</span><span class="en">FAQ</span></span></a></li>
+<li><a class="row" href="/about.html"><span><span class="ko">헤브론 이야기</span><span class="en">About Hebron</span></span></a></li>
+<li><a class="row" href="/career-ready.html"><span><span class="ko">환대의 커리어</span><span class="en">Career Ready</span></span></a></li>
+</ul><p class="mt"><span class="ko">함께하는 분</span><span class="en">Joining in</span></p><ul>
+<li><a class="row" href="/ad-request.html#list"><span><span class="ko">무료 등재 신청</span><span class="en">List for free</span></span><span class="sub"><span class="ko">교회와 업소</span><span class="en">churches and businesses</span></span></a></li>
+<li><a class="row" href="/volunteer.html"><span><span class="ko">환대의 자원봉사</span><span class="en">Volunteer</span></span></a></li>
+<li><a class="row" href="/donate.html"><span><span class="ko">환대의 후원</span><span class="en">Support</span></span></a></li>
+<li><a class="row" href="https://nanuriweb.com" target="_blank" rel="noopener"><span><span class="ko">홈페이지 제작 나누리웹</span><span class="en">Websites by NanuriWeb</span></span></a></li>
+</ul><p class="mt"><span class="ko">커뮤니티</span><span class="en">Community</span></p><ul>
+<li><a class="row" href="/community.html#posts"><span><span class="ko">이웃 글</span><span class="en">Neighbor posts</span></span></a></li>
+<li><a class="row" href="/community.html#jobs"><span><span class="ko">구인구직</span><span class="en">Jobs</span></span></a></li>
+</ul></div></div></div>
+<nav class="gn" aria-label="주요 메뉴, Main menu"><a class="tl" href="/#cities"><span class="ko">도시</span><span class="en">City</span></a><a class="tl" href="/arrive.html"><span class="ko">도착</span><span class="en">Arrived</span></a><a class="tl" href="/open.html"><span class="ko">돕기</span><span class="en">Lend a hand</span></a><a class="tl" href="/people/"><span class="ko">얼굴들</span><span class="en">People</span></a><a class="tl" href="/community.html"><span class="ko">커뮤니티</span><span class="en">Community</span></a></nav>
+</div></header>
+<div class="mv" id="hgMenuOverlay" onclick="closeMenu()"></div>
+<!-- /hd -->
+<main id="main" class="in">
+<div class="rh"><h1 class="h1 h1c"><span class="ko">무엇을 등록하시겠어요?</span><span class="en">What would you like to register?</span></h1>
+<p class="lead"><span class="ko">개인·교회·사업체·협력 목사까지 모든 등록이 한 곳에 있어요.</span><span class="en">Individuals, churches, businesses, and partner pastors, all in one place.</span></p></div>
+<section class="rg4"><h2 class="h2"><span class="ko">개인</span><span class="en">Individual</span></h2><ul class="ls">
+<li><a class="rr" href="/seattle/"><b><span class="ko">내 도시 정착 가이드</span><span class="en">My City Settlement Guide</span></b><span class="d"><span class="ko">81개 도시 중 내가 사는 곳을 선택해서 정착 정보를 확인하세요.</span><span class="en">Select your city from 81 cities and access settlement information.</span></span></a></li>
+<li><a class="rr" href="/story-submit.html"><b><span class="ko">내 이야기 제출</span><span class="en">Submit My Story</span></b><span class="d"><span class="ko">이민·유학·파견 경험을 K-드라마 5막 형식으로 나눠주세요. 누군가의 희망이 됩니다.</span><span class="en">Share your immigration or expat story in K-drama 5-act format. It becomes someone’s hope.</span></span></a></li>
+</ul></section>
+<section class="rg4"><h2 class="h2"><span class="ko">교회</span><span class="en">Church</span></h2><ul class="ls">
+<li><a class="rr" href="/church-guide.html"><b><span class="ko">교회 등록·수정</span><span class="en">Register or Update Church</span></b><span class="d"><span class="ko">한인 교회 정보를 HebronGuide에 등록하거나 기존 정보를 업데이트하세요.</span><span class="en">Register your Korean church on HebronGuide or update existing information.</span></span></a></li>
+<li><a class="rr" href="/church-submit.html"><b><span class="ko">교회 정보 신청서</span><span class="en">Church Info Application</span></b><span class="d"><span class="ko">새가족 환영·정착 지원 교회로 등재 신청. 검토 후 Tier1 등급 부여.</span><span class="en">Apply to be listed as a newcomer-welcoming church. Tier1 rating after review.</span></span></a></li>
+<li><a class="rr" href="/ksbc-partner.html"><b><span class="ko">KSBC 협력</span><span class="en">KSBC Partnership</span></b><span class="d"><span class="ko">한인침례교회 네트워크와 함께하는 협력 프로그램.</span><span class="en">Partnership program with Korean Southern Baptist Church network.</span></span></a></li>
+</ul></section>
+<section class="rg4"><h2 class="h2"><span class="ko">사업체</span><span class="en">Business</span></h2><ul class="ls">
+<li><a class="rr" href="/biz-join.html"><b><span class="ko">사업체 등록, 30초</span><span class="en">Business Registration, 30 seconds</span></b><span class="d"><span class="ko">식당·카페·학원·법률·의료·부동산 등 한인 사업체를 30초만에 등록하세요.</span><span class="en">Register Korean-owned businesses in 30 seconds: restaurants, cafes, tutoring, legal, medical.</span></span></a></li>
+<li><a class="rr" href="/ad-request.html"><b><span class="ko">무료 등재 신청</span><span class="en">List for free</span></b><span class="d"><span class="ko">교회·업소·공식 조직을 사실 확인 뒤 각 도시에 무료로 올립니다. HebronGuide는 광고를 받지 않습니다.</span><span class="en">Churches, businesses and official organizations, listed free once the facts are checked. HebronGuide does not take ads.</span></span></a></li>
+</ul></section>
+<section class="rg4"><h2 class="h2"><span class="ko">협력 목사·사역자</span><span class="en">Partner Pastor and Minister</span></h2><ul class="ls">
+<li><a class="rr" href="/hebron-partner-mobilize.html"><b><span class="ko">협력 목사 신청</span><span class="en">Apply as Partner Pastor</span></b><span class="d"><span class="ko">전 세계 한인 사역자라면 누구든지. 섬기는 사람이 리더입니다 (막10:45).</span><span class="en">Any Korean ministry worker worldwide. Servants are leaders (Mark 10:45).</span></span></a></li>
+<li><a class="rr" href="/seattle/pastor-dashboard.html"><b><span class="ko">목사 대시보드</span><span class="en">Pastor Dashboard</span></b><span class="d"><span class="ko">이미 협력이시면 대시보드에서 사역 인사이트와 질문 현황을 확인하세요.</span><span class="en">Already a partner? Check ministry insights and question stats on your dashboard.</span></span></a></li>
+<li><a class="rr" href="/ksbc-partner.html"><b><span class="ko">허브교회 신청</span><span class="en">Apply as Hub Church</span></b><span class="d"><span class="ko">지역 허브교회로 등록하고 이주자 환영 네트워크의 중심이 되세요.</span><span class="en">Register as a regional hub church and become a center for welcoming immigrants.</span></span></a></li>
+</ul></section>
+<section class="ask cloth-n c-sun"><div><p><span class="ko">새 도시 오픈·이달의 이야기 소식을 카카오로 받으세요</span><span class="en">Get city updates and stories on KakaoTalk</span></p><a class="btn bl" href="https://pf.kakao.com/_dxdxlbX" target="_blank" rel="noopener"><span class="ko">카카오 채널 구독하기</span><span class="en">Follow KakaoTalk Channel</span></a></div>
+<p class="qq"><span class="ko">질문이 있으시면 <a class="m" href="mailto:hebronplatform@gmail.com">hebronplatform@gmail.com</a> 으로 연락해 주세요. 또는 각 도시 페이지에서 AI에게 물어보세요.</span><span class="en">Have questions? Contact <a class="m" href="mailto:hebronplatform@gmail.com">hebronplatform@gmail.com</a>. Or ask the AI on any city page.</span></p></section>
+</main>
+<!-- ft -->
+<footer class="ft"><div class="in">
+<div class="ft-b"><p class="ft-l"><span class="ko">어디에 도착하든, 첫 밤이 혼자가 아니도록.</span><span class="en">Wherever you land, so the first night isn’t spent alone.</span></p>
+<p class="ft-k"><a class="tl" href="mailto:Hebronplatform@gmail.com">Hebronplatform@gmail.com</a><a class="tl" href="/privacy.html"><span class="ko">개인정보</span><span class="en">Privacy</span></a><a class="tl" href="/terms.html"><span class="ko">이용약관</span><span class="en">Terms</span></a></p>
+<p class="sm">© 2026 HebronGuide™ Hebron Platform LLC, <span class="ko">무단 전재와 복제 금지</span><span class="en">All rights reserved</span></p></div>
+</div></footer>
+<!-- /ft -->
+<script src="/jogakbo.js"></script>
 
-<div class="lang-bar">
-  <a href="/">← <span class="ko">HebronGuide 홈</span><span class="en">HebronGuide Home</span></a>
-  <div style="display:flex;gap:6px">
-    <button class="lang-btn" id="btn-ko" onclick="setLang('ko')">한국어</button>
-    <button class="lang-btn" id="btn-en" onclick="setLang('en')">English</button>
-  </div>
-</div>
-
-<!-- 히어로 -->
-<div class="hero">
-  <div class="hero-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 3v18"/><path d="M7 8.5h10"/></svg> HebronGuide</div>
-  <h1 class="hero-title">
-    <span class="ko">무엇을 등록하시겠어요?</span>
-    <span class="en">What would you like to register?</span>
-  </h1>
-  <p class="hero-sub ko">개인·교회·사업체·협력 목사까지 — 모든 등록이 한 곳에.</p>
-  <p class="hero-sub en">Individuals, churches, businesses, and partner pastors — all in one place.</p>
-</div>
-
-<!-- 섹션 1: 개인 -->
-<div class="section-title ko"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg> 개인</div>
-<div class="section-title en"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg> Individual</div>
-<div class="grid">
-
-  <a href="/seattle/" class="card c-mint">
-    <div class="card-icon"></div>
-    <div class="card-title ko">내 도시 정착 가이드</div>
-    <div class="card-title en">My City Settlement Guide</div>
-    <div class="card-sub ko">81개 도시 중 내가 사는 곳을 선택해서 정착 정보를 확인하세요.</div>
-    <div class="card-sub en">Select your city from 81 cities and access settlement information.</div>
-    <div class="card-arrow ko">도시 선택하기 →</div>
-    <div class="card-arrow en">Choose my city →</div>
-  </a>
-
-  <a href="/story-submit.html" class="card c-blue">
-    <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M6 3.5h8l4 4V20.5H6z"/><path d="M14 3.5v4h4"/><path d="M9 12h6"/><path d="M9 15.5h4"/></svg></div>
-    <div class="card-title ko">내 이야기 제출</div>
-    <div class="card-title en">Submit My Story</div>
-    <div class="card-sub ko">이민·유학·파견 경험을 K-드라마 5막 형식으로 나눠주세요. 누군가의 희망이 됩니다.</div>
-    <div class="card-sub en">Share your immigration or expat story in K-drama 5-act format. It becomes someone's hope.</div>
-    <div class="card-arrow ko">이야기 쓰기 →</div>
-    <div class="card-arrow en">Write my story →</div>
-  </a>
-
-</div>
-
-<!-- 섹션 2: 교회 -->
-<div class="section-title ko"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 2v5"/><path d="M9.5 4.5h5"/><path d="M6 22V11l6-4 6 4v11"/><path d="M10 22v-5h4v5"/></svg> 교회</div>
-<div class="section-title en"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 2v5"/><path d="M9.5 4.5h5"/><path d="M6 22V11l6-4 6 4v11"/><path d="M10 22v-5h4v5"/></svg> Church</div>
-<div class="grid">
-
-  <a href="/church-guide.html" class="card c-gold">
-    <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 2v5"/><path d="M9.5 4.5h5"/><path d="M6 22V11l6-4 6 4v11"/><path d="M10 22v-5h4v5"/></svg></div>
-    <div class="card-title ko">교회 등록·수정</div>
-    <div class="card-title en">Register / Update Church</div>
-    <div class="card-sub ko">한인 교회 정보를 HebronGuide에 등록하거나 기존 정보를 업데이트하세요.</div>
-    <div class="card-sub en">Register your Korean church on HebronGuide or update existing information.</div>
-    <div class="card-arrow ko">교회 등록하기 →</div>
-    <div class="card-arrow en">Register church →</div>
-  </a>
-
-  <a href="/church-submit.html" class="card c-purple">
-    <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9.5 5V4a2.5 2.5 0 0 1 5 0v1"/><path d="M9 4.5h6"/></svg></div>
-    <div class="card-title ko">교회 정보 신청서</div>
-    <div class="card-title en">Church Info Application</div>
-    <div class="card-sub ko">새가족 환영·정착 지원 교회로 등재 신청. 검토 후 Tier1<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 3.5l2.6 5.3 5.9.8-4.3 4.1 1 5.8L12 16.8 6.8 19.5l1-5.8L3.5 9.6l5.9-.8z"/></svg> 등급 부여.</div>
-    <div class="card-sub en">Apply to be listed as a newcomer-welcoming church. Tier1<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 3.5l2.6 5.3 5.9.8-4.3 4.1 1 5.8L12 16.8 6.8 19.5l1-5.8L3.5 9.6l5.9-.8z"/></svg> rating after review.</div>
-    <div class="card-arrow ko">신청서 작성 →</div>
-    <div class="card-arrow en">Fill out application →</div>
-  </a>
-
-  <a href="/ksbc-partner.html" class="card c-orange">
-    <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M3 12l4-1 4 3 3-1 6 3"/><path d="M3 12v4a2 2 0 0 0 2 2h3"/><path d="M21 16v-3"/><path d="M7 11 5 7l3-1 2 3"/></svg></div>
-    <div class="card-title ko">KSBC 협력</div>
-    <div class="card-title en">KSBC Churches & Businesseship</div>
-    <div class="card-sub ko">한인침례교회 네트워크와 함께하는 협력 프로그램.</div>
-    <div class="card-sub en">Churches & Businesseship program with Korean Southern Baptist Church network.</div>
-    <div class="card-arrow ko">협력 보기 →</div>
-    <div class="card-arrow en">View partnership →</div>
-  </a>
-
-</div>
-
-<!-- 섹션 3: 사업체 -->
-<div class="section-title ko"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4 9.5 5 4.5h14l1 5"/><path d="M4 9.5a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M5.5 12v8h13v-8"/></svg> 사업체</div>
-<div class="section-title en"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4 9.5 5 4.5h14l1 5"/><path d="M4 9.5a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M5.5 12v8h13v-8"/></svg> Business</div>
-<div class="grid">
-
-  <a href="/biz-join.html" class="card c-pink">
-    <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4 9.5 5 4.5h14l1 5"/><path d="M4 9.5a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M5.5 12v8h13v-8"/></svg></div>
-    <div class="card-title ko">사업체 등록 (30초)</div>
-    <div class="card-title en">Business Registration (30sec)</div>
-    <div class="card-sub ko">식당·카페·학원·법률·의료·부동산 등 한인 사업체를 30초만에 등록하세요.</div>
-    <div class="card-sub en">Register Korean-owned businesses in 30 seconds: restaurants, cafes, tutoring, legal, medical.</div>
-    <div class="card-arrow ko">사업체 등록하기 →</div>
-    <div class="card-arrow en">Register business →</div>
-  </a>
-
-  <a href="/ad-request.html" class="card c-mint">
-    <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4 10v4l11 4V6z"/><path d="M15 8a3.5 3.5 0 0 1 0 8"/><path d="M6 14v3.5"/></svg></div>
-    <div class="card-title ko">광고·홍보 요청</div>
-    <div class="card-title en">Ad / Promotion Request</div>
-    <div class="card-sub ko">HebronGuide 도시 페이지에 사업체 광고를 게재하세요.</div>
-    <div class="card-sub en">Place your business ad on HebronGuide city pages.</div>
-    <div class="card-arrow ko">광고 요청하기 →</div>
-    <div class="card-arrow en">Request ad →</div>
-  </a>
-
-</div>
-
-<!-- 섹션 4: 협력 목사·사역자 -->
-<div class="section-title ko"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 3v18"/><path d="M7 8.5h10"/></svg> 협력 목사·사역자</div>
-<div class="section-title en"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 3v18"/><path d="M7 8.5h10"/></svg> Partner Pastor & Minister</div>
-<div class="grid">
-
-  <a href="/hebron-partner-mobilize.html" class="card c-gold">
-    <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5a13 13 0 0 1 0 17 13 13 0 0 1 0-17z"/></svg></div>
-    <div class="card-title ko">협력 목사 신청</div>
-    <div class="card-title en">Apply as Partner Pastor</div>
-    <div class="card-sub ko">전 세계 한인 사역자라면 누구든지. 섬기는 사람이 리더입니다 (막10:45).</div>
-    <div class="card-sub en">Any Korean ministry worker worldwide. Servants are leaders (Mark 10:45).</div>
-    <div class="card-arrow ko">협력 신청하기 →</div>
-    <div class="card-arrow en">Apply to partner →</div>
-  </a>
-
-  <a href="/seattle/pastor-dashboard.html" class="card c-purple">
-    <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4 4v16h16"/><path d="M8 16v-4"/><path d="M12 16V8"/><path d="M16 16v-6"/></svg></div>
-    <div class="card-title ko">목사 대시보드</div>
-    <div class="card-title en">Pastor Dashboard</div>
-    <div class="card-sub ko">이미 협력이시면 대시보드에서 사역 인사이트와 질문 현황을 확인하세요.</div>
-    <div class="card-sub en">Already a partner? Check ministry insights and question stats on your dashboard.</div>
-    <div class="card-arrow ko">대시보드 로그인 →</div>
-    <div class="card-arrow en">Login to dashboard →</div>
-  </a>
-
-  <a href="/ksbc-partner.html" class="card c-blue">
-    <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M5 21V6l7-3 7 3v15"/><path d="M9 9h.01M12 9h.01M15 9h.01M9 13h.01M12 13h.01M15 13h.01"/><path d="M10 21v-4h4v4"/></svg></div>
-    <div class="card-title ko">허브교회 신청</div>
-    <div class="card-title en">Apply as Hub Church</div>
-    <div class="card-sub ko">지역 허브교회로 등록하고 이주자 환영 네트워크의 중심이 되세요.</div>
-    <div class="card-sub en">Register as a regional hub church and become a center for welcoming immigrants.</div>
-    <div class="card-arrow ko">허브교회 신청 →</div>
-    <div class="card-arrow en">Apply as hub church →</div>
-  </a>
-
-</div>
-
-<!-- 도움말 -->
-<div class="help-row">
-  <!-- 카카오 채널 CTA -->
-  <div style="text-align:center;margin-bottom:20px">
-    <a href="https://pf.kakao.com/_dxdxlbX" target="_blank" rel="noopener"
-       style="display:inline-flex;align-items:center;gap:8px;background:#FEE500;color:#3C1E1E;font-weight:800;font-size:.9rem;border-radius:12px;padding:12px 24px;text-decoration:none;">
-      <img src="https://developers.kakao.com/assets/img/about/logos/kakaolink/kakaolink_btn_small.png" style="height:20px;width:auto;" alt="kakao">
-      <span class="ko">카카오 채널 구독하기</span>
-      <span class="en">Follow KakaoTalk Channel</span>
-    </a>
-    <div style="font-size:.75rem;color:var(--muted);margin-top:8px" class="ko">새 도시 오픈·이달의 이야기 소식을 카카오로 받으세요</div>
-    <div style="font-size:.75rem;color:var(--muted);margin-top:8px" class="en">Get city updates & stories on KakaoTalk</div>
-  </div>
-
-  <div class="help-box">
-    <div class="help-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4 5h16v11H9l-4 4V5z"/></svg></div>
-    <div class="help-text">
-      <span class="ko">질문이 있으시면 <a href="mailto:hebronplatform@gmail.com">hebronplatform@gmail.com</a> 으로 연락해 주세요. 또는 각 도시 페이지에서 AI에게 물어보세요.</span>
-      <span class="en">Have questions? Contact <a href="mailto:hebronplatform@gmail.com">hebronplatform@gmail.com</a>. Or ask the AI on any city page.</span>
-    </div>
-  </div>
-</div>
-
-<script>
-  function setLang(lang) {
-    document.documentElement.lang = lang
-    localStorage.setItem('hg_lang', lang)
-    document.getElementById('btn-ko').classList.toggle('active', lang === 'ko')
-    document.getElementById('btn-en').classList.toggle('active', lang === 'en')
-  }
-  const lang = localStorage.getItem('hg_lang') || 'ko'
-  setLang(lang)
-</script>
 </body>
 </html>

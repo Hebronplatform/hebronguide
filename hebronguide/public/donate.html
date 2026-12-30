@@ -1,10 +1,27 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>
+/* 언어 결정 — 고른 것 > 윈도우·브라우저 언어 > 영어. 우선 두 언어만.
+   검색 로봇은 늘 바탕 언어(한국어)로 — 로봇 브라우저는 영어라 영어 제목이 검색에 뜨는 것을 막는다 (목사님 2026-11-08 「한국어를 첫째로」 · 웹 노출 정본 2-A). 보여 주는 글은 사람과 같다. */
+(function(){
+  var bot=/bot|crawl|spider|slurp|yeti|daum|bingpreview|facebookexternalhit|embedly|headless|lighthouse/i.test(navigator.userAgent||'')||navigator.webdriver===true;
+  if(bot){ document.documentElement.lang='ko'; return; }
+  var lang=null;
+  try{ var s=localStorage.getItem('hg_lang'); if(s==='ko'||s==='en') lang=s; }catch(e){}
+  if(!lang){
+    var p=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];
+    lang='en';
+    for(var i=0;i<p.length;i++){ if(String(p[i]||'').toLowerCase().indexOf('ko')===0){ lang='ko'; break; } }
+  }
+  document.documentElement.lang=lang;
+})();
+</script>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5"/>
 <title>환대의 후원 — HebronGuide</title>
 <meta name="description" content="HebronGuide 운영을 함께 지키는 자리. Hebron Platform LLC(영리)에 보내는 사업 지원이며, 세금 공제 가능한 기부가 아닙니다 — 투명한 안내."/>
+<meta name="theme-color" content="#FFFFFF"/>
 <meta name="keywords" content="HebronGuide, 환대의 후원, Hebron 지원, Hebron Platform LLC"/>
 <meta property="og:title" content="환대의 후원 — HebronGuide"/>
 <meta property="og:description" content="HebronGuide 운영을 지키는 자리 — 투명한 영리 사업 지원 안내"/>
@@ -12,135 +29,79 @@
 <meta property="og:url" content="https://hebronguide.com/donate.html"/>
 <link rel="icon" type="image/png" href="/icon-192.png"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"/>
+<link rel="stylesheet" href="/jogakbo.css"/>
 <style>
-  :root{
-    --bg:#E8E2D4;--bg-whisper:#F2EDE0;--bg-mist:#D8D3C5;
-    --text:#2A2520;--text-muted:rgba(42,37,32,.74);--text-faint:rgba(42,37,32,.72);   /* 2026-11-02: 밝은 바탕 대비 4.5 */
-    --line:rgba(42,37,32,.1);--line-strong:rgba(42,37,32,.2);
-    --origin:#2E7D5B;--spectrum-01:#F4B59A;--spectrum-02:#D9A054;--spectrum-05:#7B5D8E;--spectrum-06:#A84735;
-  }
-  [data-mode="night"]{
-    --bg:#0d1117;--bg-whisper:#161b26;--bg-mist:#1F2733;
-    --text:#ECFDF5;--text-muted:rgba(236,253,245,.62);--text-faint:rgba(236,253,245,.6);
-    --line:rgba(255,255,255,.1);--line-strong:rgba(255,255,255,.18);
-  }
-  *{box-sizing:border-box;margin:0;padding:0;}
-  html,body{background:var(--bg);color:var(--text);}
-  body{font-family:'Pretendard Variable','Pretendard Variable',-apple-system,sans-serif;
-       line-height:1.75;word-break:keep-all;padding-bottom:80px;transition:background 1.2s ease, color 1.2s ease;}
-  .serif{font-family:'Pretendard Variable', Pretendard, Geist, -apple-system, sans-serif;letter-spacing:-.3px;}
-  a{color:inherit;}
-
-  nav.top{position:sticky;top:0;z-index:50;background:color-mix(in srgb, var(--bg) 85%, transparent);
-          backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:14px 20px;}
-  nav.top .inner{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;}
-  nav.top a.home{display:inline-flex;align-items:center;gap:7px;color:var(--text-muted);text-decoration:none;font-size:.9rem;}
-  nav.top .brand{font-size:.88rem;font-weight:500;}
-  nav.top .brand .dot{display:inline-block;width:7px;height:7px;border-radius:50%;
-                      background:linear-gradient(135deg, var(--spectrum-05), var(--spectrum-01));margin-right:7px;vertical-align:middle;}
-  .mode-toggle{background:transparent;border:1px solid var(--line-strong);color:var(--text-muted);
-               padding:6px 12px;border-radius:999px;font-size:.78rem;cursor:pointer;font-family:inherit;}
-
-  main{max-width:900px;margin:0 auto;padding:50px 20px;}
-  .hero{text-align:center;padding:40px 0;border-bottom:1px solid var(--line);margin-bottom:40px;}
-  .hero .eyebrow{display:inline-block;font-size:.78rem;letter-spacing:3px;color:var(--text-muted);
-                 padding:6px 14px;border:1px solid var(--line-strong);border-radius:999px;margin-bottom:24px;}
-  .hero h1{font-size:clamp(1.8rem,4.5vw,2.4rem);font-weight:400;letter-spacing:-1px;margin-bottom:16px;line-height:1.35;}
-  .hero h1 em{font-style:normal;font-weight:500;
-              background:linear-gradient(135deg, var(--origin) 0%, var(--spectrum-01) 100%);
-              -webkit-background-clip:text;background-clip:text;color:transparent;}
-  .hero p.lead{color:var(--text-muted);max-width:600px;margin:0 auto;font-size:1rem;line-height:1.8;}
-
-  .legal-callout{background:color-mix(in srgb, var(--spectrum-06) 10%, var(--bg-mist));
-                 border:1px solid color-mix(in srgb, var(--spectrum-06) 30%, transparent);
-                 border-radius:14px;padding:22px 26px;margin-bottom:40px;}
-  .legal-callout h3{font-size:1rem;font-weight:500;margin-bottom:8px;color:var(--spectrum-06);}
-  .legal-callout p{color:var(--text-muted);font-size:.9rem;line-height:1.75;}
-  .legal-callout p + p{margin-top:10px;}
-
-  section{margin-bottom:50px;}
-  .section-head{margin-bottom:24px;}
-  .section-head .label{display:block;font-size:.78rem;letter-spacing:3px;color:var(--text-faint);margin-bottom:10px;}
-  .section-head h2{font-size:1.4rem;font-weight:400;letter-spacing:-.5px;}
-
-  .uses{display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:14px;}
-  .use{padding:22px;background:var(--bg-whisper);border:1px solid var(--line);border-radius:14px;}
-  .use .tag{display:inline-block;font-size:.78rem;letter-spacing:1.5px;color:var(--origin);
-            padding:3px 10px;border:1px solid color-mix(in srgb, var(--origin) 40%, transparent);
-            border-radius:999px;margin-bottom:10px;}
-  .use h3{font-size:1rem;font-weight:500;margin-bottom:8px;line-height:1.4;}
-  .use p{color:var(--text-muted);font-size:.88rem;line-height:1.65;}
-
-  .alt-paths{background:var(--bg-whisper);border:1px solid var(--line);border-radius:16px;padding:30px 28px;}
-  .alt-paths h3{font-size:1.1rem;font-weight:500;margin-bottom:14px;}
-  .alt-paths .path{display:flex;gap:16px;padding:16px 0;border-top:1px solid var(--line);}
-  .alt-paths .path:first-of-type{border-top:0;}
-  .alt-paths .path .icon{width:36px;height:36px;flex-shrink:0;border-radius:50%;
-                         background:color-mix(in srgb, var(--origin) 15%, transparent);
-                         display:flex;align-items:center;justify-content:center;}
-  .alt-paths .path h4{font-size:.95rem;font-weight:500;margin-bottom:4px;}
-  .alt-paths .path p{color:var(--text-muted);font-size:.85rem;line-height:1.6;}
-  .alt-paths .path a.btn{display:inline-block;margin-top:8px;padding:6px 14px;background:var(--origin);
-                         color:white;border-radius:99px;text-decoration:none;font-size:.82rem;font-weight:500;}
-
-  footer{text-align:center;padding:40px 20px;color:var(--text-faint);font-size:.82rem;
-         border-top:1px solid var(--line);margin-top:60px;}
-  footer a{color:var(--text-muted);text-decoration:none;}
-
-  /* 손가락 크기 · 초점 (2026-11-03) */
-  button,input,select,textarea{font-family:inherit;}
-  input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select{min-height:44px;}
-  input[type=checkbox],input[type=radio]{width:20px;height:20px;}
-  label:has(> input[type=checkbox]),label:has(> input[type=radio]){min-height:44px;}
-  footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;}
-  :focus-visible{outline:3px solid var(--text);outline-offset:2px;}
-  nav.top a.home,.mode-toggle{min-height:44px;}
-  .mode-toggle{min-width:44px;}
-  /* 밝은 바탕에서 에메랄드·홍 글자를 한 단계 어둡게 (대비 4.3·3.4 → 5.9·6.1) */
-  :root:not([data-mode="night"]){--origin:#1F5E43;}
-  :root:not([data-mode="night"]) .legal-callout h3{color:#8A3626;}
-  .alt-paths .path a.btn{display:inline-flex;align-items:center;min-height:44px;}
-  footer a{min-width:44px;justify-content:center;}
-  /* 밤 화면에서는 분광 색을 밝게 — 어두운 바탕에서 대비 6 이상 */
-  [data-mode="night"]{--origin:#4FB286;--spectrum-03:#A3B57A;--spectrum-04:#7FA3C7;--spectrum-05:#B39BC4;--spectrum-06:#E07A66;--spectrum-07:#7FB3B6;}
-  [data-mode="night"] .alt-paths .path a.btn{color:#0d1117;}
-  [data-mode="night"] .legal-callout h3{color:#EE9C8B;}
+.jg .top{padding-top:28px}
+.jg .lead b,.jg .pp b{font-weight:700;color:var(--ink)}
+.jg .pp>*+*{margin-top:16px}
+.jg .duo>.h2{margin-bottom:20px}
+.jg .more{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-wrap:wrap;gap:0 28px}
+.jg .ln{display:inline-block;padding:8px 0;line-height:28px;color:var(--primary);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.jg main .jump{scroll-margin-top:96px}
+html[lang="en"] .jg main[lang="ko"]{word-break:keep-all}
+@media (min-width:900px){
+.jg .top{padding-top:56px}
+.jg .duo{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);column-gap:64px;align-items:start}
+.jg .duo>.h2{margin:0;font-size:36px;position:sticky;top:112px}
+}
+.jg .le{background:var(--mist);padding:28px 20px;margin-left:-20px;margin-right:-20px}
+.jg .le .pp{margin-top:14px}
+.jg .le p{line-height:1.8}
+.jg .us li{padding:22px 0;border-bottom:1px solid var(--line)}
+.jg .us li:first-child{padding-top:0}
+.jg .us li:last-child{border-bottom:0}
+.jg .us p{margin-top:4px;color:var(--sub)}
+.jg .wy{margin-top:36px}
+.jg .wy li{padding:32px 0;border-top:1px solid var(--line)}
+.jg .wy p{margin-top:10px}
+.jg .wy .btn{margin-top:18px}
+.jg .ft-n{margin-top:12px}
+@media (min-width:900px){
+.jg .dh{max-width:900px}
+.jg .le{margin:0;padding:52px 56px;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,7fr);column-gap:56px}
+.jg .le .h2{font-size:32px}.jg .le .pp{margin-top:0}
+.jg .wy li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr) auto;column-gap:48px;padding:40px 0;align-items:start}
+.jg .wy p,.jg .wy .btn{margin-top:0}
+.jg .wy .btn{min-width:180px}
+}
 </style>
 </head>
-<body>
-
-<nav class="top">
-  <div class="inner">
-    <a href="/" class="home">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-        <path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/>
-      </svg>
-      <span>HebronGuide</span>
-    </a>
-    <div class="brand"><span class="dot"></span>환대의 후원</div>
-    <button class="mode-toggle" id="modeToggle" aria-label="화면 밝기 바꾸기 (낮·밤)">낮</button>
-  </div>
-</nav>
-
-<main>
-
-  <section class="hero">
-    <span class="eyebrow">SUPPORT · 함께 지키는 자리</span>
-    <h1>세계의 등불 하나를<br/><em>함께 지켜 주시겠어요</em></h1>
-    <p class="lead">
-      HebronGuide는 창립자의 자비(自費)로 운영되며, 광고는 받지 않습니다.
+<body class="jg">
+<!-- hd: -->
+<a class="vh-f" href="#main"><span class="ko">본문으로 건너뛰기</span><span class="en">Skip to content</span></a>
+<header class="hd"><div class="in hd-in">
+<a class="brand" href="/"><svg class="mark" viewBox="0 0 30 30" width="30" height="30" aria-hidden="true" focusable="false"><path d="M15,0.5 L10,10 L15,15 Z" fill="#FFC53A"/><path d="M15,0.5 L20,10 L15,15 Z" fill="#FFB120"/><path d="M29.5,15 L20,10 L15,15 Z" fill="#FF8F6E"/><path d="M29.5,15 L20,20 L15,15 Z" fill="#FF714E"/><path d="M15,29.5 L20,20 L15,15 Z" fill="#5CC79A"/><path d="M15,29.5 L10,20 L15,15 Z" fill="#3DB47D"/><path d="M0.5,15 L10,20 L15,15 Z" fill="#4AA8DC"/><path d="M0.5,15 L10,10 L15,15 Z" fill="#2D8ECF"/><rect x="12.5" y="12.5" width="5" height="5" fill="#FFFFFF"/></svg><span>HebronGuide<sup class="tm-mark">™</sup></span></a>
+<div class="hd-r"><button class="tl-b" type="button" id="lang-btn" onclick="toggleLang()" aria-label="언어 바꾸기, Change language"><span id="lang-label" lang="en">English</span></button><div class="mn"><button class="mb" type="button" id="hgBurger" onclick="toggleMenu()" aria-expanded="false" aria-controls="hgDrawer"><span class="ko">메뉴</span><span class="en">Menu</span></button>
+<div class="mp" id="hgDrawer">
+<ul><li><a class="row" href="/people/"><span><span class="ko">환대의 얼굴들</span><span class="en">Faces of Hospitality</span></span></a></li></ul>
+<p class="mt"><span class="ko">처음 오신 분</span><span class="en">Just arriving</span></p><ul>
+<li><a class="row" href="/arrive.html"><span><span class="ko">막 도착했어요</span><span class="en">Just arrived</span></span></a></li>
+<li><a class="row" href="/hospitality-board.html"><span><span class="ko">게시판</span><span class="en">Board</span></span></a></li>
+<li><a class="row" href="/faq.html"><span><span class="ko">자주 묻는 질문</span><span class="en">FAQ</span></span></a></li>
+<li><a class="row" href="/about.html"><span><span class="ko">헤브론 이야기</span><span class="en">About Hebron</span></span></a></li>
+<li><a class="row" href="/career-ready.html"><span><span class="ko">환대의 커리어</span><span class="en">Career Ready</span></span></a></li>
+</ul><p class="mt"><span class="ko">함께하는 분</span><span class="en">Joining in</span></p><ul>
+<li><a class="row" href="/ad-request.html#list"><span><span class="ko">무료 등재 신청</span><span class="en">List for free</span></span><span class="sub"><span class="ko">교회와 업소</span><span class="en">churches and businesses</span></span></a></li>
+<li><a class="row" href="/volunteer.html"><span><span class="ko">환대의 자원봉사</span><span class="en">Volunteer</span></span></a></li>
+<li><a class="row" href="/donate.html"><span><span class="ko">환대의 후원</span><span class="en">Support</span></span></a></li>
+<li><a class="row" href="https://nanuriweb.com" target="_blank" rel="noopener"><span><span class="ko">홈페이지 제작 나누리웹</span><span class="en">Websites by NanuriWeb</span></span></a></li>
+</ul><p class="mt"><span class="ko">커뮤니티</span><span class="en">Community</span></p><ul>
+<li><a class="row" href="/community.html#posts"><span><span class="ko">이웃 글</span><span class="en">Neighbor posts</span></span></a></li>
+<li><a class="row" href="/community.html#jobs"><span><span class="ko">구인구직</span><span class="en">Jobs</span></span></a></li>
+</ul></div></div></div>
+<nav class="gn" aria-label="주요 메뉴, Main menu"><a class="tl" href="/#cities"><span class="ko">도시</span><span class="en">City</span></a><a class="tl" href="/arrive.html"><span class="ko">도착</span><span class="en">Arrived</span></a><a class="tl" href="/open.html"><span class="ko">돕기</span><span class="en">Lend a hand</span></a><a class="tl" href="/people/"><span class="ko">얼굴들</span><span class="en">People</span></a><a class="tl" href="/community.html"><span class="ko">커뮤니티</span><span class="en">Community</span></a></nav>
+</div></header>
+<div class="mv" id="hgMenuOverlay" onclick="closeMenu()"></div>
+<!-- /hd -->
+<p class="en in ko-note" lang="en">This page is only in Korean for now.</p>
+<main id="main" lang="ko">
+<header class="in top"><div class="dh"><h1 class="h1 h1c">세계의 등불 하나를<br/>함께 지켜 주시겠어요</h1>
+<p class="lead">HebronGuide는 창립자의 자비(自費)로 운영되며, 광고는 받지 않습니다.
       이 자리는 "기부"의 자리가 아니라 <b>투명한 사업 지원</b>의 자리입니다 —
-      아래 안내를 반드시 먼저 읽어 주세요.
-    </p>
-  </section>
+      아래 안내를 반드시 먼저 읽어 주세요.</p></div></header>
 
-  <section>
-    <div class="legal-callout">
-      <h3>먼저 읽어 주세요 — 투명한 안내</h3>
+<section class="in sec"><div class="le"><h2 class="h2">먼저 읽어 주세요 — 투명한 안내</h2><div class="pp">
       <p>
         <b>HebronGuide 운영사 Hebron Platform LLC는 미국 워싱턴주에 등록된 영리 회사(for-profit LLC)입니다.</b>
         비영리(501(c)(3)) 단체가 아닙니다. 따라서 아래의 "환대의 후원"은 <b>미국 세법상 세금 공제가 가능한 기부(tax-deductible donation)가 아닙니다</b>.
@@ -152,103 +113,25 @@
         지역 가게·교회·사역을 알리고 싶으시다면 무료 등재를 신청해 주세요 —
         사실을 확인한 뒤 각 도시에 올립니다. HebronGuide는 광고를 받지 않습니다.
       </p>
-    </div>
-  </section>
+    </div></div></section>
 
-  <section>
-    <div class="section-head">
-      <span class="label">01 · WHAT WE SPEND ON</span>
-      <h2>이 플랫폼이 자리를 유지하기 위해 쓰이는 것</h2>
-    </div>
-    <div class="uses">
-      <div class="use">
-        <span class="tag">INFRA</span>
-        <h3>Vercel·도메인·OpenFreeMap</h3>
-        <p>hebronguide.com 호스팅·전 세계 CDN·지도 서비스·백업·보안. 월 고정비.</p>
-      </div>
-      <div class="use">
-        <span class="tag">DATA</span>
-        <h3>커뮤니티 리서치</h3>
-        <p>각 도시 커뮤니티 모니터링 도구·번역·사실 확인·공식 자원 교차 검증.</p>
-      </div>
-      <div class="use">
-        <span class="tag">AI</span>
-        <h3>Hebron AI 로드맵</h3>
-        <p>멀티 LLM(Claude·GPT·Gemini) 호출 비용·벡터 DB·학습 데이터 정제. 2027년 베타.</p>
-      </div>
-      <div class="use">
-        <span class="tag">OUTREACH</span>
-        <h3>커뮤니티 접촉·순회</h3>
-        <p>각 도시 한인회·언론·교회 접촉 비용·오프라인 "환대의 식탁" 지원.</p>
-      </div>
-    </div>
-  </section>
+<section class="in sec duo"><h2 class="h2">이 플랫폼이 자리를 유지하기 위해 쓰이는 것</h2>
+<ul class="us"><li><h3 class="h3">Vercel, 도메인, OpenFreeMap</h3><p>hebronguide.com 호스팅, 전 세계 CDN, 지도 서비스, 백업, 보안. 월 고정비.</p></li><li><h3 class="h3">커뮤니티 리서치</h3><p>각 도시 커뮤니티 모니터링 도구, 번역, 사실 확인, 공식 자원 교차 검증.</p></li><li><h3 class="h3">Hebron AI 로드맵</h3><p>멀티 LLM(Claude, GPT, Gemini) 호출 비용, 벡터 DB, 학습 데이터 정제. 2027년 베타.</p></li><li><h3 class="h3">커뮤니티 접촉, 순회</h3><p>각 도시 한인회, 언론, 교회 접촉 비용, 오프라인 "환대의 식탁" 지원.</p></li></ul></section>
 
-  <section>
-    <div class="section-head">
-      <span class="label">02 · 세 가지 다른 길</span>
-      <h2>세금 공제·사역 후원·무료 등재 — 당신에게 맞는 자리</h2>
-    </div>
-    <div class="alt-paths">
-
-      <div class="path">
-        <div class="icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--origin)" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
-        </div>
-        <div>
-          <h4>세금 공제가 필요하시면 — 교회·비영리로</h4>
-          <p>창립자 김성수 목사는 시애틀지구촌교회 담임이기도 합니다. 디아스포라·환대 사역에 뜻이 있으시면 교회(비영리 종교단체)로 보내 주시는 쪽이 가장 깔끔합니다. 영수증 발행이 가능합니다.</p>
-          <a href="mailto:hebronplatform@gmail.com?subject=[Hebron] 교회·비영리 후원 안내 요청" class="btn">안내 요청하기</a>
-        </div>
-      </div>
-
-      <div class="path">
-        <div class="icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--origin)" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-        </div>
-        <div>
-          <h4>가게·교회를 알리고 싶으시면 — 무료 등재</h4>
-          <p>지역 가게·교회·사역을 사실 확인 뒤 각 도시 디렉토리에 무료로 올립니다. 당신이 알리고 싶은 자리가 다음 사람의 길이 됩니다. 돈은 받지 않습니다.</p>
-          <a href="/ad-request.html#list" class="btn">무료 등재 신청</a>
-        </div>
-      </div>
-
-      <div class="path">
-        <div class="icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--origin)" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-        </div>
-        <div>
-          <h4>그래도 플랫폼을 직접 지원하고 싶으시면 — 메일로 상담</h4>
-          <p>Hebron Platform LLC로의 "사업 지원금"은 세법·회계상 유의 사항이 있어 공개 결제 링크를 두지 않습니다. 뜻이 있으시면 메일로 상담 후 영수증·회계 처리를 투명하게 안내 드립니다.</p>
-          <a href="mailto:hebronplatform@gmail.com?subject=[Hebron] 사업 지원금 상담 요청" class="btn">상담 요청</a>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
+<section class="in sec"><h2 class="h2">세 가지 다른 길</h2>
+<p class="lead">세금 공제, 사역 후원, 무료 등재. 당신에게 맞는 자리</p>
+<ul class="wy"><li><h3 class="h3">세금 공제가 필요하시면 — 교회·비영리로</h3><p>창립자 김성수 목사는 시애틀지구촌교회 담임이기도 합니다. 디아스포라·환대 사역에 뜻이 있으시면 교회(비영리 종교단체)로 보내 주시는 쪽이 가장 깔끔합니다. 영수증 발행이 가능합니다.</p><a class="btn" href="mailto:hebronplatform@gmail.com?subject=[Hebron] 교회·비영리 후원 안내 요청">안내 요청하기</a></li><li><h3 class="h3">가게·교회를 알리고 싶으시면 — 무료 등재</h3><p>지역 가게·교회·사역을 사실 확인 뒤 각 도시 디렉토리에 무료로 올립니다. 당신이 알리고 싶은 자리가 다음 사람의 길이 됩니다. 돈은 받지 않습니다.</p><a class="btn" href="/ad-request.html#list">무료 등재 신청</a></li><li><h3 class="h3">그래도 플랫폼을 직접 지원하고 싶으시면 — 메일로 상담</h3><p>Hebron Platform LLC로의 "사업 지원금"은 세법·회계상 유의 사항이 있어 공개 결제 링크를 두지 않습니다. 뜻이 있으시면 메일로 상담 후 영수증·회계 처리를 투명하게 안내 드립니다.</p><a class="btn" href="mailto:hebronplatform@gmail.com?subject=[Hebron] 사업 지원금 상담 요청">상담 요청</a></li></ul></section>
+<div class="in sec"><p class="sm">HebronGuide · Hebron Platform LLC · 시애틀 · 영리 회사(for-profit)</p></div>
+<nav class="in sec" aria-label="이어서 볼 곳"><p class="more"><a class="tl" href="/">홈</a><a class="tl" href="/map.html">지도</a><a class="tl" href="/lounge.html">라운지</a><a class="tl" href="/pulse.html">맥박</a><a class="tl" href="/volunteer.html">자원봉사</a></p></nav>
 </main>
-
-<footer>
-  <div>HebronGuide · Hebron Platform LLC · 시애틀 · 영리 회사(for-profit)</div>
-  <div style="margin-top:8px">
-    <a href="/">홈</a> · <a href="/map.html">지도</a> · <a href="/lounge.html">라운지</a> ·
-    <a href="/pulse.html">맥박</a> · <a href="/volunteer.html">자원봉사</a> · <a href="/donate.html">후원</a>
-  </div>
-</footer>
-
-<script>
-  (function(){
-    var t=document.getElementById('modeToggle');
-    var s=null; try{s=localStorage.getItem('hg-mode');}catch(e){}
-    if(s==='night'){document.documentElement.setAttribute('data-mode','night');t.textContent='밤';}
-    t.addEventListener('click',function(){
-      var c=document.documentElement.getAttribute('data-mode');
-      if(c==='night'){document.documentElement.removeAttribute('data-mode');t.textContent='낮';try{localStorage.setItem('hg-mode','day');}catch(e){}}
-      else{document.documentElement.setAttribute('data-mode','night');t.textContent='밤';try{localStorage.setItem('hg-mode','night');}catch(e){}}
-    });
-  })();
-</script>
+<!-- ft -->
+<footer class="ft"><div class="in">
+<div class="ft-b"><p class="ft-l"><span class="ko">어디에 도착하든, 첫 밤이 혼자가 아니도록.</span><span class="en">Wherever you land, so the first night isn’t spent alone.</span></p>
+<p class="ft-k"><a class="tl" href="mailto:Hebronplatform@gmail.com">Hebronplatform@gmail.com</a><a class="tl" href="/privacy.html"><span class="ko">개인정보</span><span class="en">Privacy</span></a><a class="tl" href="/terms.html"><span class="ko">이용약관</span><span class="en">Terms</span></a></p>
+<p class="sm">© 2026 HebronGuide™ Hebron Platform LLC, <span class="ko">무단 전재와 복제 금지</span><span class="en">All rights reserved</span></p></div>
+</div></footer>
+<!-- /ft -->
+<script src="/jogakbo.js"></script>
 
 </body>
 </html>

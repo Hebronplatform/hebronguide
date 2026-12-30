@@ -2,14 +2,9 @@
  * HebronGuide - Seattle 정착 가이드 PWA
  *
  * ══ DESIGN SYSTEM ══════════════════════════════════════════
- * Background:  #1a2535  (soft dark navy — 20-30% lighter than #0d1117)
- * Surface:     #212d3d  (slightly lighter dark card)
- * Surface-2:   #273444  (slightly lighter dark)
- * Gold accent: #C9A227
- * Mint accent: #6EE7B7
- * Text-1:      #ECFDF5
- * Text-2:      rgba(236,253,245,0.5)
- * Text-3:      rgba(236,253,245,0.6)
+ * 「조각보」 — 색은 모두 styles/theme.css 의 토큰(var(--color-*), var(--sky) 등)으로만 쓴다.
+ * 공통 모양(.btn .chip .tab .inp .wk …)은 public/jogakbo.css 에 있고 className="jg" 안에서 듣는다.
+ * 직접 쓴 색은 회사 고유색(카카오·공유 단추), 그림 SVG, 도시 자료에만 남긴다.
  *
  * Tab structure (v4 — 6탭):
  *   🏠 홈   | 🛬 정착  | ⛪ 교회  | 🍽️ 맛집  | 🌆 탐방  | 🆘 도움
@@ -793,7 +788,6 @@ const imgLifestyle = "https://images.unsplash.com/photo-1441974231531-c6227db76b
 const imgLynnwood = "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600&q=80"; // 한인타운 느낌 suburban
 const imgBothell  = "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80"; // 자연 + 주거 (PNW)
 const imgBellevue = "https://images.unsplash.com/photo-1486325212027-8081e485255e?w=600&q=80"; // 현대 도시
-import logoImg from "../../imports/icon-192.png";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { useI18n } from "./I18nContext";
 import { useContent, resolvePlaceItems, resolveStepItems } from "./ContentContext";
@@ -804,7 +798,6 @@ import {
   Globe,
   RefreshCw,
   MessageCircle,
-  ChevronRight,
   MapPin,
   Utensils,
   LifeBuoy,
@@ -814,7 +807,6 @@ import {
   GraduationCap,
   DollarSign,
   X,
-  Share2,
   Plane,
   HeartPulse,
   Car,
@@ -838,7 +830,6 @@ import {
   Lightbulb,
   Megaphone,
   Newspaper,
-  PenLine,
   PlaneLanding,
   Smartphone,
   Sparkles,
@@ -894,7 +885,7 @@ import {
    이모지를 '변수로' 받는 자리(ScreenHeader·알림·카드)를 위한 대응표.
    매핑이 없으면 원래 글자를 그대로 그린다 — 빈칸이 생기지 않는다.
 ───────────────────────────────────────── */
-const EMOJI_ICON: Record<string, React.ComponentType<{ size?: number; strokeWidth?: number; color?: string }>> = {
+const EMOJI_ICON: Record<string, React.ComponentType<{ size?: number; strokeWidth?: number; color?: string; style?: React.CSSProperties }>> = {
   // 2026-11-02: 표에 없어서 날 이모지로 그려지던 것들
   "🆘": LifeBuoy, "🚨": Siren, "☁": Cloud, "☎": Phone, "📞": Phone, "✉": Mail, "📧": Mail, "📩": Mail, "📨": Mail,
   "✕": X, "✖": X, "×": X, "🧳": Luggage, "🚪": DoorOpen,   // 2026-11-03: ✕가 표에 없어 닫기 단추 4곳이 위치 핀으로 그려졌다 "🗣": Languages, "🚓": Shield,
@@ -987,6 +978,8 @@ function useEmojiFilter(ref: { current: HTMLElement | null }) {
   }, [ref]);
 }
 
+/* 글 옆에 나란히 — 그림이 블록이라 제목 위로 따로 떨어지던 것을 고쳤다 */
+const EMOJI_ICON_STYLE: React.CSSProperties = { display: "inline-block", verticalAlign: "-0.12em", flexShrink: 0 };
 function EmojiIcon({ emoji, size = 18, strokeWidth = 1.8, color }:
   { emoji?: string; size?: number; strokeWidth?: number; color?: string }) {
   if (!emoji) return null;
@@ -1001,9 +994,9 @@ function EmojiIcon({ emoji, size = 18, strokeWidth = 1.8, color }:
       : inR(0x1F304, 0x1F31F) || inR(0x1F3D4, 0x1F3DF) || inR(0x1F331, 0x1F343) || cp === 0x1F30B
         || cp === 0x26F0 || cp === 0x2600 || cp === 0x2744 ? Mountain                                              // 자연·풍경
       : MapPin;                                                                                                    // 그 밖의 장소
-    return <Fallback size={size} strokeWidth={strokeWidth} color={color} />;
+    return <Fallback size={size} strokeWidth={strokeWidth} color={color} style={EMOJI_ICON_STYLE} />;
   }
-  return <Ico size={size} strokeWidth={strokeWidth} color={color} />;
+  return <Ico size={size} strokeWidth={strokeWidth} color={color} style={EMOJI_ICON_STYLE} />;
 }
 
 /* Quick Menu 아이콘 맵 */
@@ -1032,8 +1025,26 @@ const QM_ICON_MAP: Record<string, React.ComponentType<{size?: number; color?: st
 /* ─────────────────────────────────────────
    TOKENS
 ───────────────────────────────────────── */
-const GOLD = "#C9A227";
-const MINT = "#6EE7B7";
+/* 예전 금색·민트 강조의 자리 — 이제 강조색은 하나다 */
+const GOLD = "var(--color-text-primary)";
+const MINT = "var(--color-primary)";
+
+/* ── 조각보 그림 (2026-12-30) ─────────────────
+   그림 안의 색은 그림 물감이라 토큰을 쓰지 않는다. 화면의 바탕·글자색으로 가져다 쓰지 말 것. */
+const BRAND_MARK = '<path d="M15,0.5 L10,10 L15,15 Z" fill="#FFC53A"/><path d="M15,0.5 L20,10 L15,15 Z" fill="#FFB120"/><path d="M29.5,15 L20,10 L15,15 Z" fill="#FF8F6E"/><path d="M29.5,15 L20,20 L15,15 Z" fill="#FF714E"/><path d="M15,29.5 L20,20 L15,15 Z" fill="#5CC79A"/><path d="M15,29.5 L10,20 L15,15 Z" fill="#3DB47D"/><path d="M0.5,15 L10,20 L15,15 Z" fill="#4AA8DC"/><path d="M0.5,15 L10,10 L15,15 Z" fill="#2D8ECF"/><rect x="12.5" y="12.5" width="5" height="5" fill="#FFFFFF"/>';
+const PICTO = {
+  church: '<path d="M40,34 L64,54 V84 H16 V54Z" fill="#FFFFFF"/><path d="M40,34 L64,54 V84 H40Z" fill="#E3F4FB"/><rect x="33" y="62" width="14" height="22" fill="#2F7F73"/><path d="M40,30 V8 M32,16 H48" fill="none" stroke="#2F7F73" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+  clinic: '<rect x="14" y="26" width="52" height="58" fill="#FFFFFF"/><rect x="40" y="26" width="26" height="58" fill="#E9F8EF"/><path d="M40,36 V60 M28,48 H52" fill="none" stroke="#F0633F" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="33" y="68" width="14" height="16" fill="#2F7F73"/>',
+  house: '<path d="M8,46 L40,16 L72,46Z" fill="#F0633F"/><rect x="17" y="46" width="46" height="38" fill="#FFFFFF"/><rect x="24" y="54" width="14" height="14" fill="#8CCBF2"/><rect x="44" y="54" width="12" height="30" fill="#FFC53A"/>',
+  bag: '<path d="M28,34 V22 Q28,16 34,16 H46 Q52,16 52,22 V34" fill="none" stroke="#2F7F73" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="12" y="32" width="56" height="50" fill="#FF7F5C"/><rect x="40" y="32" width="28" height="50" fill="#F0633F"/><rect x="22" y="32" width="8" height="50" fill="#FFE58F"/><rect x="50" y="32" width="8" height="50" fill="#FFD257"/><rect x="18" y="82" width="10" height="5" fill="#2F7F73"/><rect x="52" y="82" width="10" height="5" fill="#2F7F73"/>',
+  door: '<rect x="14" y="10" width="52" height="76" fill="#2F7F73"/><rect x="20" y="16" width="40" height="70" fill="#FFFFFF"/><rect x="20" y="16" width="40" height="26" fill="#FFF6D6"/><path d="M60,16 L74,10 V90 L60,86Z" fill="#46B39A"/><circle cx="68" cy="52" r="3" fill="#FFFFFF"/><path d="M40,16 V28" fill="none" stroke="#23504C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M30,38 Q40,20 50,38Z" fill="#FF8F6E"/>',
+  more: '<rect x="12" y="18" width="28" height="32" fill="#FFFFFF"/><rect x="40" y="18" width="28" height="20" fill="#FF8F6E"/><rect x="12" y="50" width="20" height="32" fill="#4AA8DC"/><rect x="40" y="38" width="28" height="24" fill="#5CC79A"/><rect x="32" y="50" width="8" height="32" fill="#FFFFFF"/><rect x="40" y="62" width="28" height="20" fill="#FFFFFF"/>',
+};
+const TABLE_SCENE = '<g transform="translate(62 62) scale(0.66 0.66)"><rect x="16" y="58" width="9" height="36" fill="#C98A4B"/><rect x="305" y="58" width="9" height="36" fill="#C98A4B"/><rect x="0" y="0" width="56.1" height="37.2" fill="#FFFFFF"/><rect x="52.1" y="0" width="4" height="37.2" fill="#DDF0F6"/><rect x="0" y="33.2" width="52.1" height="4" fill="#DDF0F6"/><rect x="0" y="37.2" width="56.1" height="24.8" fill="#FFFFFF"/><rect x="52.1" y="37.2" width="4" height="24.8" fill="#DDF0F6"/><rect x="0" y="58" width="52.1" height="4" fill="#DDF0F6"/><rect x="56.1" y="0" width="36.3" height="26" fill="#FFC53A"/><rect x="88.4" y="0" width="4" height="26" fill="#FFB120"/><rect x="56.1" y="22" width="32.3" height="4" fill="#FFB120"/><rect x="56.1" y="26" width="36.3" height="36" fill="#FFB49E"/><rect x="88.4" y="26" width="4" height="36" fill="#FF9C82"/><rect x="56.1" y="58" width="32.3" height="4" fill="#FF9C82"/><rect x="92.4" y="0" width="62.7" height="37.2" fill="#8CCBF2"/><rect x="151.1" y="0" width="4" height="37.2" fill="#6EB9EC"/><rect x="92.4" y="33.2" width="58.7" height="4" fill="#6EB9EC"/><rect x="92.4" y="37.2" width="62.7" height="24.8" fill="#FFC53A"/><rect x="151.1" y="37.2" width="4" height="24.8" fill="#FFB120"/><rect x="92.4" y="58" width="58.7" height="4" fill="#FFB120"/><rect x="155.1" y="0" width="39.6" height="26" fill="#FF8F6E"/><rect x="190.7" y="0" width="4" height="26" fill="#FF714E"/><rect x="155.1" y="22" width="35.6" height="4" fill="#FF714E"/><rect x="155.1" y="26" width="39.6" height="36" fill="#BDEACB"/><rect x="190.7" y="26" width="4" height="36" fill="#A7E2B9"/><rect x="155.1" y="58" width="35.6" height="4" fill="#A7E2B9"/><rect x="194.7" y="0" width="52.8" height="37.2" fill="#BDEACB"/><rect x="243.5" y="0" width="4" height="37.2" fill="#A7E2B9"/><rect x="194.7" y="33.2" width="48.8" height="4" fill="#A7E2B9"/><rect x="194.7" y="37.2" width="52.8" height="24.8" fill="#4AA8DC"/><rect x="243.5" y="37.2" width="4" height="24.8" fill="#2D8ECF"/><rect x="194.7" y="58" width="48.8" height="4" fill="#2D8ECF"/><rect x="247.5" y="0" width="46.2" height="26" fill="#FFFFFF"/><rect x="289.7" y="0" width="4" height="26" fill="#DDF0F6"/><rect x="247.5" y="22" width="42.2" height="4" fill="#DDF0F6"/><rect x="247.5" y="26" width="46.2" height="36" fill="#FFFFFF"/><rect x="289.7" y="26" width="4" height="36" fill="#DDF0F6"/><rect x="247.5" y="58" width="42.2" height="4" fill="#DDF0F6"/><rect x="293.7" y="0" width="36.3" height="37.2" fill="#FFE07A"/><rect x="326" y="0" width="4" height="37.2" fill="#FFD45A"/><rect x="293.7" y="33.2" width="32.3" height="4" fill="#FFD45A"/><rect x="293.7" y="37.2" width="36.3" height="24.8" fill="#FF8F6E"/><rect x="326" y="37.2" width="4" height="24.8" fill="#FF714E"/><rect x="293.7" y="58" width="32.3" height="4" fill="#FF714E"/><rect x="-6" y="-7" width="342" height="9" fill="#FFFFFF"/><rect x="-6" y="1" width="342" height="3" fill="#CFE3E6"/><ellipse cx="60" cy="-21" rx="13" ry="9" fill="#FFFFFF"/><ellipse cx="60" cy="-20.3" rx="17" ry="4.1" fill="#FFFFFF"/><path d="M43,-20.3 Q45.7,-6 53.9,-6 H66.1 Q74.3,-6 77,-20.3 Q60,-13.5 43,-20.3Z" fill="#3FA9D8"/><path d="M148,-48 q-8,-10 0,-20 t0,-20 M172,-48 q-8,-10 0,-20 t0,-20" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M118,-28 h84" fill="none" stroke="#23504C" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M126,-36 H194 V-16 Q193,-6 182,-6 H138 Q127,-6 126,-16Z" fill="#2F7F73"/><ellipse cx="160" cy="-36" rx="34" ry="6" fill="#FF9B73"/><circle cx="150" cy="-37" r="4" fill="#FFFFFF"/><circle cx="169" cy="-36" r="4" fill="#8FD9A8"/><ellipse cx="262" cy="-21" rx="13" ry="9" fill="#FFFFFF"/><ellipse cx="262" cy="-20.3" rx="17" ry="4.1" fill="#FFFFFF"/><path d="M245,-20.3 Q247.7,-6 255.9,-6 H268.1 Q276.3,-6 279,-20.3 Q262,-13.5 245,-20.3Z" fill="#3FA9D8"/></g><g transform="translate(44 126) scale(0.62 0.62)"><path d="M-14,-56 L-20,-2 M18,-56 L22,-2 M-17,-26 H20" fill="none" stroke="#CE8927" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-24,-58 L-36,-140 M-24,-58 L-28,-2" fill="none" stroke="#F0A02E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-27,-138 L-15,-62" fill="none" stroke="#CE8927" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-34,-128 L-26,-130 M-31,-106 L-23,-108 M-28,-84 L-20,-86" fill="none" stroke="#F0A02E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="-28" y="-63" width="54" height="9" fill="#F0A02E" rx="4"/></g><g transform="translate(286 126) scale(-0.62 0.62)"><path d="M-14,-56 L-20,-2 M18,-56 L22,-2 M-17,-26 H20" fill="none" stroke="#3F90BD" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-24,-58 L-36,-140 M-24,-58 L-28,-2" fill="none" stroke="#4AA8DC" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-27,-138 L-15,-62" fill="none" stroke="#3F90BD" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-34,-128 L-26,-130 M-31,-106 L-23,-108 M-28,-84 L-20,-86" fill="none" stroke="#4AA8DC" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="-28" y="-63" width="54" height="9" fill="#4AA8DC" rx="4"/></g>';
+const UDON_BOWL = '<path d="M150,92 q-16,-18 0,-36 t0,-36 M210,84 q-16,-18 0,-36 t0,-36 M270,92 q-16,-18 0,-36 t0,-36" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="210" cy="254" rx="150" ry="14" fill="#FFC53A"/><path d="M60,140 Q66,234 150,246 H270 Q354,234 360,140Z" fill="#4AA8DC"/><path d="M69,184 Q92,238 150,246 H270 Q328,238 351,184 Q300,212 210,212 Q120,212 69,184Z" fill="#3A95C9"/><rect x="166" y="244" width="88" height="11" fill="#2F7FB0"/><ellipse cx="210" cy="140" rx="150" ry="35" fill="#FFFFFF"/><ellipse cx="210" cy="143" rx="135" ry="27" fill="#F6B35A"/><path d="M118,146 q14,-9 28,0 t28,0 t28,0 t28,0" fill="none" stroke="#FFF9E3" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M126,137 q14,-9 28,0 t28,0 t28,0" fill="none" stroke="#FFF9E3" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M140,154 q14,-9 28,0 t28,0 t28,0 t28,0" fill="none" stroke="#FFF9E3" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M150,129 q14,-9 28,0 t28,0 t28,0" fill="none" stroke="#FFF9E3" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="272" cy="136" rx="30" ry="12" fill="#E8932A"/><ellipse cx="270" cy="133" rx="24" ry="8" fill="#FFC98A"/><ellipse cx="160" cy="140" rx="19" ry="9" fill="#FFFFFF"/><path d="M152,140 q4,-6 9,0 t8,0" fill="none" stroke="#FF7F9A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="208" cy="132" rx="6.5" ry="4" fill="#3FA987"/><ellipse cx="220" cy="140" rx="6.5" ry="4" fill="#3FA987"/><ellipse cx="232" cy="130" rx="6.5" ry="4" fill="#3FA987"/><ellipse cx="214" cy="146" rx="6.5" ry="4" fill="#3FA987"/><ellipse cx="228" cy="150" rx="6.5" ry="4" fill="#3FA987"/><path d="M288,122 L404,34 M298,128 L412,52" fill="none" stroke="#B4652F" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>';
+const WELCOME_SCENE = '<rect x="0" y="0" width="180" height="120" fill="#E6F6FD"/><rect x="174" y="0" width="6" height="120" fill="#DCF2FC"/><rect x="0" y="114" width="174" height="6" fill="#DCF2FC"/><rect x="180" y="0" width="250" height="90" fill="#D6F0FC"/><rect x="424" y="0" width="6" height="90" fill="#C7EAFA"/><rect x="180" y="84" width="244" height="6" fill="#C7EAFA"/><rect x="430" y="0" width="210" height="140" fill="#BFE6FA"/><rect x="634" y="0" width="6" height="140" fill="#AADCF8"/><rect x="430" y="134" width="204" height="6" fill="#AADCF8"/><rect x="0" y="120" width="110" height="130" fill="#D6F0FC"/><rect x="104" y="120" width="6" height="130" fill="#C7EAFA"/><rect x="0" y="244" width="104" height="6" fill="#C7EAFA"/><rect x="110" y="120" width="70" height="130" fill="#BFE6FA"/><rect x="174" y="120" width="6" height="130" fill="#AADCF8"/><rect x="110" y="244" width="64" height="6" fill="#AADCF8"/><rect x="180" y="90" width="250" height="170" fill="#FFF1B5"/><rect x="424" y="90" width="6" height="170" fill="#FFEB9D"/><rect x="180" y="254" width="244" height="6" fill="#FFEB9D"/><rect x="430" y="140" width="210" height="120" fill="#D6F0FC"/><rect x="634" y="140" width="6" height="120" fill="#C7EAFA"/><rect x="430" y="254" width="204" height="6" fill="#C7EAFA"/><circle cx="300" cy="150" r="34" fill="#FFD257"/><rect x="0" y="176" width="52" height="86" fill="#A9D8F2"/><rect x="48" y="176" width="4" height="86" fill="#8FCAEC"/><rect x="0" y="258" width="48" height="4" fill="#8FCAEC"/><rect x="8" y="188" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="28" y="188" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="8" y="218" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="28" y="218" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="52" y="130" width="40" height="132" fill="#8CCBF2"/><rect x="88" y="130" width="4" height="132" fill="#6EB9EC"/><rect x="52" y="258" width="36" height="4" fill="#6EB9EC"/><rect x="60" y="142" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="60" y="172" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="60" y="202" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="92" y="196" width="46" height="66" fill="#BFE6FA"/><rect x="134" y="196" width="4" height="66" fill="#AADCF8"/><rect x="92" y="258" width="42" height="4" fill="#AADCF8"/><rect x="100" y="208" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="120" y="208" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="138" y="164" width="42" height="98" fill="#A9D8F2"/><rect x="176" y="164" width="4" height="98" fill="#8FCAEC"/><rect x="138" y="258" width="38" height="4" fill="#8FCAEC"/><rect x="146" y="176" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="146" y="206" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="424" y="188" width="44" height="74" fill="#BFE6FA"/><rect x="464" y="188" width="4" height="74" fill="#AADCF8"/><rect x="424" y="258" width="40" height="4" fill="#AADCF8"/><rect x="432" y="200" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="452" y="200" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="432" y="230" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="452" y="230" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="468" y="142" width="38" height="120" fill="#8CCBF2"/><rect x="502" y="142" width="4" height="120" fill="#6EB9EC"/><rect x="468" y="258" width="34" height="4" fill="#6EB9EC"/><rect x="476" y="154" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="476" y="184" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="476" y="214" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="506" y="170" width="50" height="92" fill="#A9D8F2"/><rect x="552" y="170" width="4" height="92" fill="#8FCAEC"/><rect x="506" y="258" width="46" height="4" fill="#8FCAEC"/><rect x="514" y="182" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="534" y="182" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="514" y="212" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="534" y="212" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="556" y="112" width="44" height="150" fill="#8CCBF2"/><rect x="596" y="112" width="4" height="150" fill="#6EB9EC"/><rect x="556" y="258" width="40" height="4" fill="#6EB9EC"/><rect x="564" y="124" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="584" y="124" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="564" y="154" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="584" y="154" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="564" y="184" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="584" y="184" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="564" y="214" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="584" y="214" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><rect x="600" y="198" width="40" height="64" fill="#BFE6FA"/><rect x="636" y="198" width="4" height="64" fill="#AADCF8"/><rect x="600" y="258" width="36" height="4" fill="#AADCF8"/><rect x="608" y="210" width="9" height="13" fill="#FFFFFF" fill-opacity=".75"/><path d="M0,300 V252 L70,236 L150,256 L240,240 L330,258 L420,238 L520,256 L640,234 V300Z" fill="#5CC79A"/><path d="M420,238 L520,256 L640,234 V300 H420Z" fill="#46B38A"/><rect x="0" y="292" width="170" height="56" fill="#BDEACB"/><rect x="164" y="292" width="6" height="56" fill="#A7E2B9"/><rect x="0" y="342" width="164" height="6" fill="#A7E2B9"/><rect x="170" y="292" width="240" height="46" fill="#A9E3BF"/><rect x="404" y="292" width="6" height="46" fill="#8FD8AA"/><rect x="170" y="332" width="234" height="6" fill="#8FD8AA"/><rect x="410" y="292" width="230" height="56" fill="#BDEACB"/><rect x="634" y="292" width="6" height="56" fill="#A7E2B9"/><rect x="410" y="342" width="224" height="6" fill="#A7E2B9"/><rect x="170" y="338" width="240" height="122" fill="#BDEACB"/><rect x="404" y="338" width="6" height="122" fill="#A7E2B9"/><rect x="170" y="454" width="234" height="6" fill="#A7E2B9"/><rect x="0" y="348" width="170" height="112" fill="#A9E3BF"/><rect x="164" y="348" width="6" height="112" fill="#8FD8AA"/><rect x="0" y="454" width="164" height="6" fill="#8FD8AA"/><rect x="410" y="348" width="230" height="112" fill="#8FD9AE"/><rect x="634" y="348" width="6" height="112" fill="#71CB95"/><rect x="410" y="454" width="224" height="6" fill="#71CB95"/><g transform="translate(52 372) scale(1.15 1.15)"><path d="M0,0 V-70" fill="none" stroke="#9A6B4B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-46,-60 L0,-190 V-60Z" fill="#5CC79A"/><path d="M0,-190 L46,-60 H0Z" fill="#3FA987"/><path d="M-46,-60 H46" fill="none" stroke="#389879" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(598 364) scale(0.95 0.95)"><path d="M0,0 V-70" fill="none" stroke="#9A6B4B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-46,-60 L0,-190 V-60Z" fill="#7FD0A2"/><path d="M0,-190 L46,-60 H0Z" fill="#5CC79A"/><path d="M-46,-60 H46" fill="none" stroke="#52B38A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(318 440) scale(1 1)"><rect x="-138" y="-64" width="52" height="10" fill="#F0A02E" rx="4"/><path d="M-130,-56 L-134,0 M-94,-56 L-90,0" fill="none" stroke="#CC8827" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-108 0) scale(1 1)"><g transform="translate(0 52)"><path d="M18,-178 L40,-150 L62,-156" fill="none" stroke="#3E8DB8" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(62 -156) rotate(-8)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#F6C9A6"/></g><path d="M-19,-222 Q-22,-251 4,-251 Q28,-250 25,-222 L24,-203 Q4,-196 -17,-202 Q-21,-206 -19,-222Z" fill="#2E2320"/><path d="M2,-208 V-190" fill="none" stroke="#E4BA9A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M-21,-192 Q2,-200 21,-192 Q29,-187 29,-172 L25,-108 Q0,-102 -25,-108 L-29,-172 Q-29,-187 -21,-192Z" fill="#4AA8DC"/><path d="M-6,-118 L44,-116 L46,-66" fill="none" stroke="#1E4642" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(47 -52) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#1F2C2A"/></g><path d="M-8,-116 L34,-114 L32,-66" fill="none" stroke="#23504C" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(33 -52) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#23312F"/></g><ellipse cx="3" cy="-223" rx="18" ry="21" fill="#F6C9A6"/><path d="M-15,-219 Q-18,-248 5,-248 Q25,-247 23,-227 Q10,-228 4,-238 Q-3,-227 -11,-223 L-12,-206 Q-16,-210 -15,-219Z" fill="#2E2320"/><circle cx="5.5" cy="-221" r="1.9" fill="#23312F"/><circle cx="15.5" cy="-221" r="1.9" fill="#23312F"/><path d="M6.5,-212.5 Q11,-208.5 15,-212.5" fill="none" stroke="#B4533C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1.5" cy="-214" r="3.6" fill="#F29A83" fill-opacity=".55"/><path d="M-12,-199 Q3,-190 18,-199" fill="none" stroke="#FFC53A" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M-18,-179 L-14,-140 L20,-132" fill="none" stroke="#4297C6" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(20 -132) rotate(0)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#F6C9A6"/></g></g></g><rect x="92" y="-64" width="52" height="10" fill="#F0A02E" rx="4"/><path d="M100,-56 L96,0 M136,-56 L140,0" fill="none" stroke="#CC8827" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(114 0) scale(-1 1)"><g transform="translate(0 52)"><path d="M18,-178 L38,-146 L58,-150" fill="none" stroke="#D66A4D" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(58 -150) rotate(0)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#EDB58D"/></g><path d="M2,-208 V-190" fill="none" stroke="#DCA883" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M-21,-192 Q2,-200 21,-192 Q29,-187 29,-172 L25,-108 Q0,-102 -25,-108 L-29,-172 Q-29,-187 -21,-192Z" fill="#FF7F5C"/><path d="M-6,-118 L44,-116 L46,-66" fill="none" stroke="#28617C" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(47 -52) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#51423B"/></g><path d="M-8,-116 L34,-114 L32,-66" fill="none" stroke="#2E6F8E" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(33 -52) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#5B4A42"/></g><ellipse cx="3" cy="-223" rx="18" ry="21" fill="#EDB58D"/><circle cx="-9" cy="-219" r="4.5" fill="#E1AB85"/><path d="M-15,-214 Q-21,-250 6,-250 Q28,-249 23,-229 Q20,-237 6,-237 Q-4,-236 -7,-224 Q-7,-214 -10,-211 Q-13,-210 -15,-214Z" fill="#C9D0D2"/><circle cx="5.5" cy="-221" r="1.9" fill="#23312F"/><circle cx="15.5" cy="-221" r="1.9" fill="#23312F"/><path d="M6.5,-212.5 Q11,-208.5 15,-212.5" fill="none" stroke="#B4533C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1.5" cy="-214" r="3.6" fill="#F29A83" fill-opacity=".55"/><path d="M-18,-179 L0,-146 L38,-168" fill="none" stroke="#E57252" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(38 -168) rotate(-30)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#EDB58D"/></g></g></g></g><g transform="translate(318 440) scale(1 1)"><path d="M0,-84 V-4 M-26,-2 H26" fill="none" stroke="#C98A4B" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="-54" y="-92" width="34" height="34" fill="#FFFFFF"/><rect x="-24" y="-92" width="4" height="34" fill="#DDF0F6"/><rect x="-54" y="-62" width="30" height="4" fill="#DDF0F6"/><rect x="-20" y="-92" width="28" height="22" fill="#FFC53A"/><rect x="4" y="-92" width="4" height="22" fill="#FFB120"/><rect x="-20" y="-74" width="24" height="4" fill="#FFB120"/><rect x="8" y="-92" width="46" height="34" fill="#FF8F6E"/><rect x="50" y="-92" width="4" height="34" fill="#FF714E"/><rect x="8" y="-62" width="42" height="4" fill="#FF714E"/><rect x="-20" y="-70" width="28" height="12" fill="#8CCBF2"/><rect x="4" y="-70" width="4" height="12" fill="#6EB9EC"/><rect x="-20" y="-62" width="24" height="4" fill="#6EB9EC"/><rect x="-60" y="-98" width="120" height="9" fill="#FFFFFF"/><rect x="-60" y="-90" width="120" height="3" fill="#CFE3E6"/><path d="M-18,-112 q9,2 0,10" fill="none" stroke="#46B39A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="-35" y="-118" width="18" height="20" fill="#46B39A" rx="3"/><path d="M-26,-124 q-5,-7 0,-13 t0,-13" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M38,-112 q9,2 0,10" fill="none" stroke="#FF7F5C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="21" y="-118" width="18" height="20" fill="#FF7F5C" rx="3"/><path d="M30,-124 q-5,-7 0,-13 t0,-13" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="2" cy="-104" rx="10.8" ry="6" fill="#FFC53A"/><path d="M-13,-104 H17 Q12.2,-98 2,-98 Q-8.2,-98 -13,-104Z" fill="#FFFFFF"/><path d="M-13,-104 H17" fill="none" stroke="#CFE3E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>';
+/* ── 조각보 그림 끝 ── */
+
 
 /* ─────────────────────────────────────────
    CITY CONFIG — 도시별 설정
@@ -8539,21 +8550,17 @@ function isHebronPartnerChurch(c: any): boolean {
 }
 // partner-rule:end
 
-function ComingSoonCard({ lang, accentColor }: { lang: string; accentColor?: string }) {
+function ComingSoonCard({ lang }: { lang: string; accentColor?: string }) {
+  const ko = lang === "ko";
   return (
-    <div style={{
-      background: "rgba(27,42,74,0.03)", border: "1px dashed rgba(27,42,74,0.12)",
-      borderRadius: 16, padding: "28px 20px", textAlign: "center", marginBottom: 16,
-    }}>
-      <div style={{ marginBottom: 10 }}><Leaf size={24} strokeWidth={2} /></div>
-      <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14,
-        color: accentColor ?? "rgba(27,42,74,0.7)", marginBottom: 6 }}>
-        {lang === "ko" ? "준비 중입니다" : "Coming Soon"}
+    <div style={{ background: "var(--color-surface-warm)", padding: "28px 24px", marginBottom: 16 }}>
+      <div style={{ fontWeight: 700, fontSize: 21, color: "var(--color-text-primary)", marginBottom: 6 }}>
+        {ko ? "준비 중입니다" : "Coming Soon"}
       </div>
-      <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-muted)", lineHeight: 1.7 }}>
-        {lang === "ko"
-          ? "이 도시 콘텐츠를 정성껏 준비하고 있습니다.\n파트너 교회·검증된 업소 정보가 순차적으로 추가됩니다. 🙏"
-          : "We're carefully preparing content for this city.\nPartner churches & verified listings will be added soon. 🙏"}
+      <div style={{ fontSize: 17, color: "var(--color-text-secondary)", lineHeight: 1.65, whiteSpace: "pre-line" }}>
+        {ko
+          ? "이 도시 콘텐츠를 정성껏 준비하고 있습니다.\n파트너 교회·검증된 업소 정보가 순차적으로 추가됩니다."
+          : "We're carefully preparing content for this city.\nPartner churches & verified listings will be added soon."}
       </div>
     </div>
   );
@@ -8561,9 +8568,11 @@ function ComingSoonCard({ lang, accentColor }: { lang: string; accentColor?: str
 
 function Top5Banner({ items, lang, accentColor }: { items: Top5Item[]; lang: string; accentColor: string }) {
   const cityCfg = useCityConfig();
+  const ko = lang === "ko";
+  const [showAll, setShowAll] = useState(false);
   // 주소가 없다고 지도를 못 여는 건 아니다 — 이름과 도시면 구글이 찾아 준다
   const placeOf = (it: Top5Item) =>
-    it.address || `${lang === "ko" ? it.nameKo : it.nameEn} ${cityCfg.nameEn}`;
+    it.address || `${ko ? it.nameKo : it.nameEn} ${cityCfg.nameEn}`;
   // 하루 동선 — 목록 순서대로 이어 붙인다 (구글은 9곳까지 받는다)
   const routeUrl = (() => {
     const stops = items.slice(0, 9).map(placeOf).map(encodeURIComponent);
@@ -8573,112 +8582,61 @@ function Top5Banner({ items, lang, accentColor }: { items: Top5Item[]; lang: str
     return `https://www.google.com/maps/dir/?api=1&destination=${dest}&waypoints=${way}`;
   })();
   if (!items || items.length === 0) return <ComingSoonCard lang={lang} accentColor={accentColor} />;
+  const FIRST = 3;   // 옆으로 넘기던 카드 줄을 목록으로 — 셋을 먼저, 나머지는 눌러서 편다
+  const link: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 6, fontSize: 17 };
   return (
-    <div style={{ marginBottom: 24 }}>
-      <div style={{ padding: "0 16px", marginBottom: 12, display: "flex", alignItems: "center", gap: 6 }}>
-        <Star size={14} strokeWidth={2} />
-        <span style={{ fontFamily: "'Pretendard Variable',sans-serif", fontWeight: 700, fontSize: 15, color: "var(--color-text-primary)" }}>
-          {lang === "ko" ? "TOP 10 베스트 — 검증된 추천" : "TOP 10 Best — Verified Picks"}
-        </span>
+    <section className="jg px-5 min-[900px]:px-10" style={{ margin: "8px 0 40px" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px 16px" }}>
+        <h2 className="h3" style={{ fontWeight: 800 }}>{ko ? "TOP 10 베스트 — 검증된 추천" : "TOP 10 Best — Verified Picks"}</h2>
         {routeUrl && (
-          <a href={routeUrl} target="_blank" rel="noopener noreferrer"
-            style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 4,
-              textDecoration: "none", background: `${accentColor}1F`,
-              border: `1px solid ${accentColor}44`, borderRadius: 22, padding: "0 12px", minHeight: 44 }}>
-            <MapPin size={12} strokeWidth={2.2} color={accentColor} />
-            <span style={{ fontFamily: "'Pretendard Variable',sans-serif", fontSize: 12,
-              fontWeight: 700, color: inkColor(accentColor) }}>
-              {lang === "ko" ? "지도에서 코스 보기" : "See the route"}
-            </span>
+          <a className="chip" href={routeUrl} target="_blank" rel="noopener noreferrer" style={link}>
+            <MapPin size={18} strokeWidth={2} aria-hidden="true" />{ko ? "지도에서 코스 보기" : "See the route"}
           </a>
         )}
       </div>
-      <div
-        style={{ display: "flex", gap: 10, overflowX: "auto", paddingLeft: 16, paddingRight: 16, scrollbarWidth: "none" }}
-        className="[&::-webkit-scrollbar]:hidden"
-      >
-        {items.map((item, i) => (
-          <div key={i} style={{
-            flexShrink: 0, width: 220,
-            background: "rgba(27,42,74,0.05)", borderRadius: 16, padding: 14,
-            border: `1.5px solid ${accentColor}44`,
-            boxShadow: "0 2px 12px rgba(0,0,0,0.2)",
-          }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-              <div style={{
-                width: 28, height: 28, borderRadius: 8, background: accentColor,
-                display: "flex", alignItems: "center", justifyContent: "center",
-                fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 13, color: "var(--color-text-primary)", flexShrink: 0,
-              }}>
-                {item.rank}
-              </div>
-              <EmojiIcon emoji={item.emoji} size={18} />
-              <span style={{ fontFamily: "'Pretendard Variable',sans-serif", fontWeight: 700, fontSize: 13,
-                color: "var(--color-text-primary)", lineHeight: 1.3 }}>
-                {lang === "ko" ? item.nameKo : item.nameEn}
-              </span>
-            </div>
-            {item.rating && (
-              <div style={{ marginBottom: 6 }}>
-                <span style={{ fontSize: 12, color: "#92400E", fontWeight: 700 }}>
-                  {"★".repeat(Math.round(item.rating))} {item.rating}
-                </span>
-                {item.ratingCount && <span style={{ fontSize: 12, color: "var(--color-text-muted)" }}> ({item.ratingCount})</span>}
-              </div>
-            )}
-            {item.price && (
-              <div style={{ marginBottom: 6, fontSize: 12, color: inkColor(accentColor), fontWeight: 700 }}>{item.price}</div>
-            )}
-            <div style={{ fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.5, marginBottom: 6 }}>
-              {item.why}
-            </div>
-            {item.address && (
-              <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginBottom: 6 }}>
-                📍 {item.address.split(",")[0]}
-              </div>
-            )}
-            {/* 링크 버튼 행 */}
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginTop: 6 }}>
-              {/* Google Maps */}
-              {(
-                <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(placeOf(item))}`}
-                  target="_blank" rel="noopener noreferrer"
-                  style={{ display: "inline-flex", alignItems: "center", gap: 5, textDecoration: "none",
-                    background: `${accentColor}18`, border: `1px solid ${accentColor}33`, borderRadius: 22, padding: "0 12px", minHeight: 44 }}>
-                  <MapPin size={13} strokeWidth={2} aria-hidden="true" />
-                  <span style={{ fontSize: 12, color: inkColor(accentColor), fontWeight: 700 }}>Google Maps</span>
-                </a>
+      <ol style={{ listStyle: "none", margin: "8px 0 0", padding: 0 }}>
+        {items.map((item, i) => (i >= FIRST && !showAll) ? null : (
+          <li key={i} style={{ display: "flex", gap: 16, padding: "20px 0", borderBottom: "1px solid var(--color-border)" }}>
+            <span style={{ flexShrink: 0, width: 28, fontSize: 24, lineHeight: 1.2, fontWeight: 800, letterSpacing: "-0.04em" }}>{item.rank}</span>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <h3 style={{ fontSize: 20, fontWeight: 700, lineHeight: 1.4, letterSpacing: "-0.025em" }}>{noEmoji(ko ? item.nameKo : item.nameEn)}</h3>
+              {(item.rating || item.price) && (
+                <p style={{ fontSize: 17, fontWeight: 600, marginTop: 2 }}>
+                  {item.rating && <><span role="img" aria-label={ko ? `별점 ${item.rating}` : `Rated ${item.rating}`}>{"★".repeat(Math.round(item.rating))} {item.rating}</span>
+                    {item.ratingCount && <span style={{ fontWeight: 400, color: "var(--color-text-secondary)" }}> ({item.ratingCount})</span>}</>}
+                  {item.price && <span style={{ marginLeft: item.rating ? 14 : 0 }}>{item.price}</span>}
+                </p>
               )}
-              {/* 전화 */}
-              {item.phone && (
-                <a href={`tel:${item.phone}`}
-                  style={{ display: "inline-flex", alignItems: "center", gap: 5, textDecoration: "none",
-                    background: `${accentColor}18`, border: `1px solid ${accentColor}33`, borderRadius: 22, padding: "0 12px", minHeight: 44 }}>
-                  <Phone size={13} strokeWidth={2} aria-hidden="true" />
-                  <span style={{ fontSize: 12, color: inkColor(accentColor), fontWeight: 700 }}>{lang === "ko" ? "전화" : "Call"}</span>
-                </a>
+              <p style={{ fontSize: 17, lineHeight: 1.65, color: "var(--color-text-secondary)", marginTop: 4 }}>{item.why}</p>
+              {item.address && <p style={{ fontSize: 17, color: "var(--color-text-secondary)", marginTop: 2 }}>{item.address.split(",")[0]}</p>}
+              {item.tip && (
+                <p style={{ marginTop: 10, padding: "10px 14px", background: "var(--color-surface-warm)", fontSize: 17, lineHeight: 1.6 }}>{noEmoji(item.tip)}</p>
               )}
-              {/* 공식 웹사이트 */}
-              {item.website && (
-                <a href={item.website.startsWith("http") ? item.website : `https://${item.website}`}
-                  target="_blank" rel="noopener noreferrer"
-                  style={{ display: "inline-flex", alignItems: "center", gap: 5, textDecoration: "none",
-                    background: "rgba(110,231,183,0.12)", border: "1px solid rgba(110,231,183,0.3)", borderRadius: 22, padding: "0 12px", minHeight: 44 }}>
-                  <Globe size={13} strokeWidth={2} aria-hidden="true" />
-                  <span style={{ fontSize: 12, color: "var(--color-success)", fontWeight: 700 }}>{lang === "ko" ? "공식 사이트" : "Official site"}</span>
+              <div className="chips" style={{ marginTop: 12 }}>
+                <a className="chip" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(placeOf(item))}`} target="_blank" rel="noopener noreferrer" style={link}>
+                  <MapPin size={18} strokeWidth={2} aria-hidden="true" />Google Maps
                 </a>
-              )}
-            </div>
-            {item.tip && (
-              <div style={{ marginTop: 6, padding: "4px 8px", borderRadius: 6, background: "rgba(27,42,74,0.06)",
-                fontSize: 12, color: "var(--color-text-primary)", fontStyle: "italic" }}>
-                💡 {item.tip}
+                {item.phone && (
+                  <a className="chip" href={`tel:${item.phone}`} style={link}>
+                    <Phone size={18} strokeWidth={2} aria-hidden="true" />{ko ? "전화" : "Call"}
+                  </a>
+                )}
+                {item.website && (
+                  <a className="chip" href={item.website.startsWith("http") ? item.website : `https://${item.website}`} target="_blank" rel="noopener noreferrer" style={link}>
+                    <Globe size={18} strokeWidth={2} aria-hidden="true" />{ko ? "공식 사이트" : "Official site"}
+                  </a>
+                )}
               </div>
-            )}
-          </div>
+            </div>
+          </li>
         ))}
-      </div>
-    </div>
+      </ol>
+      {items.length > FIRST && (
+        <button type="button" className="btn" aria-expanded={showAll} onClick={() => setShowAll(v => !v)} style={{ marginTop: 18 }}>
+          {showAll ? (ko ? "접기" : "Show less") : (ko ? `나머지 ${items.length - FIRST}곳 더 보기` : `Show ${items.length - FIRST} more`)}
+        </button>
+      )}
+    </section>
   );
 }
 
@@ -8690,18 +8648,14 @@ function Top5Banner({ items, lang, accentColor }: { items: Top5Item[]; lang: str
    COMPONENT: 오프라인 배너
 ───────────────────────────────────────── */
 function OfflineBanner() {
+  const { lang } = useI18n();
   return (
-    <div style={{
+    <div role="status" style={{
       position: "fixed", bottom: 84, left: "50%", transform: "translateX(-50%)",
-      background: "rgba(34,197,94,0.15)", border: "1px solid rgba(34,197,94,0.3)",
-      borderRadius: 20, padding: "8px 16px",
-      fontSize: 12, fontWeight: 600, color: MINT,
-      zIndex: 90, backdropFilter: "blur(10px)",
-      WebkitBackdropFilter: "blur(10px)",
-      fontFamily: "Geist,Pretendard Variable,sans-serif",
-      whiteSpace: "nowrap",
+      background: "var(--ink)", color: "var(--color-text-inverse)", borderRadius: 12, padding: "12px 18px",
+      fontSize: 17, fontWeight: 600, zIndex: 90, whiteSpace: "nowrap",
     }}>
-      📡 오프라인 모드 — 저장된 정보 사용 중
+      {lang === "ko" ? "오프라인 모드 — 저장된 정보 사용 중" : "Offline — showing saved information"}
     </div>
   );
 }
@@ -8734,8 +8688,10 @@ interface ChecklistItemProps {
   accentColor?: string;
   showReminder?: boolean;
 }
-function ChecklistItem({ itemId, title, desc, accentColor = MINT, showReminder = false }: ChecklistItemProps) {
+function ChecklistItem({ itemId, title, desc, showReminder = false }: ChecklistItemProps) {
   const { isDone, toggle } = useChecklist(itemId);
+  const { lang } = useI18n();
+  const ko = lang === "ko";
   const [reminderSet, setReminderSet] = useState(false);
 
   const handleReminder = async (e: React.MouseEvent) => {
@@ -8745,49 +8701,17 @@ function ChecklistItem({ itemId, title, desc, accentColor = MINT, showReminder =
   };
 
   return (
-    <div
-      onClick={toggle}
-      style={{
-        display: "flex", gap: 12, alignItems: "flex-start",
-        padding: "14px 16px",
-        background: isDone ? "rgba(110,231,183,0.08)" : "rgba(27,42,74,0.04)",
-        borderRadius: 12,
-        border: isDone ? "1px solid rgba(110,231,183,0.2)" : "1px solid rgba(27,42,74,0.06)",
-        cursor: "pointer",
-        marginBottom: 10,
-        transition: "all 0.2s ease",
-      }}
-    >
-      {/* 체크박스 원형 */}
-      <div style={{
-        flexShrink: 0,
-        width: 24, height: 24, borderRadius: "50%",
-        background: isDone ? accentColor : "transparent",
-        border: isDone ? `none` : `2px solid rgba(255,255,255,0.25)`,
-        display: "flex", alignItems: "center", justifyContent: "center",
-        marginTop: 1, transition: "all 0.2s ease",
-      }}>
-        {isDone && <span style={{ color: "#0d1117", fontWeight: 800, lineHeight: 1 }}><Check size={11} strokeWidth={2} /></span>}
-      </div>
-      <div style={{ flex: 1 }}>
-        <div style={{
-          fontFamily: "'Pretendard Variable',sans-serif", fontWeight: 700, fontSize: 13, color: "var(--color-text-primary)",
-          textDecoration: isDone ? "line-through" : "none",
-          opacity: isDone ? 0.6 : 1, marginBottom: 3, transition: "all 0.2s ease",
-        }}>{title}</div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, lineHeight: 1.65, color: "var(--color-text-primary)" }}>{desc}</div>
+    <div className="jg" style={{ padding: "8px 0", borderBottom: "1px solid var(--color-border)" }}>
+      <label className="ck" style={{ alignItems: "flex-start", padding: "8px 0 2px", minHeight: 44 }}>
+        <input type="checkbox" className="cb" checked={isDone} onChange={toggle} />
+        <span className="bx" aria-hidden="true" />
+        <span className="ck-t" style={{ fontSize: 19, lineHeight: 1.45 }}>{title}</span>
+      </label>
+      <div style={{ paddingLeft: 42 }}>
+        <p style={{ fontSize: 17, lineHeight: 1.65, color: "var(--color-text-secondary)", paddingBottom: 8 }}>{desc}</p>
         {showReminder && !isDone && (
-          <button
-            onClick={handleReminder}
-            style={{
-              marginTop: 8, background: reminderSet ? "rgba(110,231,183,0.15)" : "rgba(27,42,74,0.06)",
-              border: reminderSet ? `1px solid ${accentColor}44` : "1px solid rgba(27,42,74,0.1)",
-              borderRadius: 6, padding: "4px 10px", fontSize: 12, fontFamily: "Geist,Pretendard Variable,sans-serif",
-              fontWeight: 600, color: reminderSet ? accentColor : "rgba(27,42,74,0.72)",
-              cursor: "pointer",
-            }}
-          >
-            {reminderSet ? "✓ 알림 설정됨" : "🔔 30일 후 알림 받기"}
+          <button type="button" className="chip" onClick={handleReminder} style={{ marginBottom: 10, fontSize: 17 }}>
+            {reminderSet ? (ko ? "알림 설정됨" : "Reminder set") : (ko ? "30일 후 알림 받기" : "Remind me in 30 days")}
           </button>
         )}
       </div>
@@ -8803,7 +8727,7 @@ interface IconBoxProps {
   vb: string;
   fill?: string;
 }
-function IconBox({ pathKey, vb, fill = "#1B4332" }: IconBoxProps) {
+function IconBox({ pathKey, vb, fill = "var(--color-text-primary)" }: IconBoxProps) {
   return (
     <svg fill="none" preserveAspectRatio="none" viewBox={vb} className="w-full h-full">
       <path d={svgPaths[pathKey]} fill={fill} />
@@ -8853,9 +8777,9 @@ function DualClock() {
   return (
     <div
       style={{
-        background: "linear-gradient(135deg, rgba(201,162,39,0.07) 0%, rgba(110,231,183,0.05) 100%)",
-        border: "1px solid rgba(201,162,39,0.18)",
-        borderRadius: 14,
+        background: "var(--sun)",
+        borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sun-e)",
+        borderRadius: 0,
         padding: "10px 14px",
         display: "flex",
         alignItems: "center",
@@ -8863,41 +8787,41 @@ function DualClock() {
       }}
     >
       {/* Seattle */}
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2, paddingRight: 12, borderRight: "1px solid rgba(27,42,74,0.08)" }}>
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2, paddingRight: 12, borderRight: "1px solid var(--color-border)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-          <span style={{ fontSize: 12 }}>🇺🇸</span>
-          <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: GOLD, letterSpacing: "0.6px", textTransform: "uppercase" }}>
+          <span style={{ fontSize: 16 }}>🇺🇸</span>
+          <span style={{ fontWeight: 700, fontSize: 17, color: GOLD }}>
             {label.seattle}
           </span>
         </div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 15, color: "var(--color-text-primary)", letterSpacing: "-0.3px", lineHeight: 1 }}>
+        <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", letterSpacing: "-0.3px", lineHeight: 1 }}>
           {seattleTime}
         </div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-primary)" }}>
+        <div style={{ fontSize: 16, color: "var(--color-text-primary)" }}>
           {seattleDate}
         </div>
       </div>
 
       {/* 시차 */}
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "0 10px", gap: 1 }}>
-        <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 8, color: "rgba(255,255,255,0.22)", letterSpacing: "0.4px" }}>
+        <span style={{ fontWeight: 700, fontSize: 8, color: "var(--color-text-secondary)" }}>
           {lang === "ko" ? "시차" : "GAP"}
         </span>
-        <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 12, color: MINT }}>+17h</span>
+        <span style={{ fontWeight: 800, fontSize: 17, color: MINT }}>+17h</span>
       </div>
 
       {/* Korea */}
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2, paddingLeft: 12, borderLeft: "1px solid rgba(27,42,74,0.08)" }}>
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2, paddingLeft: 12, borderLeft: "1px solid var(--color-border)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-          <span style={{ fontSize: 12 }}>🇰🇷</span>
-          <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: MINT, letterSpacing: "0.6px", textTransform: "uppercase" }}>
+          <span style={{ fontSize: 16 }}>🇰🇷</span>
+          <span style={{ fontWeight: 700, fontSize: 17, color: MINT }}>
             {label.korea}
           </span>
         </div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 15, color: "var(--color-text-primary)", letterSpacing: "-0.3px", lineHeight: 1 }}>
+        <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", letterSpacing: "-0.3px", lineHeight: 1 }}>
           {koreaTime}
         </div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-primary)" }}>
+        <div style={{ fontSize: 16, color: "var(--color-text-primary)" }}>
           {koreaDate}
         </div>
       </div>
@@ -8919,7 +8843,7 @@ function DualClock() {
 function SectionDivider() {
   return (
     <div className="w-full h-px my-1" style={{
-      background: "linear-gradient(90deg, transparent 0%, rgba(110,231,183,0.15) 30%, rgba(201,162,39,0.2) 60%, transparent 100%)"
+      background: "var(--mint)"
     }} />
   );
 }
@@ -8931,15 +8855,12 @@ interface StatCardProps { label: string; value: string; icon?: React.ReactNode; 
 function StatCard({ label, value, icon }: StatCardProps) {
   return (
     <div className="relative rounded-[16px] p-[16px] flex flex-col gap-[6px] transition-all duration-200 hover:scale-105" style={{
-      background: "rgba(27,42,74,0.06)",
-      backdropFilter: "blur(12px)",
-      WebkitBackdropFilter: "blur(12px)",
-      border: "1px solid rgba(27,42,74,0.08)",
-      boxShadow: "0 4px 24px rgba(27,42,74,0.08), inset 0 1px 0 rgba(27,42,74,0.08)"
+      background: "var(--color-surface-warm)",
+      border: "1px solid var(--color-border)"
     }}>
-      <span className="uppercase tracking-[0.6px]" style={{ color: "var(--color-text-secondary)", fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12 }}>{label}</span>
+      <span className="uppercase tracking-[0.6px]" style={{ color: "var(--color-text-secondary)", fontWeight: 700, fontSize: 17 }}>{label}</span>
       <div className="flex items-end gap-[5px]">
-        <span style={{ color: "var(--color-text-primary)", fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 22, lineHeight: 1 }}>{value}</span>
+        <span style={{ color: "var(--color-text-primary)", fontWeight: 700, fontSize: 26, lineHeight: 1 }}>{value}</span>
         {icon && <span className="mb-[2px]">{typeof icon === "string" ? <EmojiIcon emoji={icon} size={18} /> : icon}</span>}
       </div>
     </div>
@@ -9000,9 +8921,8 @@ function WorldCupBanner() {
   return (
     <div style={{
       margin: "12px 16px 0",
-      background: "linear-gradient(135deg, #DC2626, #2563EB)",
-      borderRadius: 14, padding: "14px 16px",
-      boxShadow: "0 4px 16px rgba(220,38,38,0.25)",
+      background: "var(--color-error)",
+      borderRadius: 0, padding: "14px 16px",
       position: "relative", overflow: "hidden",
     }}>
       {/* 배경 장식 */}
@@ -9012,13 +8932,13 @@ function WorldCupBanner() {
         <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
           <Trophy size={15} strokeWidth={2} />
           <span style={{
-            fontFamily: "Geist,Pretendard Variable, sans-serif", fontWeight: 800, fontSize: 12,
-            color: "#fff", letterSpacing: "1px", opacity: 0.9,
+            fontWeight: 800, fontSize: 17,
+            color: "var(--color-text-inverse)", opacity: 0.9,
           }}>FIFA WORLD CUP 2026</span>
         </div>
         <div style={{
-          fontFamily: "'Pretendard Variable', sans-serif", fontWeight: 800, fontSize: 16,
-          color: "#fff", lineHeight: 1.3, marginBottom: 4,
+          fontWeight: 800, fontSize: 19,
+          color: "var(--color-text-inverse)", lineHeight: 1.3, marginBottom: 4,
         }}>
           {lang === "ko"
             ? `${city.nameKo}에 오신 것을 환영합니다! 🎉`
@@ -9027,7 +8947,7 @@ function WorldCupBanner() {
             : `Welcome to ${city.nameEn}! 🎉`}
         </div>
         <div style={{
-          fontFamily: "Geist,Pretendard Variable, sans-serif", fontSize: 12, color: "rgba(255,255,255,0.92)",
+          fontSize: 16, color: "var(--color-text-inverse)",
           lineHeight: 1.5,
         }}>
           {lang === "ko"
@@ -9057,24 +8977,24 @@ function WorldCupBanner() {
 // 도움은 언제든 접근 가능하도록 Phase B에 배치
 const QUICK_MENU = [
   // Phase A: Day 0 — 도착·입국 (공항에서 나오는 순간부터)
-  { icon: "plane-landing", labelKo: "공항·도착", labelEn: "Airport",  color: "#38BDF8", tab: 11, subTab: 0 },
-  { icon: "file-text",     labelKo: "비자·이민", labelEn: "Visa/Immigration", color: "#6366F1", tab: 1,  subTab: 7 },
-  { icon: "users",         labelKo: "정착",      labelEn: "Settle",   color: "#F2994A", tab: 1,  subTab: 0 },
-  { icon: "home",          labelKo: "주택",      labelEn: "Housing",  color: "#10B981", tab: 1,  subTab: 5 },
+  { icon: "plane-landing", labelKo: "공항·도착", labelEn: "Airport",  color: "var(--color-primary)", tab: 11, subTab: 0 },
+  { icon: "file-text",     labelKo: "비자·이민", labelEn: "Visa/Immigration", color: "var(--color-primary)", tab: 1,  subTab: 7 },
+  { icon: "users",         labelKo: "정착",      labelEn: "Settle",   color: "var(--color-primary)", tab: 1,  subTab: 0 },
+  { icon: "home",          labelKo: "주택",      labelEn: "Housing",  color: "var(--color-primary)", tab: 1,  subTab: 5 },
   // Phase B: 첫 주 — 생활 기반 구축
-  { icon: "heart-pulse",   labelKo: "병원",      labelEn: "Medical",  color: "#EC4899", tab: 5,  subTab: 1 },
-  { icon: "car",           labelKo: "면허",      labelEn: "DMV",      color: "#3B82F6", tab: 1,  subTab: 3 },
-  { icon: "shopping-cart", labelKo: "마트",      labelEn: "Market",   color: "#F59E0B", tab: 3,  subTab: 4 },
-  { icon: "life-buoy",     labelKo: "도움",      labelEn: "Help",     color: "#DC2626", tab: 5,  subTab: 0 },
+  { icon: "heart-pulse",   labelKo: "병원",      labelEn: "Medical",  color: "var(--color-primary)", tab: 5,  subTab: 1 },
+  { icon: "car",           labelKo: "면허",      labelEn: "DMV",      color: "var(--color-primary)", tab: 1,  subTab: 3 },
+  { icon: "shopping-cart", labelKo: "마트",      labelEn: "Market",   color: "var(--color-primary)", tab: 3,  subTab: 4 },
+  { icon: "life-buoy",     labelKo: "도움",      labelEn: "Help",     color: "var(--color-error)", tab: 5,  subTab: 0 },
   // Phase C: 생활·커뮤니티 — 자연스러운 연결
-  { icon: "church",        labelKo: "교회",      labelEn: "Church",   color: "#7C3AED", tab: 2,  subTab: 0 },
-  { icon: "utensils",      labelKo: "맛집",      labelEn: "Food",     color: "#EF4444", tab: 3,  subTab: 0 },
-  { icon: "briefcase",     labelKo: "취업",      labelEn: "Jobs",     color: "#059669", tab: 6,  subTab: 0 },
-  { icon: "graduation-cap",labelKo: "교육",      labelEn: "Schools",  color: "#8B5CF6", tab: 7,  subTab: 0 },
+  { icon: "church",        labelKo: "교회",      labelEn: "Church",   color: "var(--color-primary)", tab: 2,  subTab: 0 },
+  { icon: "utensils",      labelKo: "맛집",      labelEn: "Food",     color: "var(--color-error)", tab: 3,  subTab: 0 },
+  { icon: "briefcase",     labelKo: "취업",      labelEn: "Jobs",     color: "var(--color-primary)", tab: 6,  subTab: 0 },
+  { icon: "graduation-cap",labelKo: "교육",      labelEn: "Schools",  color: "var(--color-primary)", tab: 7,  subTab: 0 },
   // Phase D: 심화 — 정착 후 성장
-  { icon: "map",           labelKo: "관광",      labelEn: "Explore",  color: "#06B6D4", tab: 4,  subTab: 0 },
-  { icon: "dollar-sign",   labelKo: "생활비",    labelEn: "Costs",    color: "#0EA5E9", tab: 8,  subTab: 0 },
-  { icon: "receipt",       labelKo: "세금신고",  labelEn: "Taxes",    color: "#F97316", tab: 8,  subTab: 4 },
+  { icon: "map",           labelKo: "관광",      labelEn: "Explore",  color: "var(--color-primary)", tab: 4,  subTab: 0 },
+  { icon: "dollar-sign",   labelKo: "생활비",    labelEn: "Costs",    color: "var(--color-primary)", tab: 8,  subTab: 0 },
+  { icon: "receipt",       labelKo: "세금신고",  labelEn: "Taxes",    color: "var(--color-primary)", tab: 8,  subTab: 4 },
   // 헤브론 스토어는 숨긴다 (2026-11-02, 설계도 ⑨-6) — 파는 것이 아직 없다. 열면 이 줄을 되살린다.
   // { icon: "shopping-bag",  labelKo: "헤브론 스토어", labelEn: "Store", color: "#F2994A", tab: 10, subTab: 0 },
 ];
@@ -9090,59 +9010,32 @@ function NextStep({ at, lang, onNavigate, onHome }: {
 }) {
   const ko = lang === "ko";
   const next = at >= 0 && at + 1 < QUICK_MENU.length ? QUICK_MENU[at + 1] : null;
-  const NextIcon = next ? QM_ICON_MAP[next.icon] : null;
   const help = QUICK_MENU[7];                       // 도움 — 언제든 닿아야 한다
-  const HelpIcon = QM_ICON_MAP[help.icon];
   const showHelp = at !== 7;
-
-  const row = (item: typeof QUICK_MENU[0], Icon: any, headKo: string, headEn: string,
-               onClick: () => void, strong: boolean) => (
-    <button onClick={onClick} style={{
-      width: "100%", display: "flex", alignItems: "center", gap: 12,
-      background: strong ? `${item.color}1A` : "rgba(27,42,74,0.04)",
-      border: `1px solid ${strong ? item.color + "4D" : "rgba(27,42,74,0.09)"}`,
-      borderRadius: 16, padding: "14px 16px", minHeight: 64, cursor: "pointer",
-      textAlign: "left", WebkitTapHighlightColor: "transparent",
-    }}>
-      <div style={{
-        width: 40, height: 40, borderRadius: 12, background: item.color, flexShrink: 0,
-        display: "flex", alignItems: "center", justifyContent: "center",
-        boxShadow: `0 4px 12px ${item.color}55`,
-      }}>
-        {Icon && <Icon size={20} color="#fff" strokeWidth={1.9} />}
-      </div>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontFamily: "'Pretendard Variable',sans-serif", fontSize: 12,
-          color: "var(--color-text-muted)", marginBottom: 2 }}>
-          {ko ? headKo : headEn}
-        </div>
-        <div style={{ fontFamily: "'Pretendard Variable',sans-serif", fontWeight: 700, fontSize: 15,
-          color: "var(--color-text-primary)", letterSpacing: "-0.2px" }}>
-          {ko ? item.labelKo : item.labelEn}
-        </div>
-      </div>
-      <ChevronRight size={18} color={strong ? item.color: "var(--color-text-muted)"} strokeWidth={2.2} />
-    </button>
-  );
-
   return (
-    <div style={{ padding: "22px 16px 8px", display: "flex", flexDirection: "column", gap: 10 }}>
-      <div style={{ height: 1, background: "rgba(27,42,74,0.07)", marginBottom: 8 }} />
-      {next
-        ? row(next, NextIcon, "이 다음에는", "Up next", () => onNavigate(next.tab, next.subTab), true)
-        : (
-          <button onClick={onHome} style={{
-            width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-            background: "rgba(27,42,74,0.05)", border: "1px solid rgba(27,42,74,0.1)",
-            borderRadius: 16, padding: "16px", minHeight: 56, cursor: "pointer",
-            fontFamily: "'Pretendard Variable',sans-serif", fontWeight: 700, fontSize: 14, color: "var(--color-text-primary)",
-          }}>
+    <div className="px-5 min-[900px]:px-10" style={{ paddingTop: 40, paddingBottom: 24 }}><div className="jg">
+      <div className="flex flex-col min-[600px]:flex-row">
+        {next ? (
+          <button type="button" onClick={() => onNavigate(next.tab, next.subTab)} className="hover:underline"
+            style={{ flex: "2 1 0", padding: "20px 24px", textAlign: "left", background: "var(--mint)", borderWidth: "0 6px 6px 0", borderStyle: "solid", borderColor: "var(--mint-e)", textUnderlineOffset: 5 }}>
+            <span style={{ display: "block", fontSize: 17 }}>{ko ? "이 다음에는" : "Up next"}</span>
+            <span style={{ display: "block", fontSize: 24, fontWeight: 800, letterSpacing: "-0.035em", lineHeight: 1.35 }}>{ko ? next.labelKo : next.labelEn}</span>
+          </button>
+        ) : (
+          <button type="button" onClick={onHome} className="hover:underline"
+            style={{ flex: "2 1 0", padding: "20px 24px", minHeight: 72, textAlign: "left", background: "var(--mint)", borderWidth: "0 6px 6px 0", borderStyle: "solid", borderColor: "var(--mint-e)", fontSize: 21, fontWeight: 800, letterSpacing: "-0.03em", textUnderlineOffset: 5 }}>
             {ko ? "처음으로 돌아가기" : "Back to start"}
           </button>
         )}
-      {showHelp && row(help, HelpIcon, "언제든", "Anytime",
-        () => onNavigate(help.tab, help.subTab), false)}
-    </div>
+        {showHelp && (
+          <button type="button" onClick={() => onNavigate(help.tab, help.subTab)} className="hover:underline"
+            style={{ flex: "1 1 0", padding: "20px 24px", textAlign: "left", background: "var(--rose)", borderWidth: "0 6px 6px 0", borderStyle: "solid", borderColor: "var(--rose-e)", textUnderlineOffset: 5 }}>
+            <span style={{ display: "block", fontSize: 17 }}>{ko ? "언제든" : "Anytime"}</span>
+            <span style={{ display: "block", fontSize: 24, fontWeight: 800, letterSpacing: "-0.035em", lineHeight: 1.35 }}>{ko ? help.labelKo : help.labelEn}</span>
+          </button>
+        )}
+      </div>
+    </div></div>
   );
 }
 
@@ -9170,180 +9063,84 @@ function QuickMenuSection({ onNavigate }: { onNavigate?: (tab: number, subTab?: 
     safeStorage.remove("wc2026_collapsed");
   };
 
-  // 여정 4단계 — 각 Row에 레이블
-  // 이모지 대신 SVG 아이콘 — 이미 있는 QM_ICON_MAP 을 그대로 쓴다 (목사님 지시 2026-09-19)
+  // 여정 4단계 — 각 묶음의 이름
   const PHASES = [
-    { icon: "plane-landing", labelKo: "Day 0 — 도착·입국", labelEn: "Day 0 — Arrival & Entry" },
-    { icon: "home",          labelKo: "첫 주 — 생활 기반",  labelEn: "Week 1 — Essential Setup" },
-    { icon: "users",         labelKo: "생활 · 커뮤니티",     labelEn: "Daily Life & Community" },
-    { icon: "book-open",     labelKo: "심화 · 성장",         labelEn: "Growth & More" },
+    { labelKo: "Day 0 — 도착·입국", labelEn: "Day 0 — Arrival & Entry" },
+    { labelKo: "첫 주 — 생활 기반",  labelEn: "Week 1 — Essential Setup" },
+    { labelKo: "생활 · 커뮤니티",     labelEn: "Daily Life & Community" },
+    { labelKo: "심화 · 성장",         labelEn: "Growth & More" },
   ];
 
   // 홈 핵심 — 도착 직후 가장 많이 찾는 5개. 기존 탭에 그대로 연결(새 라우트 없음): 공항·도착·정착·주택·병원·교회
-  const CORE_IDX = [0, 2, 3, 4, 8];
-
-  const renderQMItem = (item: typeof QUICK_MENU[0], i: number) => {
-    const IconComp = QM_ICON_MAP[item.icon];
-    return (
-      <button key={i} onClick={() => onNavigate?.(item.tab, item.subTab)} style={{
-        background: "none", border: "none", cursor: "pointer",
-        display: "flex", flexDirection: "column", alignItems: "center", gap: 6,
-        padding: 0, WebkitTapHighlightColor: "transparent",
-      }}
-      onTouchStart={e => { const el = e.currentTarget.querySelector('.qm-icon') as HTMLElement; if (el) { el.style.transform = "scale(0.86)"; el.style.opacity = "0.82"; } }}
-      onTouchEnd={e => { const el = e.currentTarget.querySelector('.qm-icon') as HTMLElement; if (el) { el.style.transform = "scale(1)"; el.style.opacity = "1"; } }}
-      onMouseDown={e => { const el = e.currentTarget.querySelector('.qm-icon') as HTMLElement; if (el) { el.style.transform = "scale(0.88)"; el.style.opacity = "0.82"; } }}
-      onMouseUp={e => { const el = e.currentTarget.querySelector('.qm-icon') as HTMLElement; if (el) { el.style.transform = "scale(1)"; el.style.opacity = "1"; } }}
-      onMouseLeave={e => { const el = e.currentTarget.querySelector('.qm-icon') as HTMLElement; if (el) { el.style.transform = "scale(1)"; el.style.opacity = "1"; } }}>
-        <div className="qm-icon" style={{
-          width: 62, height: 62, borderRadius: 16,
-          background: "#F6EED5",
-          boxShadow: "0 2px 10px rgba(20,33,58,0.08), inset 0 1px 0 rgba(255,255,255,0.5)",
-          display: "flex", alignItems: "center", justifyContent: "center",
-          transition: "transform 0.15s cubic-bezier(0.34,1.56,0.64,1), opacity 0.12s ease",
-          flexShrink: 0,
-        }}>
-          {IconComp && <IconComp size={28} color="#B8901C" strokeWidth={1.8} />}
-        </div>
-        <span style={{
-          fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif",
-          fontWeight: 500, fontSize: 12, color: "#1C1C1E",
-          letterSpacing: "-0.15px", textAlign: "center", lineHeight: 1.25, width: "100%",
-        }}>
-          {ko ? item.labelKo : item.labelEn}
-        </span>
-      </button>
-    );
-  };
+  const CORE: { i: number; pic: keyof typeof PICTO; bg: string; edge: string }[] = [
+    { i: 0, pic: "bag",    bg: "var(--sky)",  edge: "var(--sky-e)" },
+    { i: 2, pic: "door",   bg: "var(--gold)", edge: "var(--gold-e)" },
+    { i: 3, pic: "house",  bg: "var(--mint)", edge: "var(--mint-e)" },
+    { i: 4, pic: "clinic", bg: "var(--leaf)", edge: "var(--leaf-e)" },
+    { i: 8, pic: "church", bg: "var(--rose)", edge: "var(--rose-e)" },
+  ];
+  const tile = (bg: string, edge: string): React.CSSProperties => ({
+    padding: "14px 8px 12px 12px", textAlign: "left", background: bg, minHeight: 124,
+    borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: edge,
+    display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 10,
+    fontWeight: 800, fontSize: 18, lineHeight: 1.3, letterSpacing: "-0.04em", textUnderlineOffset: 4,
+  });
 
   return (
-    <div style={{ padding: "20px 20px 16px", background: "#fff" }}>
-      <div style={{
-        fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif",
-        fontWeight: 800, fontSize: 17, color: "#1C1C1E",
-        letterSpacing: "-0.5px", marginBottom: 14,
-      }}>
-        {ko ? "바로 가기" : "Quick Access"}
-      </div>
-
-      {/* ── 월드컵 카드 (WC 개최 도시 + 기간 중만) — 펼침/접힘 토글 */}
+    <div>
+      {/* ── 월드컵 안내 (개최 도시 + 기간 중만) — 펼침/접힘 토글 */}
       {isWCCity && (
         wcCollapsed ? (
-          /* 접힌 상태: 작은 칩 */
-          <button onClick={expandWC} style={{
-            marginBottom: 14, display: "flex", alignItems: "center", gap: 8,
-            background: "linear-gradient(90deg, #C8102E, #003087)",
-            border: "none", borderRadius: 20, padding: "7px 14px", cursor: "pointer",
-            boxShadow: "0 2px 10px rgba(200,16,46,0.25)",
-          }}>
-            <Trophy size={14} strokeWidth={2} />
-            <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 12, color: "#fff" }}>
-              {ko ? "FIFA 월드컵 2026 — 탭하여 열기" : "FIFA World Cup 2026 — Tap to expand"}
-            </span>
-            <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 14, color: "rgba(255,255,255,0.7)", marginLeft: 2 }}>›</span>
+          <button type="button" className="chip" onClick={expandWC} style={{ marginBottom: 16 }}>
+            {ko ? "FIFA 월드컵 2026 — 탭하여 열기" : "FIFA World Cup 2026 — Tap to expand"}
           </button>
         ) : (
-          /* 펼친 상태: 풀 카드 */
-          <div style={{
-            marginBottom: 16, borderRadius: 16, overflow: "hidden",
-            background: "linear-gradient(120deg, #C8102E 0%, #003087 100%)",
-            boxShadow: "0 4px 20px rgba(200,16,46,0.3)",
-            position: "relative",
-          }}>
-            <div style={{ position: "absolute", right: -8, top: -12, opacity: 0.12, userSelect: "none" }}><Trophy size={62} strokeWidth={2} /></div>
-            <div style={{ padding: "12px 14px" }}>
-              <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 12, color: "rgba(255,255,255,0.7)", letterSpacing: "1.2px", textTransform: "uppercase", marginBottom: 3 }}>
-                    FIFA WORLD CUP 2026
-                  </div>
-                  <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 15, color: "#fff", lineHeight: 1.25, marginBottom: 6 }}>
-                    ⚽ {ko ? `${city.nameKo} 월드컵 경기장 & 교통 가이드` : `${city.nameEn} World Cup — Venues & Transit`}
-                  </div>
-                  <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "rgba(255,255,255,0.8)", lineHeight: 1.5, marginBottom: 10 }}>
-                    {ko ? "경기 일정 · 경기장 교통 · 한식당 · 환전 정보" : "Match schedule · Stadium transit · Korean food · Exchange"}
-                  </div>
-                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                    <button onClick={() => onNavigate?.(4, 0)} style={{
-                      background: "#fff", border: "none", borderRadius: 20, cursor: "pointer",
-                      padding: "7px 16px",
-                      fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 12, color: "#C8102E",
-                    }}>
-                      {ko ? "탐방 가이드 보기 →" : "View Guide →"}
-                    </button>
-                  </div>
-                </div>
-                {/* 접기 버튼 */}
-                <button onClick={collapseWC} style={{
-                  background: "rgba(255,255,255,0.15)", border: "none", borderRadius: "50%",
-                  width: 28, height: 28, cursor: "pointer", display: "flex",
-                  alignItems: "center", justifyContent: "center", flexShrink: 0,
-                  fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 14, color: "#fff",
-                }} title={ko ? "접기" : "Collapse"}>−</button>
-              </div>
+          <div style={{ marginBottom: 16, padding: "20px 24px", background: "var(--sun)", borderWidth: "0 6px 6px 0", borderStyle: "solid", borderColor: "var(--sun-e)" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+              <span style={{ fontSize: 17, fontWeight: 600 }}>FIFA WORLD CUP 2026</span>
+              <button type="button" onClick={collapseWC} className="tl-b">{ko ? "접기" : "Collapse"}</button>
             </div>
+            <h3 className="h3">{ko ? `${city.nameKo} 월드컵 경기장 & 교통 가이드` : `${city.nameEn} World Cup — Venues & Transit`}</h3>
+            <p style={{ marginTop: 4 }}>{ko ? "경기 일정 · 경기장 교통 · 한식당 · 환전 정보" : "Match schedule · Stadium transit · Korean food · Exchange"}</p>
+            <button type="button" className="btn bl" onClick={() => onNavigate?.(4, 0)} style={{ marginTop: 14 }}>
+              {ko ? "탐방 가이드 보기" : "View Guide"}
+            </button>
           </div>
         )
       )}
 
-      {/* ── 홈: 핵심 5개 + 더보기 (단순화 1단계). '더보기'를 누르면 전체 단계별 메뉴가 펼쳐짐 */}
-      {!showAll ? (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", columnGap: 10, rowGap: 18 }}>
-          {CORE_IDX.map(idx => renderQMItem(QUICK_MENU[idx], idx))}
-          {/* 더보기 — 중립 색(의미 없는 색은 쓰지 않음) */}
-          <button onClick={() => setShowAll(true)} style={{
-            background: "none", border: "none", cursor: "pointer",
-            display: "flex", flexDirection: "column", alignItems: "center", gap: 6,
-            padding: 0, WebkitTapHighlightColor: "transparent",
-          }}>
-            <div style={{
-              width: 62, height: 62, borderRadius: 16, background: "#EEF1F6",
-              boxShadow: "0 2px 10px rgba(20,33,58,0.06), inset 0 1px 0 rgba(255,255,255,0.5)",
-              display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-            }}>
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="#1A2740" aria-hidden="true">
-                <circle cx="5" cy="12" r="1.9" /><circle cx="12" cy="12" r="1.9" /><circle cx="19" cy="12" r="1.9" />
-              </svg>
-            </div>
-            <span style={{
-              fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif",
-              fontWeight: 500, fontSize: 12, color: "#1C1C1E",
-              letterSpacing: "-0.15px", textAlign: "center", lineHeight: 1.25, width: "100%",
-            }}>{ko ? "더보기" : "More"}</span>
-          </button>
-        </div>
-      ) : (
-        <>
+      {/* ── 여섯 칸 천 조각: 핵심 5개 + 더보기 */}
+      <div className="grid grid-cols-3 min-[900px]:grid-cols-6">
+        {CORE.map(({ i, pic, bg, edge }) => {
+          const item = QUICK_MENU[i];
+          return (
+            <button key={i} type="button" onClick={() => onNavigate?.(item.tab, item.subTab)} className="hover:underline" style={tile(bg, edge)}>
+              <Picto k={pic} />
+              <span>{ko ? item.labelKo : item.labelEn}</span>
+            </button>
+          );
+        })}
+        <button type="button" aria-expanded={showAll} onClick={() => setShowAll(v => !v)} className="hover:underline" style={tile("var(--sun)", "var(--sun-e)")}>
+          <Picto k="more" />
+          <span>{showAll ? (ko ? "접기" : "Less") : (ko ? "더보기" : "More")}</span>
+        </button>
+      </div>
+
+      {showAll && (
+        <div className="grid grid-cols-1 min-[600px]:grid-cols-2" style={{ gap: "28px 40px", marginTop: 28 }}>
           {[0, 1, 2, 3].map(phase => (
-            <div key={phase} style={{ marginBottom: 18 }}>
-              {/* 단계 레이블 */}
-              <div style={{
-                display: "flex", alignItems: "center", gap: 5,
-                fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif",
-                fontWeight: 600, fontSize: 12, color: "#8E8E93",
-                letterSpacing: "0.2px", marginBottom: 12, paddingLeft: 2,
-              }}>
-                {(() => {
-                  const PhaseIcon = QM_ICON_MAP[PHASES[phase].icon];
-                  return PhaseIcon
-                    ? <PhaseIcon size={13} color="#8E8E93" strokeWidth={2} />
-                    : null;
-                })()}
-                <span>{ko ? PHASES[phase].labelKo : PHASES[phase].labelEn}</span>
-              </div>
-              {/* 4열 아이콘 그리드 */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", columnGap: 8, rowGap: 14 }}>
-                {QUICK_MENU.slice(phase * 4, phase * 4 + 4).map((item, i) => renderQMItem(item, phase * 4 + i))}
+            <div key={phase}>
+              <h3 style={{ fontSize: 17, fontWeight: 600, color: "var(--color-text-secondary)" }}>{ko ? PHASES[phase].labelKo : PHASES[phase].labelEn}</h3>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "0 24px", borderTop: "1px solid var(--color-border)", marginTop: 6, paddingTop: 4 }}>
+                {QUICK_MENU.slice(phase * 4, phase * 4 + 4).map((item, i) => (
+                  <button key={i} type="button" className="tl-b" onClick={() => onNavigate?.(item.tab, item.subTab)} style={{ fontSize: 19, fontWeight: 700 }}>
+                    {ko ? item.labelKo : item.labelEn}
+                  </button>
+                ))}
               </div>
             </div>
           ))}
-          <button onClick={() => setShowAll(false)} style={{
-            width: "100%", background: "none", border: "1px solid rgba(20,33,58,0.12)",
-            borderRadius: 12, padding: "10px", marginTop: 4, cursor: "pointer",
-            fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif", fontWeight: 600,
-            fontSize: 12.5, color: "#5B6573", WebkitTapHighlightColor: "transparent",
-          }}>{ko ? "접기 ▲" : "Show less ▲"}</button>
-        </>
+        </div>
       )}
     </div>
   );
@@ -9445,27 +9242,27 @@ function getSettleSteps(citySlug: string) {
     : cc === "UK" ? "Monzo / Wise\npassport only" : cc === "DE" ? "N26 / Wise\nno Anmeldung"
     : cc === "MX" ? "BBVA / HSBC\npassport + CURP" : "Chase preferred\nPassport only";
   return [
-    { num: "1", emoji: "📱", titleKo: "SIM 카드",  titleEn: "SIM Card",      descKo: simKo,  descEn: simEn,  color: "#F2994A" },
+    { num: "1", emoji: "📱", titleKo: "SIM 카드",  titleEn: "SIM Card",      descKo: simKo,  descEn: simEn,  color: "var(--color-primary)" },
     { num: "2", emoji: "🏠", titleKo: "임시 숙소", titleEn: "Housing",
         descKo: housingKo[citySlug] ?? (cc === "KR" ? "직방·다방\n앱으로 단기 검색" : cc === "JP" ? "스모·홈즈\n부동산 앱" : cc === "AU" ? "Domain·REA\n부동산 앱" : cc === "CA" ? "Zumper·Kijiji\n임대 앱" : cc === "UK" ? "Rightmove·Zoopla\n임대 앱" : cc === "DE" ? "ImmoScout24\n임대 앱" : "에어비앤비\n한인타운 권장"),
-        descEn: housingEn[citySlug] ?? (cc === "KR" ? "Jikbang / Daebang\nrental apps" : cc === "JP" ? "Suumo / Homes\nreal estate" : cc === "AU" ? "Domain / REA\nreal estate" : cc === "CA" ? "Zumper / Kijiji\nrental app" : cc === "UK" ? "Rightmove / Zoopla\nrental" : cc === "DE" ? "ImmoScout24\nrental app" : "Airbnb\nKoreatown area"), color: "#7C3AED" },
-    { num: "3", emoji: "🏦", titleKo: "은행 계좌", titleEn: "Bank Account",   descKo: bankKo, descEn: bankEn, color: "#2563EB" },
+        descEn: housingEn[citySlug] ?? (cc === "KR" ? "Jikbang / Daebang\nrental apps" : cc === "JP" ? "Suumo / Homes\nreal estate" : cc === "AU" ? "Domain / REA\nreal estate" : cc === "CA" ? "Zumper / Kijiji\nrental app" : cc === "UK" ? "Rightmove / Zoopla\nrental" : cc === "DE" ? "ImmoScout24\nrental app" : "Airbnb\nKoreatown area"), color: "var(--color-primary)" },
+    { num: "3", emoji: "🏦", titleKo: "은행 계좌", titleEn: "Bank Account",   descKo: bankKo, descEn: bankEn, color: "var(--color-primary)" },
     { num: "4", emoji: "🚗",
         titleKo: cc === "KR" ? "운전면허 교환" : "운전면허",
         titleEn: cc === "KR" ? "License Exchange" : "Driver License",
         descKo: cc === "KR" ? "운전면허시험장\n외국면허 교환 가능" : "한국어 필기\n가능",
-        descEn: cc === "KR" ? "Driver license center\nforeign license exchange" : "Korean test\navailable", color: "#059669" },
+        descEn: cc === "KR" ? "Driver license center\nforeign license exchange" : "Korean test\navailable", color: "var(--color-primary)" },
     { num: "5", emoji: "📋", titleKo: cc === "CA" ? "SIN 신청" : cc === "AU" ? "TFN 신청" : cc === "JP" ? "마이넘버" : cc === "KR" ? "주민등록" : "SSN 신청",
       titleEn: cc === "CA" ? "Apply SIN" : cc === "AU" ? "Apply TFN" : cc === "JP" ? "My Number" : cc === "KR" ? "Resident ID" : "Apply SSN",
-      descKo: idKo, descEn: idEn, color: "#EF4444" },
+      descKo: idKo, descEn: idEn, color: "var(--color-error)" },
     { num: "6", emoji: "💊", titleKo: "건강보험", titleEn: "Health Ins.",
         descKo: healthInsKo[citySlug] ?? (cc === "KR" ? "국민건강보험\n지사·공단 신청" : cc === "JP" ? "국민건강보험\n구청 창구" : cc === "AU" ? "Medicare\n공항 즉시 신청" : cc === "CA" ? "주별 의료보험\n입국 후 3개월" : cc === "UK" ? "NHS 등록\nGP 방문" : cc === "DE" ? "TK·AOK\n의무 가입" : "건강보험\n소득기준 확인"),
-        descEn: healthInsEn[citySlug] ?? (cc === "KR" ? "NHIS branch\napply in person" : cc === "JP" ? "Kokuho\nward office" : cc === "AU" ? "Medicare\napply at airport" : cc === "CA" ? "Provincial health\n3-month wait" : cc === "UK" ? "NHS — Register\nwith local GP" : cc === "DE" ? "TK / AOK\nmandatory plan" : "Health insurance\nCheck eligibility"), color: "#64748B" },
+        descEn: healthInsEn[citySlug] ?? (cc === "KR" ? "NHIS branch\napply in person" : cc === "JP" ? "Kokuho\nward office" : cc === "AU" ? "Medicare\napply at airport" : cc === "CA" ? "Provincial health\n3-month wait" : cc === "UK" ? "NHS — Register\nwith local GP" : cc === "DE" ? "TK / AOK\nmandatory plan" : "Health insurance\nCheck eligibility"), color: "var(--color-primary)" },
   ];
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   📋 DAY 1 도착 체크리스트 — 국가별 현지화
+   DAY 1 도착 체크리스트 — 국가별 현지화
    새 이민자가 앱을 열면 바로 "오늘 해야 할 것들" 확인
    정착지 나라에 맞는 기관·제도 용어로 자동 적용
 ═══════════════════════════════════════════════════════════════ */
@@ -9902,7 +9699,7 @@ function getDayOneItems(slug: string) {
       id: "housing", phase: "d1", icon: <ChecklistIcon><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.3V21h13V9.3"/><path d="M10 21v-5.5h4V21"/></ChecklistIcon>,
       ko: cc === "KR" ? "부동산 앱으로 월세 계약" : "거주지 확정",
       en: cc === "KR" ? "Find rental via real estate app" : "Secure housing",
-      sub_ko: "에어비앤비 → 장기 렌트 순서로",
+      sub_ko: "에어비앤비에 먼저 묵고 장기 렌트로",
       sub_en: "Airbnb → long-term rental",
     },
     {
@@ -10096,7 +9893,7 @@ function ArrivalChecklistSection({ lang }: { lang: string }) {
     try { return JSON.parse(localStorage.getItem(`hg_arrival_checklist_${city.slug}`) || "{}"); } catch { return {}; }
   });
   const [collapsed, setCollapsed] = useState(() => {
-    return safeStorage.get("hg_checklist_collapsed") !== "0";  // 홈 단순화: 기본 접힘(이어서 한 줄), 사용자가 펼치면 유지
+    return safeStorage.get("hg_checklist_collapsed") === "1";  // 처음에는 첫 주 목록이 보인다. 접어 두면 그대로 기억한다
   });
 
   const toggle = (id: string) => {
@@ -10106,131 +9903,77 @@ function ArrivalChecklistSection({ lang }: { lang: string }) {
   };
   const done = DAY1_ITEMS.filter(i => checks[i.id]).length;
   const total = DAY1_ITEMS.length;
-  const pct = Math.round((done / total) * 100);
   const allDone = done === total;
 
-  const collapse = () => {
-    setCollapsed(true);
-    safeStorage.set("hg_checklist_collapsed", "1");
-  };
-  const expand = () => {
-    setCollapsed(false);
-    safeStorage.set("hg_checklist_collapsed", "0");
+  const setFold = (v: boolean) => {
+    setCollapsed(v);
+    safeStorage.set("hg_checklist_collapsed", v ? "1" : "0");
   };
 
-  if (collapsed) return (
-    <button onClick={expand} style={{
-      width: "calc(100% - 32px)", margin: "12px 16px 0", background: "#fff",
-      border: "1.5px solid rgba(242,153,74,0.35)", borderRadius: 14, padding: "12px 16px",
-      display: "flex", alignItems: "center", gap: 12, cursor: "pointer", textAlign: "left",
-    }}>
-      <span style={{ display: "flex", color: "#F2994A" }}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" style={{ width: 20, height: 20 }} aria-hidden="true">
-          <rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V3.2A1.2 1.2 0 0 1 10.2 2h3.6A1.2 1.2 0 0 1 15 3.2V4" /><path d="M8.8 10.5h6.4M8.8 14.5h4" />
-        </svg>
-      </span>
-      <div style={{ flex: 1 }}>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 13, color: "#1B2A4A" }}>
-          {ko ? `정착 체크리스트 — ${done}/${total} 완료` : `Arrival Checklist — ${done}/${total} done`}
-        </div>
-        <div style={{ background: "rgba(0,0,0,0.08)", borderRadius: 99, height: 4, marginTop: 6, overflow: "hidden" }}>
-          <div style={{ width: `${pct}%`, height: "100%", background: "linear-gradient(90deg,#F2994A,#6EE7B7)", borderRadius: 99, transition: "width .4s ease" }} />
-        </div>
-      </div>
-      <span style={{ color: "#F2994A", fontSize: 14 }}>›</span>
-    </button>
+  /* 끝낸 일 하나마다 조각 하나가 이어진다 */
+  const DONE_CLOTH = ["gold", "coral", "blue", "leaf", "sun", "rose", "mint"];
+
+  const row = (item: typeof DAY1_ITEMS[number]) => (
+    <li key={item.id}>
+      <label className="ck" style={{ alignItems: "flex-start", padding: "15px 0" }}>
+        <input type="checkbox" className="cb" checked={!!checks[item.id]} onChange={() => toggle(item.id)} />
+        <span className="bx" aria-hidden="true" />
+        <span style={{ minWidth: 0 }}>
+          <span style={{ display: "block", lineHeight: "28px", color: checks[item.id] ? "var(--color-text-secondary)" : undefined, textDecoration: checks[item.id] ? "line-through" : "none" }}>
+            {ko ? item.ko : item.en}
+          </span>
+          <span style={{ display: "block", fontSize: 17, fontWeight: 400, lineHeight: 1.55, color: "var(--color-text-secondary)", letterSpacing: "-0.01em" }}>
+            {ko ? item.sub_ko : item.sub_en}
+          </span>
+        </span>
+      </label>
+    </li>
   );
 
   return (
-    <div style={{ margin: "12px 16px 0", background: "#fff", borderRadius: 16, overflow: "hidden", boxShadow: "0 2px 12px rgba(0,0,0,0.06)" }}>
-      {/* 헤더 */}
-      <div style={{ padding: "14px 16px 10px", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid rgba(0,0,0,0.06)" }}>
-        <div>
-          <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 15, color: "#1B2A4A", display: "flex", alignItems: "center", gap: 7 }}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="#F2994A" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" style={{ width: 17, height: 17, flexShrink: 0 }} aria-hidden="true">
-              <rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V3.2A1.2 1.2 0 0 1 10.2 2h3.6A1.2 1.2 0 0 1 15 3.2V4" /><path d="M8.8 10.5h6.4M8.8 14.5h4" />
-            </svg>
-            {ko ? "정착 체크리스트" : "Arrival Checklist"}
-          </div>
-          <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "#64748B", marginTop: 2 }}>
-            {ko ? `${done}/${total} 완료 · ${pct}%` : `${done}/${total} done · ${pct}%`}
-          </div>
-        </div>
-        <button onClick={collapse} style={{ background: "none", border: "none", color: "var(--color-text-muted)", cursor: "pointer", fontSize: 18, padding: "0 4px" }}>×</button>
-      </div>
-      {/* 프로그레스 바 */}
-      <div style={{ background: "rgba(0,0,0,0.06)", height: 4 }}>
-        <div style={{ width: `${pct}%`, height: "100%", background: "linear-gradient(90deg,#F2994A,#6EE7B7)", transition: "width .4s ease" }} />
-      </div>
-      {/* 체크 항목 */}
-      <div style={{ padding: "8px 0" }}>
-        {SETTLE_PHASES.map((ph) => {
-          const items = DAY1_ITEMS.filter((i) => i.phase === ph.id);
-          if (!items.length) return null;
-          const dn = items.filter((i) => checks[i.id]).length;
-          return (
-          <div key={ph.id}>
-            <div style={{
-              display: "flex", alignItems: "center", justifyContent: "space-between",
-              padding: "10px 16px 4px", fontFamily: "Geist,Pretendard Variable,sans-serif",
-            }}>
-              <span style={{ fontWeight: 800, fontSize: 12, letterSpacing: ".04em", color: "#F2994A", textTransform: "uppercase" }}>
-                {ko ? ph.ko : ph.en}
-              </span>
-              <span style={{ fontWeight: 700, fontSize: 12, color: dn === items.length ? "#34d399" : "var(--color-text-muted)" }}>
-                {dn}/{items.length}
-              </span>
-            </div>
-          {items.map((item) => (
-          <button key={item.id} onClick={() => toggle(item.id)} style={{
-            width: "100%", background: "none", border: "none", cursor: "pointer",
-            padding: "9px 16px", display: "flex", alignItems: "center", gap: 12, textAlign: "left",
-          }}>
-            <div style={{
-              width: 24, height: 24, borderRadius: 8, flexShrink: 0,
-              background: checks[item.id] ? "linear-gradient(135deg,#6EE7B7,#34d399)" : "rgba(0,0,0,0.06)",
-              border: checks[item.id] ? "none" : "2px solid rgba(0,0,0,0.15)",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              transition: "all .2s",
-            }}>
-              {checks[item.id] && <span style={{ color: "#0d1117", fontWeight: 800 }}><Check size={11} strokeWidth={2} /></span>}
-            </div>
-            <span style={{ display: "flex", flexShrink: 0, color: checks[item.id] ? "#CBD5E1" : "#F2994A" }}>{item.icon}</span>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif", fontWeight: 700, fontSize: 13, color: checks[item.id] ? "var(--color-text-muted)" : "#1B2A4A", textDecoration: checks[item.id] ? "line-through" : "none" }}>
-                {ko ? item.ko : item.en}
-              </div>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif", fontSize: 12, color: "var(--color-text-muted)", marginTop: 1 }}>
-                {ko ? item.sub_ko : item.sub_en}
-              </div>
-            </div>
-          </button>
-          ))}
-          </div>
-          );
+    <div className="wk-1">
+      <h3 className="h3">{ko ? "첫 주 할 일" : "Week-1 tasks"}</h3>
+      <p className="wk-n" aria-label={ko ? `${total}가지 가운데 ${done}가지 마침` : `${done} of ${total} done`}>
+        <b style={{ fontSize: 40, lineHeight: 1, fontWeight: 800, letterSpacing: "-0.04em" }}>{done}</b> / {total}
+      </p>
+      <div className="six" aria-hidden="true">
+        {DAY1_ITEMS.map((_, i) => {
+          const c = DONE_CLOTH[i % DONE_CLOTH.length];
+          return <span key={i} style={i < done ? { background: `var(--${c})`, borderColor: `var(--${c}-e)` } : undefined} />;
         })}
       </div>
+      {SETTLE_PHASES.map((ph, n) => {
+        const items = DAY1_ITEMS.filter((i) => i.phase === ph.id);
+        if (!items.length) return null;
+        const dn = items.filter((i) => checks[i.id]).length;
+        const name = `${ko ? ph.ko : ph.en} ${dn}/${items.length}`;
+        const open = n === 0 && !collapsed;
+        return (
+          <details key={ph.id} className="fo" open={open}
+            onToggle={n === 0 ? (e => { const o = (e.currentTarget as HTMLDetailsElement).open; if (o === collapsed) setFold(!o); }) : undefined}>
+            <summary className="fs">
+              <span className="fs-t">{name}</span>
+              {!(n === 0 && !collapsed) && <span className="fs-s">{items.map(i => ko ? i.ko : i.en).join(", ")}</span>}
+            </summary>
+            <ul className="ls">{items.map(row)}</ul>
+          </details>
+        );
+      })}
       {/* 완료 시 공유 버튼 */}
       {allDone && (
-        <div style={{ padding: "12px 16px 16px", borderTop: "1px solid rgba(0,0,0,0.06)" }}>
-          <button
-            onClick={() => {
-              const msg = ko
-                ? `정착 체크리스트 다 채웠습니다. 이 앱 덕분에 순조롭게 정착했어요 → hebronguide.com`
-                : `Arrival checklist complete. HebronGuide made settling in so much easier → hebronguide.com`;
-              if (/Mobi|Android|iPhone/i.test(navigator.userAgent)) {
-                window.location.href = `kakaotalk://msg/send?msg=${encodeURIComponent(msg)}`;
-              } else {
-                navigator.clipboard?.writeText(msg).then(() => alert(ko ? "복사됐습니다! 카카오톡에 붙여넣기 하세요." : "Copied! Paste into KakaoTalk or any chat."));
-              }
-            }}
-            style={{ width: "100%", background: "linear-gradient(135deg,#6EE7B7,#34d399)", color: "#0d1117", border: "none", borderRadius: 12, padding: "12px", fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" style={{ width: 17, height: 17, flexShrink: 0 }} aria-hidden="true">
-              <circle cx="12" cy="12" r="9" /><path d="M8 12.3l2.7 2.7L16 9.7" />
-            </svg>
-            {ko ? "정착 완료 — 지인에게 공유하기" : "Done — Share with a friend"}
-          </button>
-        </div>
+        <button type="button" className="btn" style={{ marginTop: 20 }}
+          onClick={() => {
+            const msg = ko
+              ? `정착 체크리스트 다 채웠습니다. 이 앱 덕분에 순조롭게 정착했어요 → hebronguide.com`
+              : `Arrival checklist complete. HebronGuide made settling in so much easier → hebronguide.com`;
+            if (/Mobi|Android|iPhone/i.test(navigator.userAgent)) {
+              window.location.href = `kakaotalk://msg/send?msg=${encodeURIComponent(msg)}`;
+            } else {
+              navigator.clipboard?.writeText(msg).then(() => alert(ko ? "복사됐습니다! 카카오톡에 붙여넣기 하세요." : "Copied! Paste into KakaoTalk or any chat."));
+            }
+          }}>
+          {ko ? "정착 완료 — 지인에게 공유하기" : "Done — Share with a friend"}
+        </button>
       )}
     </div>
   );
@@ -10439,69 +10182,28 @@ function getCityEvents(slug: string): CityEventItem[] {
 function SettlementEssentialsSection({ onNavigate }: { onNavigate?: (tab: number) => void }) {
   const { lang } = useI18n();
   const city = useCityConfig();
+  const ko = lang === "ko";
   const SETTLE_STEPS = getSettleSteps(city.slug);
   return (
-    <div style={{
-      margin: "12px 16px 0",
-      background: "var(--color-surface)",   /* 밝은 카드로 (2026-11-02, 어두운 그라데이션이었음) */
-      borderRadius: 16,
-      padding: "16px 14px 14px",
-      border: "1px solid var(--color-border)",
-      boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
-    }}>
-      {/* 헤더 */}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-        <div style={{ fontFamily: "'Pretendard Variable', Geist,Pretendard Variable, sans-serif", fontWeight: 800, fontSize: 13,
-          color: "var(--color-text-primary)", letterSpacing: "-0.2px", display: "flex", alignItems: "center", gap: 6 }}>
-          <PlaneLanding size={16} strokeWidth={2} aria-hidden="true" />
-          {lang === "ko" ? "정착 필수" : "Settlement Essentials"}
-        </div>
-        <button onClick={() => onNavigate?.(1)} style={{
-          background: "none", border: "none", cursor: "pointer", minHeight: 44, padding: "0 4px",
-          fontFamily: "Geist,Pretendard Variable, sans-serif", fontWeight: 700, fontSize: 13,
-          color: "var(--color-accent-text)",
-        }}>
-          {lang === "ko" ? "전체 보기 →" : "See all →"}
+    <section className="in sec">
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "4px 20px" }}>
+        <h2 className="h2">{ko ? "정착 필수" : "Settlement Essentials"}</h2>
+        <button type="button" className="tl-b" onClick={() => onNavigate?.(1)} style={{ textDecoration: "underline", textUnderlineOffset: 5 }}>
+          {ko ? "전체 보기" : "See all"}
         </button>
       </div>
-      {/* 2열 카드 그리드 */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 8 }}>
+      {/* 카드 대신 줄 */}
+      <ul className="grid grid-cols-1 min-[600px]:grid-cols-2" style={{ columnGap: 40, marginTop: 8 }}>
         {SETTLE_STEPS.map((step, i) => (
-          <button key={i} onClick={() => onNavigate?.(1)} style={{
-            background: "var(--color-background)",
-            border: "1px solid var(--color-border)",
-            borderRadius: 12, padding: "11px 10px", minHeight: 44,
-            display: "flex", flexDirection: "row", alignItems: "center", gap: 9,
-            cursor: "pointer", textAlign: "left",
-            transition: "background 0.15s",
-            WebkitTapHighlightColor: "transparent",
-          }}
-          onMouseEnter={e => (e.currentTarget.style.background = "var(--color-surface-warm)")}
-          onMouseLeave={e => (e.currentTarget.style.background = "var(--color-background)")}
-          >
-            <div style={{
-              width: 36, height: 36, borderRadius: 9,
-              background: `${step.color}25`,
-              border: `1px solid ${step.color}50`,
-              display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: 17, flexShrink: 0,
-            }}>
-              <EmojiIcon emoji={step.emoji} size={20} />
-            </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontFamily: "'Pretendard Variable', sans-serif", fontWeight: 700,
-                fontSize: 13, color: "var(--color-text-primary)", marginBottom: 2, lineHeight: 1.3 }}>
-                {lang === "ko" ? step.titleKo : step.titleEn}
-              </div>
-              <div style={{ fontFamily: "Geist,Pretendard Variable, sans-serif", fontSize: 12,
-                color: "var(--color-text-secondary)", lineHeight: 1.4, whiteSpace: "pre-line" }}>
-                {lang === "ko" ? step.descKo : step.descEn}
-              </div>
-            </div>
-          </button>
+          <li key={i} style={{ borderBottom: "1px solid var(--color-border)" }}>
+            <button type="button" onClick={() => onNavigate?.(1)} className="hover:underline" style={{ display: "block", width: "100%", minHeight: 64, padding: "14px 0", textAlign: "left", textUnderlineOffset: 5 }}>
+              <span style={{ display: "block", fontWeight: 700, fontSize: 19, lineHeight: 1.45 }}>{ko ? step.titleKo : step.titleEn}</span>
+              <span style={{ display: "block", fontSize: 17, lineHeight: 1.55, color: "var(--color-text-secondary)", whiteSpace: "pre-line" }}>{ko ? step.descKo : step.descEn}</span>
+            </button>
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </section>
   );
 }
 
@@ -10530,17 +10232,16 @@ function CategoryItem({ label, pathKey, vb, active = false, onClick }: CategoryI
   return (
     <button onClick={onClick} className="flex flex-col items-center gap-[8px] cursor-pointer border-0 bg-transparent p-0 hover:scale-105 transition-transform duration-200">
       <div className="flex items-center justify-center" style={{
-        width: 60, height: 60, borderRadius: 18,
-        background: active ? "rgba(110,231,183,0.12)" : "#273444",
-        boxShadow: active ? `0 0 0 1.5px ${MINT}, 0 4px 12px rgba(0,0,0,0.1)` : "0 2px 8px rgba(27,42,74,0.08), inset 0 1px 0 rgba(255,255,255,0.8)",
-        border: active ? `1.5px solid ${MINT}` : "1px solid rgba(27,42,74,0.08)",
+        width: 60, height: 60, borderRadius: 0,
+        background: active ? "var(--mint)" : "var(--color-text-primary)",
+        border: active ? `1.5px solid ${MINT}` : "1px solid var(--color-border)",
         transition: "all 0.2s ease"
       }}>
         <div style={{ width: 24, height: 24 }}>
-          <IconBox pathKey={pathKey} vb={vb} fill={active ? MINT : "rgba(27,42,74,0.6)"} />
+          <IconBox pathKey={pathKey} vb={vb} fill={active ? MINT : "var(--color-text-inverse)"} />
         </div>
       </div>
-      <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 600, fontSize: 12, color: active ? MINT : "rgba(27,42,74,0.5)", transition: "color 0.2s ease" }}>
+      <span style={{ fontWeight: 600, fontSize: 16, color: active ? MINT : "var(--color-text-muted)", transition: "color 0.2s ease" }}>
         {label}
       </span>
     </button>
@@ -10560,7 +10261,7 @@ function BarChartDecor() {
   return (
     <div className="flex items-end gap-[3px]" style={{ height: 20 }}>
       {bars.map((h, i) => (
-        <div key={i} style={{ width: 4, height: (h / max) * 20, borderRadius: 2, background: `linear-gradient(180deg, ${GOLD} 0%, rgba(201,162,39,0.4) 100%)` }} />
+        <div key={i} style={{ width: 4, height: (h / max) * 20, borderRadius: 0, background: "var(--color-primary)" }} />
       ))}
     </div>
   );
@@ -10580,22 +10281,22 @@ interface ArticleCardProps {
 function ArticleCard({ imageSrc, category, title, excerpt, readTime = "5분", isLarge = false }: ArticleCardProps) {
   const { t } = useI18n();
   return (
-    <div className="relative overflow-hidden flex flex-col" style={{ borderRadius: 20, background: "#F1F4F8", boxShadow: "0 8px 32px rgba(27,42,74,0.08), 0 2px 8px rgba(27,42,74,0.06)", border: "1px solid rgba(27,42,74,0.06)" }}>
+    <div className="relative overflow-hidden flex flex-col" style={{ borderRadius: 0, background: "var(--color-surface)", border: "1px solid var(--color-border)" }}>
       <div className="relative overflow-hidden" style={{ height: isLarge ? 220 : 160 }}>
         <ImageWithFallback src={imageSrc} alt={title} className="w-full h-full object-cover" style={{ transition: "transform 0.4s ease" }} />
-        <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0) 20%, rgba(1,22,13,0.6) 70%, rgba(1,22,13,0.95) 100%)" }} />
+        <div className="absolute inset-0" style={{ background: "var(--color-scrim)" }} />
         <div className="absolute bottom-[12px] left-[14px]">
-          <div className="px-[10px] py-[3px] rounded-[10px]" style={{ background: "rgba(185,236,238,0.55)", backdropFilter: "blur(8px)" }}>
-            <span className="uppercase tracking-[0.8px]" style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: "#356668" }}>{category}</span>
+          <div className="px-[10px] py-[3px] rounded-[10px]" style={{ background: "var(--mint)" }}>
+            <span className="uppercase tracking-[0.8px]" style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)" }}>{category}</span>
           </div>
         </div>
       </div>
       <div className="flex flex-col gap-[8px] px-[16px] py-[14px]">
-        <h3 className="m-0" style={{ fontFamily: "'Pretendard Variable', sans-serif", fontWeight: isLarge ? 700 : 600, fontSize: isLarge ? 18 : 15, lineHeight: 1.45, color: "var(--color-text-primary)", letterSpacing: "-0.3px" }}>{title}</h3>
-        <p className="m-0" style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 400, fontSize: 12, lineHeight: 1.6, color: "var(--color-text-primary)" }}>{excerpt}</p>
+        <h3 className="m-0" style={{ fontWeight: isLarge ? 700 : 600, fontSize: isLarge ? 21 : 17, lineHeight: 1.45, color: "var(--color-text-primary)", letterSpacing: "-0.3px" }}>{title}</h3>
+        <p className="m-0" style={{ fontWeight: 400, fontSize: 16, lineHeight: 1.6, color: "var(--color-text-primary)" }}>{excerpt}</p>
         <div className="flex items-center gap-[6px] mt-[2px]">
           <div style={{ width: 4, height: 4, borderRadius: "50%", background: GOLD }} />
-          <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 600, fontSize: 12, color: "rgba(201,162,39,0.75)" }}>{readTime}{t("readtime.suffix")}</span>
+          <span style={{ fontWeight: 600, fontSize: 16, color: "var(--color-text-primary)" }}>{readTime}{t("readtime.suffix")}</span>
         </div>
       </div>
     </div>
@@ -10617,7 +10318,7 @@ function QuickChips() {
     <div className="flex gap-[8px] overflow-x-auto pb-[2px]" style={{ scrollbarWidth: "none" }}>
       {chipKeys.map((key, i) => (
         <button key={i} onClick={() => setActive(i)} className="flex-shrink-0 px-[14px] py-[6px] rounded-[20px] border-0 cursor-pointer hover:scale-105 active:scale-95"
-          style={{ background: i === active ? `rgba(201,162,39,0.15)` : "rgba(27,42,74,0.04)", border: `1px solid ${i === active ? "rgba(201,162,39,0.5)" : "rgba(27,42,74,0.08)"}`, fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: i === active ? 700 : 500, fontSize: 12, color: i === active ? GOLD : "rgba(27,42,74,0.5)", transition: "all 0.2s ease" }}>
+          style={{ background: i === active ? "var(--sun)" : "var(--color-surface-warm)", border: `1px solid ${i === active ? "var(--color-border)" : "var(--color-border)"}`, fontWeight: i === active ? 700 : 500, fontSize: 16, color: i === active ? GOLD : "var(--color-text-muted)", transition: "all 0.2s ease" }}>
           {t(key)}
         </button>
       ))}
@@ -10631,11 +10332,11 @@ function QuickChips() {
 function AnnouncementBanner() {
   const { t } = useI18n();
   return (
-    <div className="flex items-center gap-[10px] px-[14px] py-[10px] rounded-[14px]" style={{ background: "linear-gradient(135deg, rgba(201,162,39,0.12) 0%, rgba(201,162,39,0.06) 100%)", border: "1px solid rgba(201,162,39,0.25)" }}>
+    <div className="flex items-center gap-[10px] px-[14px] py-[10px] rounded-[14px]" style={{ background: "var(--sun)", border: "1px solid var(--sun-e)" }}>
       <Megaphone size={12} strokeWidth={2} />
       <div className="flex flex-col gap-[1px] flex-1 min-w-0">
-        <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: GOLD }}>{t("announce.tag")} · {t("announce.title")}</span>
-        <span className="truncate" style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 400, fontSize: 12, color: "rgba(201,162,39,0.65)" }}>{t("announce.body")}</span>
+        <span style={{ fontWeight: 700, fontSize: 17, color: GOLD }}>{t("announce.tag")} · {t("announce.title")}</span>
+        <span className="truncate" style={{ fontWeight: 400, fontSize: 16, color: "var(--color-text-primary)" }}>{t("announce.body")}</span>
       </div>
     </div>
   );
@@ -10657,42 +10358,32 @@ interface ScreenHeaderProps {
   accentColor: string;
   light?: boolean; // true = 밝은 배경 화면용 (어두운 글자색으로 명암 확보)
 }
-function ScreenHeader({ emoji, titleKo, titleEn, descKo, descEn, accentColor, light }: ScreenHeaderProps) {
+function ScreenHeader({ titleKo, titleEn, descKo, descEn }: ScreenHeaderProps) {
   const { lang } = useI18n();
-  const titleColor = light ? "#1B2A4A" : "#1B2A4A";
-  const descColor  = light ? "var(--color-text-secondary)" : "rgba(27,42,74,0.82)";
-  const borderColor = light ? "rgba(0,0,0,0.07)" : "rgba(27,42,74,0.07)";
+  /* 화면마다 제목 하나(h1). 아이콘 상자와 화면별 색은 걷어 냈다 (조각보 2026-12-30) */
   return (
-    <div className="px-[20px] pt-[24px] pb-[20px]" style={{ borderBottom: `1px solid ${borderColor}` }}>
-      <div className="flex items-center gap-[14px]">
-        <div className="flex items-center justify-center" style={{ width: 52, height: 52, borderRadius: 16, background: `${accentColor}22`, border: `1px solid ${accentColor}44`, color: accentColor }}>
-          <EmojiIcon emoji={emoji} size={26} strokeWidth={1.7} />
-        </div>
-        <div>
-          <h2 className="m-0" style={{ fontFamily: "'Pretendard Variable',sans-serif", fontWeight: 700, fontSize: 22, letterSpacing: "-0.5px", color: titleColor }}>
-            {lang === "ko" ? titleKo : titleEn}
-          </h2>
-          <p className="m-0 mt-[3px]" style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: descColor }}>
-            {lang === "ko" ? descKo : descEn}
-          </p>
-        </div>
-      </div>
-    </div>
+    <header className="jg"><div className="px-5 min-[900px]:px-10" style={{ paddingTop: 28, paddingBottom: 20 }}>
+      <h1 className="h1 h1c">{lang === "ko" ? titleKo : titleEn}</h1>
+      <p style={{ marginTop: 6, color: "var(--color-text-secondary)" }}>{lang === "ko" ? descKo : descEn}</p>
+    </div></header>
   );
 }
 
 /* ─────────────────────────────────────────
    SUB TAB BAR (탭 안의 서브탭)
 ───────────────────────────────────────── */
-function SubTabBar({ tabs, active, onChange, accentColor = "rgba(255,255,255,0.9)" }: { tabs: string[]; active: number; onChange: (i: number) => void; accentColor?: string }) {
+function SubTabBar({ tabs, active, onChange }: { tabs: string[]; active: number; onChange: (i: number) => void; accentColor?: string }) {
+  /* 옆으로 숨기지 않고 줄을 바꿔 모두 보인다 */
   return (
-    <div className="flex overflow-x-auto" style={{ scrollbarWidth: "none", borderBottom: "1px solid rgba(27,42,74,0.08)" }}>
-      {tabs.map((tab, i) => (
-        <button key={i} onClick={() => onChange(i)} className="flex-shrink-0 border-0 cursor-pointer hover:opacity-80"
-          style={{ padding: "10px 16px", minHeight: 44, background: "transparent", fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 13, color: i === active ? "#1B2A4A" : "rgba(27,42,74,0.72)", borderBottom: i === active ? `2px solid ${accentColor}` : "2px solid transparent", whiteSpace: "nowrap", transition: "all 0.2s ease" }}>
-          {noEmoji(tab)}
-        </button>
-      ))}
+    <div className="jg">
+      <div className="flex flex-wrap px-5 min-[900px]:px-10" style={{ gap: 8, paddingTop: 4, paddingBottom: 16 }}>
+        {tabs.map((tab, i) => (
+          <button key={i} type="button" onClick={() => onChange(i)} aria-pressed={i === active}
+            className={i === active ? "tab on" : "tab"}>
+            {noEmoji(tab)}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -10705,15 +10396,14 @@ interface InfoCardProps {
   accentColor?: string;
   children: React.ReactNode;
 }
-function InfoCard({ title, accentColor = "rgba(255,255,255,0.25)", children }: InfoCardProps) {
+function InfoCard({ title, children }: InfoCardProps) {
+  /* 상자 대신 위에 줄 하나 — 색 띠로 나누지 않는다 */
   return (
-    <div style={{ background: "rgba(27,42,74,0.04)", borderRadius: 16, marginBottom: 12, overflow: "hidden", border: "1px solid rgba(27,42,74,0.07)", borderLeft: `3px solid ${accentColor}` }}>
+    <div style={{ borderTop: "1px solid var(--color-border)", padding: "24px 0 20px" }}>
       {title && (
-        <div style={{ padding: "14px 18px 10px" }}>
-          <div style={{ fontFamily: "'Pretendard Variable',sans-serif", fontWeight: 800, fontSize: 14, color: "var(--color-text-primary)", letterSpacing: "-0.2px" }}>{title}</div>
-        </div>
+        <h2 style={{ margin: "0 0 12px", fontWeight: 700, fontSize: 21, lineHeight: 1.4, color: "var(--color-text-primary)", letterSpacing: "-0.025em" }}>{noEmoji(title)}</h2>
       )}
-      <div style={{ padding: title ? "0 18px 16px" : "16px 18px" }}>{children}</div>
+      <div>{children}</div>
     </div>
   );
 }
@@ -10721,15 +10411,15 @@ function InfoCard({ title, accentColor = "rgba(255,255,255,0.25)", children }: I
 /* ─────────────────────────────────────────
    STEP ITEM (순서가 있는 체크리스트)
 ───────────────────────────────────────── */
-function StepItem({ num, title, desc, accentColor = MINT }: { num: number; title: string; desc: string; accentColor?: string }) {
+function StepItem({ num, title, desc }: { num: number; title: string; desc: string; accentColor?: string }) {
   return (
-    <div className="flex gap-[12px]" style={{ marginBottom: 14 }}>
-      <div className="flex-shrink-0 flex items-center justify-center" style={{ width: 26, height: 26, borderRadius: "50%", background: `${accentColor}22`, border: `1px solid ${accentColor}55`, marginTop: 1 }}>
-        <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 12, color: accentColor }}>{num}</span>
-      </div>
-      <div style={{ flex: 1 }}>
-        <div style={{ fontFamily: "'Pretendard Variable',sans-serif", fontWeight: 700, fontSize: 13, color: "var(--color-text-primary)", marginBottom: 3 }}>{title}</div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, lineHeight: 1.65, color: "var(--color-text-secondary)" }}>{desc}</div>
+    <div style={{ display: "flex", gap: 14, marginBottom: 20 }}>
+      <div style={{ flexShrink: 0, width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center",
+        background: "var(--mint)", borderWidth: "0 4px 4px 0", borderStyle: "solid", borderColor: "var(--mint-e)",
+        fontWeight: 800, fontSize: 18, lineHeight: 1, color: "var(--color-text-primary)" }}>{num}</div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontWeight: 700, fontSize: 19, lineHeight: 1.45, color: "var(--color-text-primary)", marginBottom: 3 }}>{title}</div>
+        <div style={{ fontSize: 17, lineHeight: 1.65, color: "var(--color-text-secondary)" }}>{desc}</div>
       </div>
     </div>
   );
@@ -10740,6 +10430,13 @@ function StepItem({ num, title, desc, accentColor = MINT }: { num: number; title
 ───────────────────────────────────────── */
 // desc 텍스트에서 📍주소·📞전화를 추출해 Maps/전화 링크로 변환
 // 지도: Google Maps (범용) + Apple Maps (iPhone 네이티브) 동시 제공
+/* 전화 단추에 쓸 글 — 앞에서 "(206) 386-6000" 이 "206" 으로 잘려 보였다. 짝 없는 괄호만 걷는다 */
+function phoneLabel(raw: string): string {
+  let p = raw.replace(/[\s(\-]+$/, "").trim();
+  if (/^\([^()]*\)$/.test(p)) p = p.slice(1, -1).trim();
+  if ((p.match(/\)/g) || []).length > (p.match(/\(/g) || []).length) p = p.replace(/\)(?=[^)]*$)/, "").trim();
+  return p;
+}
 function renderDescWithLinks(desc: string, accentColor: string, ko = true) {
   if (!desc) return null;
   const addrMatch  = desc.match(/📍\s*([^|📞🔗\n]+)/);
@@ -10764,44 +10461,44 @@ function renderDescWithLinks(desc: string, accentColor: string, ko = true) {
   return (
     <div>
       {cleanDesc && (
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 13, lineHeight: 1.6, color: "var(--color-text-secondary)", marginTop: 5, whiteSpace: "pre-wrap" }}>
+        <div style={{ fontSize: 16, lineHeight: 1.6, color: "var(--color-text-secondary)", marginTop: 5, whiteSpace: "pre-wrap" }}>
           {noEmoji(cleanDesc).replace(/^\s*\|\s*|\s*\|\s*$/g, "")}
         </div>
       )}
       {/* 링크 버튼 행 */}
       {(addr || phone || webHref) && (
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
 
           {/* Google Maps 버튼 */}
           {googleMapsUrl && (
             <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer"
-              style={{ display: "inline-flex", alignItems: "center", gap: 5, textDecoration: "none",
-                background: `${accentColor}18`, border: `1px solid ${accentColor}33`,
-                borderRadius: 22, padding: "0 14px", minHeight: 44 }}>
+              style={{ display: "inline-flex", alignItems: "center", gap: 7, textDecoration: "none",
+                background: "var(--color-surface)", border: "2px solid var(--edge)",
+                borderRadius: 24, padding: "0 16px", minHeight: 48 }}>
               <MapPin size={13} strokeWidth={2} aria-hidden="true" />
-              <span style={{ fontSize: 12, color: inkColor(accentColor), fontWeight: 700 }}>Google Maps</span>
+              <span style={{ fontSize: 17, color: "var(--color-text-primary)", fontWeight: 700 }}>Google Maps</span>
             </a>
           )}
 
           {/* 전화 버튼 */}
           {phone && (
             <a href={`tel:${phone.replace(/\D/g, "")}`}
-              style={{ display: "inline-flex", alignItems: "center", gap: 5, textDecoration: "none",
-                background: `${accentColor}18`, border: `1px solid ${accentColor}33`,
-                borderRadius: 22, padding: "0 14px", minHeight: 44 }}>
+              style={{ display: "inline-flex", alignItems: "center", gap: 7, textDecoration: "none",
+                background: "var(--color-surface)", border: "2px solid var(--edge)",
+                borderRadius: 24, padding: "0 16px", minHeight: 48 }}>
               <Phone size={13} strokeWidth={2} aria-hidden="true" />
-              <span style={{ fontSize: 12, color: inkColor(accentColor), fontWeight: 700 }}>{phone.trim().replace(/^\(/, "").split(")")[0].trim()}</span>
+              <span style={{ fontSize: 17, color: "var(--color-text-primary)", fontWeight: 700 }}>{phoneLabel(phone)}</span>
             </a>
           )}
 
           {/* 공식 웹사이트 버튼 */}
           {webHref && (
             <a href={webHref} target="_blank" rel="noopener noreferrer"
-              style={{ display: "inline-flex", alignItems: "center", gap: 5, textDecoration: "none",
-                background: "rgba(110,231,183,0.12)", border: "1px solid rgba(110,231,183,0.3)",
-                borderRadius: 22, padding: "0 14px", minHeight: 44 }}>
+              style={{ display: "inline-flex", alignItems: "center", gap: 7, textDecoration: "none",
+                background: "var(--color-surface)", border: "2px solid var(--edge)",
+                borderRadius: 24, padding: "0 16px", minHeight: 48 }}>
               <Globe size={13} strokeWidth={2} aria-hidden="true" />
-              <span style={{ fontSize: 12, color: "var(--color-success)", fontWeight: 700 }}>{ko ? "공식 웹사이트" : "Official website"}</span>
+              <span style={{ fontSize: 17, color: "var(--color-text-primary)", fontWeight: 700 }}>{ko ? "공식 웹사이트" : "Official website"}</span>
             </a>
           )}
         </div>
@@ -10831,10 +10528,10 @@ function ContactRow({ website, email, phone, desc, accentColor }:
   if (!showWeb && !showTel && !showMail) return null;
 
   const btn: React.CSSProperties = {
-    display: "inline-flex", alignItems: "center", gap: 5, textDecoration: "none",
-    background: accentColor + "18", border: "1px solid " + accentColor + "33",
-    borderRadius: 22, padding: "0 14px", minHeight: 44,
-    fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 13, fontWeight: 700, color: inkColor(accentColor, 6),
+    display: "inline-flex", alignItems: "center", gap: 7, textDecoration: "none",
+    background: "var(--color-surface)", border: "2px solid var(--edge)",
+    borderRadius: 24, padding: "0 16px", minHeight: 48,
+    fontSize: 17, fontWeight: 700, color: "var(--color-text-primary)",
   };
   const Ico = ({ children }: { children: React.ReactNode }) => (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}
@@ -10843,7 +10540,7 @@ function ContactRow({ website, email, phone, desc, accentColor }:
   );
 
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
       {showWeb && (
         <a href={/^https?:\/\//i.test(web) ? web : "https://" + web}
            target="_blank" rel="noopener noreferrer" style={btn}>
@@ -10867,11 +10564,7 @@ function ContactRow({ website, email, phone, desc, accentColor }:
   );
 }
 
-/* 글자용 강조색 — 밝은 바탕에서 읽히도록 (2026-11-02, 설계도 ⑦-7)
-   도시 색·금색·주황은 배경·선으로는 좋지만 글자로는 흐리다(대비 2~3).
-   바탕 #F7F8FB 기준 대비 5.4 이상이 될 때까지 짙게 섞는다. 색의 성격은 그대로 남는다.
-   (2026-11-02: 4.5로 맞추면 같은 색을 엷게 깐 꼬리표·단추 위에서는 3.7~4.4로 떨어졌다. 그래서 여유를 둔다)
-   target — 같은 색을 더 진하게 깐 단추(교회 연락 단추 등)는 6으로 높여 부른다. */
+/* 글자색 — 토큰이면 그대로, 도시 색 같은 직접 쓴 색이면 먹색으로 (2026-12-30, 조각보). 글자는 색으로 구분하지 않는다. */
 /* 상태 꼬리표 — 영어 화면에서만 바꿔 그린다 (2026-11-03). 동네 이름·업종 같은 데이터 꼬리표는 그대로 둔다 */
 const TAG_EN: Record<string, string> = {
   "검증됨": "Verified", "확인중": "Checking", "확인 중": "Checking", "필수": "Required", "무료": "Free",
@@ -10886,43 +10579,29 @@ const DENOM_EN: Record<string, string> = {
   "초교파": "Non-denominational", "커뮤니티": "Community",
 };
 
-function inkColor(hex: string, target = 5.4): string {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
-  if (!m) return hex;
-  const n = parseInt(m[1], 16);
-  let rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  const lum = (c: number[]) => c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); })
-    .reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
-  const bg = lum([247, 248, 251]);
-  for (let k = 0; k < 20 && (bg + 0.05) / (lum(rgb) + 0.05) < target; k++) rgb = rgb.map(v => Math.round(v * 0.88));
-  return "#" + rgb.map(v => v.toString(16).padStart(2, "0")).join("");
+function inkColor(color: string, _target?: number): string {
+  return /^var\(/.test(color || "") ? color : "var(--color-text-primary)";
 }
 
-function PlaceCard({ emoji, name, nameEn, desc, tags, accentColor = MINT, website, email, phone }: { emoji: string; name: string; nameEn?: string; desc: string; tags?: string[]; accentColor?: string; website?: string; email?: string; phone?: string }) {
+function PlaceCard({ name, nameEn, desc, tags, accentColor = MINT, website, email, phone }: { emoji: string; name: string; nameEn?: string; desc: string; tags?: string[]; accentColor?: string; website?: string; email?: string; phone?: string }) {
   const { lang } = useI18n();
+  /* 카드 대신 줄 — 이름, 설명, 닿는 길, 꼬리표 차례 */
   return (
-    <div className="transition-all duration-200 hover:scale-[1.02] hover:border-opacity-20" style={{ background: "rgba(27,42,74,0.04)", borderRadius: 16, padding: "14px 16px", border: "1px solid rgba(27,42,74,0.07)" }}>
-      <div className="flex items-start gap-[12px]">
-        <div className="flex-shrink-0 flex items-center justify-center" style={{ width: 44, height: 44, borderRadius: 13, background: `${accentColor}18`, color: accentColor }}>
-          <EmojiIcon emoji={emoji} size={20} strokeWidth={1.8} />
+    <div style={{ padding: "20px 0", borderBottom: "1px solid var(--color-border)" }}>
+      <div style={{ fontWeight: 700, fontSize: 20, lineHeight: 1.4, letterSpacing: "-0.025em", color: "var(--color-text-primary)" }}>{noEmoji(name)}</div>
+      {/* 영어 모드에서는 name 이 이미 영문명이라 같은 이름이 두 번 나왔다. 같으면 한 줄만 그린다. */}
+      {nameEn && nameEn.trim().toLowerCase() !== (name || "").trim().toLowerCase() && (
+        <div style={{ fontSize: 17, color: "var(--color-text-secondary)", marginTop: 1 }}>{noEmoji(nameEn)}</div>
+      )}
+      {renderDescWithLinks(desc, accentColor, lang === "ko")}
+      <ContactRow website={website} email={email} phone={phone} desc={desc} accentColor={accentColor} />
+      {tags && tags.length > 0 && (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
+          {tags.map((tag, i) => (
+            <span key={i} style={{ background: "var(--sky)", color: "var(--color-text-primary)", padding: "3px 9px", fontSize: 16, lineHeight: "22px", fontWeight: 600 }}>{lang === "ko" ? noEmoji(tag) : (TAG_EN[noEmoji(tag)] || noEmoji(tag))}</span>
+          ))}
         </div>
-        <div style={{ flex: 1 }}>
-          <div style={{ fontFamily: "'Pretendard Variable',sans-serif", fontWeight: 700, fontSize: 14, color: "var(--color-text-primary)" }}>{noEmoji(name)}</div>
-          {/* 영어 모드에서는 name 이 이미 영문명이라 같은 이름이 두 번 나왔다. 같으면 한 줄만 그린다. */}
-          {nameEn && nameEn.trim().toLowerCase() !== (name || "").trim().toLowerCase() && (
-            <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", marginTop: 1 }}>{noEmoji(nameEn)}</div>
-          )}
-          {renderDescWithLinks(desc, inkColor(accentColor), lang === "ko")}
-          <ContactRow website={website} email={email} phone={phone} desc={desc} accentColor={inkColor(accentColor)} />
-          {tags && (
-            <div className="flex flex-wrap gap-[5px] mt-[8px]">
-              {tags.map((tag, i) => (
-                <span key={i} style={{ background: `${accentColor}18`, border: `1px solid ${accentColor}33`, color: inkColor(accentColor), borderRadius: 8, padding: "2px 8px", fontSize: 12, fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 600 }}>{lang === "ko" ? noEmoji(tag) : (TAG_EN[noEmoji(tag)] || noEmoji(tag))}</span>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -10930,15 +10609,14 @@ function PlaceCard({ emoji, name, nameEn, desc, tags, accentColor = MINT, websit
 /* ─────────────────────────────────────────
    EMERGENCY ROW
 ───────────────────────────────────────── */
-function EmergencyRow({ emoji, title, number, desc }: { emoji: string; title: string; number: string; desc: string }) {
+function EmergencyRow({ title, number, desc }: { emoji: string; title: string; number: string; desc: string }) {
   return (
-    <a href={`tel:${number.replace(/\D/g, "")}`} className="transition-colors duration-200 hover:bg-[rgba(248,113,113,0.08)]" style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 18px", borderBottom: "1px solid rgba(27,42,74,0.06)", textDecoration: "none" }}>
-      <div style={{ width: 42, height: 42, borderRadius: 13, background: "rgba(239,68,68,0.15)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, flexShrink: 0, color: "#DC2626" }}><EmojiIcon emoji={emoji} size={20} strokeWidth={1.9} /></div>
-      <div style={{ flex: 1 }}>
-        <div style={{ fontFamily: "'Pretendard Variable',sans-serif", fontWeight: 700, fontSize: 14, color: "var(--color-text-primary)" }}>{title}</div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-primary)", marginTop: 2 }}>{desc}</div>
-      </div>
-      <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 16, color: "#B91C1C" }}>{number}</div>
+    <a href={`tel:${number.replace(/\D/g, "")}`} className="hover:underline" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "4px 16px", minHeight: 64, padding: "14px 0", borderBottom: "1px solid var(--color-border)", textDecorationThickness: 2, textUnderlineOffset: 5 }}>
+      <span style={{ flex: "1 1 170px", minWidth: 0, overflowWrap: "anywhere" }}>
+        <span style={{ display: "block", fontWeight: 700, fontSize: 19, color: "var(--color-text-primary)" }}>{title}</span>
+        <span style={{ display: "block", fontSize: 17, color: "var(--color-text-secondary)", marginTop: 2 }}>{desc}</span>
+      </span>
+      <span style={{ fontWeight: 800, fontSize: 21, letterSpacing: "-0.02em", whiteSpace: "nowrap", color: "var(--color-error)" }}>{number}</span>
     </a>
   );
 }
@@ -10970,58 +10648,38 @@ function CityRequestForm({ lang }: { lang: string }) {
     setTimeout(() => setSent(false), 4000);
   };
 
-  const inputStyle: React.CSSProperties = {
-    width: "100%", padding: "11px 14px",
-    background: "rgba(27,42,74,0.06)",
-    border: "1px solid rgba(27,42,74,0.12)",
-    borderRadius: 10, color: "var(--color-text-primary)",
-    fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 13,
-    marginBottom: 8, boxSizing: "border-box",
-  };
+  const label: React.CSSProperties = { display: "block", fontSize: 18, fontWeight: 700, marginBottom: 8 };
 
   return (
-    <div style={{ background: "rgba(27,42,74,0.03)", border: "1px solid rgba(110,231,183,0.18)", borderRadius: 14, padding: "16px", marginBottom: 12 }}>
-      <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 13, color: "var(--color-success)", marginBottom: 6 }}>
-        🌏 {ko ? "내 도시에도 HebronGuide를 만들어 주세요" : "Bring HebronGuide to My City"}
-      </div>
-      <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.7, marginBottom: 12 }}>
+    <div className="jg" style={{ borderTop: "1px solid var(--color-border)", padding: "28px 0 12px" }}>
+      <h2 className="h3">{ko ? "내 도시에도 HebronGuide를 만들어 주세요" : "Bring HebronGuide to My City"}</h2>
+      <p style={{ marginTop: 6, marginBottom: 20, color: "var(--color-text-secondary)", whiteSpace: "pre-line" }}>
         {ko
           ? "아직 HebronGuide가 없는 도시라면 신청해 주세요.\n이름과 이메일을 남겨 주시면 담당자가 연락드립니다."
           : "If HebronGuide isn't in your city yet, let us know.\nLeave your name and email — we'll reach out to you."}
+      </p>
+      <div style={{ display: "grid", gap: 18, maxWidth: 520 }}>
+        <div>
+          <label htmlFor="hg-cr-name" style={label}>{ko ? "이름" : "Name"}</label>
+          <input id="hg-cr-name" className="inp" autoComplete="name" placeholder={ko ? "이름 / Name" : "Your Name"}
+            value={name} onChange={e => setName(e.target.value)} />
+        </div>
+        <div>
+          <label htmlFor="hg-cr-email" style={label}>{ko ? "이메일" : "Email"}</label>
+          <input id="hg-cr-email" className="inp" type="email" autoComplete="email" placeholder={ko ? "이메일 / Email" : "Email Address"}
+            value={email} onChange={e => setEmail(e.target.value)} />
+        </div>
+        <div>
+          <label htmlFor="hg-cr-city" style={label}>{ko ? "도시" : "City"}</label>
+          <input id="hg-cr-city" className="inp" placeholder={ko ? "도시, 주/국가 (예: 오타와, ON, 캐나다)" : "City, State/Country (e.g. Ottawa, ON, Canada)"}
+            value={city} onChange={e => setCity(e.target.value)} />
+        </div>
+        <button type="button" className="btn" onClick={handleSubmit} style={{ justifySelf: "start" }}>
+          <span aria-live="polite">{sent
+            ? (ko ? "신청이 전달되었습니다!" : "Request Sent!")
+            : (ko ? "도시 추가 요청하기" : "Request My City")}</span>
+        </button>
       </div>
-      <input
-        style={inputStyle}
-        placeholder={ko ? "이름 / Name" : "Your Name"}
-        value={name}
-        onChange={e => setName(e.target.value)}
-      />
-      <input
-        style={inputStyle}
-        placeholder={ko ? "이메일 / Email" : "Email Address"}
-        type="email"
-        value={email}
-        onChange={e => setEmail(e.target.value)}
-      />
-      <input
-        style={{ ...inputStyle, marginBottom: 12 }}
-        placeholder={ko ? "도시, 주/국가 (예: 오타와, ON, 캐나다)" : "City, State/Country (e.g. Ottawa, ON, Canada)"}
-        value={city}
-        onChange={e => setCity(e.target.value)}
-      />
-      <button
-        onClick={handleSubmit}
-        style={{
-          width: "100%", padding: "12px",
-          background: sent ? "rgba(110,231,183,0.2)" : "rgba(110,231,183,0.15)",
-          border: `1px solid rgba(110,231,183,${sent ? "0.5" : "0.3"})`,
-          borderRadius: 10, cursor: "pointer",
-          fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 13,
-          color: "var(--color-success)",
-        }}>
-        {sent
-          ? (ko ? "신청이 전달되었습니다!" : "Request Sent!")
-          : (ko ? "도시 추가 요청하기 →" : "Request My City →")}
-      </button>
     </div>
   );
 }
@@ -11043,36 +10701,35 @@ function HebronServiceCard({ icon, titleKo, titleEn, descKo, descEn, color, lang
     <a href={`mailto:hebronplatform@gmail.com?subject=HebronGuide ${titleEn} 관심 등록`}
       style={{ display: "block", textDecoration: "none", marginTop: 16 }}>
       <div style={{
-        background: `linear-gradient(135deg, ${color}12, ${color}06)`,
-        border: `1px solid ${color}35`,
-        borderRadius: 14, padding: "14px 16px",
+        background: "var(--color-surface-warm)",
+        border: "1px solid var(--color-border)",
+        borderRadius: 0, padding: "14px 16px",
         display: "flex", alignItems: "center", gap: 12,
         transition: "all 0.15s",
       }}
-        onMouseEnter={e => (e.currentTarget.style.background = `linear-gradient(135deg, ${color}20, ${color}10)`)}
-        onMouseLeave={e => (e.currentTarget.style.background = `linear-gradient(135deg, ${color}12, ${color}06)`)}>
-        <span style={{ fontSize: 24, flexShrink: 0 }}>{icon}</span>
+        onMouseEnter={e => (e.currentTarget.style.background = "var(--color-surface-warm)")}
+        onMouseLeave={e => (e.currentTarget.style.background = "var(--color-surface-warm)")}>
+        <span style={{ fontSize: 26, flexShrink: 0 }}>{icon}</span>
         <div style={{ flex: 1 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 3 }}>
-            <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 13, color: "var(--color-text-primary)" }}>
+            <span style={{ fontWeight: 800, fontSize: 17, color: "var(--color-text-primary)" }}>
               {ko ? titleKo : titleEn}
             </span>
-            <span style={{ background: `${color}25`, border: `1px solid ${color}50`, color: color, borderRadius: 10, padding: "1px 7px", fontSize: 12, fontWeight: 700 }}>
+            <span style={{ background: "var(--color-surface-warm)", border: "1px solid var(--color-border)", color: color, borderRadius: 0, padding: "1px 7px", fontSize: 17, fontWeight: 700 }}>
               {ko ? "준비 중" : "Coming Soon"}
             </span>
           </div>
-          <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.5 }}>
+          <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.5 }}>
             {ko ? descKo : descEn}
           </div>
         </div>
-        <span aria-hidden="true" style={{ color: color, fontSize: 16, flexShrink: 0 }}>→</span>
       </div>
     </a>
   );
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   🌱 커뮤니티 시스템 — 이민자가 함께 만들어가는 정보
+   커뮤니티 시스템 — 이민자가 함께 만들어가는 정보
    - 각 섹션 하단에 "+ 여기에 올리기" 버튼
    - 3개 필드만 (이름, 연락처, 소개) → 즉시 등록
    - localStorage 저장 → 해당 섹션 맨 위에 표시
@@ -11160,23 +10817,20 @@ function CommunityItemCard({ item, lang }: { item: any; lang: string }) {
   const desc = lang === "ko" ? (item.desc_ko || item.desc)
              : lang === "es" ? (item.desc_es || item.desc)
              : (item.desc_en || item.desc);
+  const link: React.CSSProperties = { display: "inline-flex", alignItems: "center", minHeight: 44, fontSize: 17, fontWeight: 700, color: "var(--color-primary)", textDecoration: "underline", textUnderlineOffset: 4 };
   return (
-    <div style={{
-      background: "rgba(110,231,183,0.05)", border: "1px solid rgba(110,231,183,0.28)",
-      borderRadius: 14, padding: "14px 16px", marginBottom: 10,
-    }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-        <span style={{ fontSize: 18 }}>{item.emoji || "🌱"}</span>
-        <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: "var(--color-text-primary)" }}>{item.name}</span>
-        <span style={{ marginLeft: "auto", background: "rgba(110,231,183,0.15)", border: "1px solid rgba(110,231,183,0.35)", color: "var(--color-success)", borderRadius: 8, padding: "2px 8px", fontSize: 12, fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, flexShrink: 0 }}>
+    <div style={{ padding: "18px 0", borderBottom: "1px solid var(--color-border)" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 10px" }}>
+        <span style={{ fontWeight: 700, fontSize: 20, color: "var(--color-text-primary)" }}>{item.name}</span>
+        <span style={{ background: "var(--mint)", color: "var(--color-text-primary)", padding: "3px 9px", fontSize: 16, lineHeight: "22px", fontWeight: 600 }}>
           {lang === "ko" ? "커뮤니티" : lang === "es" ? "Comunidad" : "Community"}
         </span>
       </div>
-      {desc && <div style={{ fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.65, marginBottom: 6 }}>{desc}</div>}
-      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-        {item.contact && <a href={`tel:${item.contact}`} style={{ fontSize: 12, color: "var(--color-success)", textDecoration: "none", fontWeight: 700 }}>📞 {item.contact}</a>}
-        {item.website && <a href={item.website} target="_blank" rel="noopener" style={{ fontSize: 12, color: "var(--color-success)", textDecoration: "none", fontWeight: 700 }}>🔗 {lang === "ko" ? "웹사이트" : lang === "es" ? "Sitio web" : "Website"}</a>}
-        <span style={{ fontSize: 12, color: "var(--color-text-muted)", marginLeft: "auto" }}>{item.addedAt}</span>
+      {desc && <div style={{ fontSize: 17, color: "var(--color-text-secondary)", lineHeight: 1.65, marginTop: 4 }}>{desc}</div>}
+      <div style={{ display: "flex", gap: "0 18px", flexWrap: "wrap", alignItems: "center" }}>
+        {item.contact && <a href={`tel:${item.contact}`} style={link}>{item.contact}</a>}
+        {item.website && <a href={item.website} target="_blank" rel="noopener" style={link}>{lang === "ko" ? "웹사이트" : lang === "es" ? "Sitio web" : "Website"}</a>}
+        <span style={{ fontSize: 16, color: "var(--color-text-muted)" }}>{item.addedAt}</span>
       </div>
     </div>
   );
@@ -11222,47 +10876,38 @@ function CommunitySection({ category, citySlug, lang }: { category: string; city
   };
 
   if (sent) return (
-    <div style={{ marginTop: 20, background: "rgba(110,231,183,0.08)", border: "1px solid rgba(110,231,183,0.25)", borderRadius: 12, padding: "14px 16px", textAlign: "center", color: "var(--color-success)", fontSize: 13, fontWeight: 700 }}>
+    <div role="status" style={{ marginTop: 32, background: "var(--mint)", borderWidth: "0 6px 6px 0", borderStyle: "solid", borderColor: "var(--mint-e)", padding: "20px 24px", color: "var(--color-text-primary)", fontWeight: 700 }}>
       {ko ? "의견을 보내주셔서 감사합니다. 검토 후 반영하겠습니다." : "Thank you! We'll review and update soon."}
     </div>
   );
 
   return (
-    <div style={{ marginTop: 20 }}>
-      <div style={{ background: "rgba(27,42,74,0.03)", border: "1px solid rgba(27,42,74,0.08)", borderRadius: 12, padding: "14px 16px" }}>
-        <div style={{ display: "flex", alignItems: "flex-start", gap: 6, fontSize: 12, color: "var(--color-text-muted)", marginBottom: 10 }}>
-          <MessageCircle size={13} strokeWidth={2} style={{ flexShrink: 0, marginTop: 2 }} />
-          <span>{ko
-            ? `이 화면에서 불편했던 점이나, 더 있었으면 하는 정보가 있나요?`
-            : `Anything confusing here, or something you wish this ${label.en} page had?`}</span>
-        </div>
-        <textarea
-          value={text}
-          onChange={e => setText(e.target.value)}
-          aria-label={ko ? "불편했던 점이나 더 있었으면 하는 정보" : "What was confusing or missing"}
-          placeholder={ko ? "예: 예배 시간이 바뀌었어요 / 버튼을 찾기 어려웠어요" : "e.g. The service time changed / I couldn't find the button"}
-          rows={2}
-          style={{
-            width: "100%", background: "rgba(27,42,74,0.05)", border: "1px solid rgba(27,42,74,0.1)",
-            borderRadius: 8, padding: "10px 12px", color: "var(--color-text-primary)", fontSize: 13,
-            fontFamily: "inherit", resize: "none", marginBottom: 8,
-            boxSizing: "border-box" as const,
-          }}
-        />
-        <button
-          onClick={handleSend}
-          disabled={!text.trim()}
-          style={{
-            background: text.trim() ? "rgba(110,231,183,0.15)" : "rgba(27,42,74,0.04)",
-            border: `1px solid ${text.trim() ? "rgba(110,231,183,0.4)" : "rgba(27,42,74,0.08)"}`,
-            color: text.trim() ? "#047857" : "var(--color-text-secondary)",
-            borderRadius: 8, padding: "0 16px", minHeight: 44, fontSize: 13, fontWeight: 700,
-            cursor: text.trim() ? "pointer" : "default", fontFamily: "inherit",
-          }}
-        >
-          {ko ? "보내기" : "Send"}
-        </button>
-      </div>
+    <div className="jg" style={{ marginTop: 32, borderTop: "1px solid var(--color-border)", paddingTop: 28 }}>
+      <label htmlFor={`hg-fb-${category}`} style={{ display: "block", fontWeight: 700, fontSize: 19, lineHeight: 1.5, marginBottom: 12 }}>
+        {ko
+          ? `이 화면에서 불편했던 점이나, 더 있었으면 하는 정보가 있나요?`
+          : `Anything confusing here, or something you wish this ${label.en} page had?`}
+      </label>
+      <textarea
+        id={`hg-fb-${category}`}
+        className="inp"
+        value={text}
+        onChange={e => setText(e.target.value)}
+        placeholder={ko ? "예: 예배 시간이 바뀌었어요 / 버튼을 찾기 어려웠어요" : "e.g. The service time changed / I couldn't find the button"}
+        rows={2}
+        style={{ resize: "vertical", lineHeight: 1.5 }}
+      />
+      <button type="button" className="btn" onClick={handleSend} disabled={!text.trim()}
+        style={{ marginTop: 10, ...(text.trim() ? {} : { background: "var(--color-surface-warm)", color: "var(--color-text-muted)", cursor: "default" }) }}>
+        {ko ? "보내기" : "Send"}
+      </button>
+      {/* 이웃 글은 커뮤니티 페이지에 있다 (2026-12-30) */}
+      <p style={{ marginTop: 24 }}>
+        {ko ? "이웃 글을 나눌 자리를 준비하고 있어요. 지금은 예시 글이에요." : "We are preparing a place for neighbors to write. The posts there now are samples."}{" "}
+        <a href="/community.html" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, fontWeight: 700, color: "var(--color-primary)", textDecoration: "underline", textUnderlineOffset: 5 }}>
+          {ko ? "커뮤니티 미리 보기" : "Preview the community"}
+        </a>
+      </p>
     </div>
   );
 }
@@ -11277,22 +10922,22 @@ function BackToHomeButton({ onHome, lang }: { onHome?: () => void; lang: string 
       style={{
         display: "flex", alignItems: "center", gap: 8,
         padding: "10px 16px",
-        background: "rgba(242,153,74,0.08)",
+        background: "var(--sun)",
         border: "none",
-        borderBottom: "1px solid rgba(242,153,74,0.15)",
+        borderBottom: "1px solid var(--sun-e)",
         cursor: "pointer",
         width: "100%",
         transition: "background 0.15s",
       }}
-      onMouseEnter={e => (e.currentTarget.style.background = "rgba(242,153,74,0.15)")}
-      onMouseLeave={e => (e.currentTarget.style.background = "rgba(242,153,74,0.08)")}
+      onMouseEnter={e => (e.currentTarget.style.background = "var(--sun)")}
+      onMouseLeave={e => (e.currentTarget.style.background = "var(--sun)")}
     >
-      <div style={{ width: 28, height: 28, borderRadius: 8, background: "rgba(242, 153, 74, 0.2)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Home size={12} strokeWidth={2} /></div>
+      <div style={{ width: 28, height: 28, borderRadius: 0, background: "var(--sun)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Home size={12} strokeWidth={2} /></div>
       <div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: "#F2994A" }}>
-          {lang === "ko" ? "← 홈으로" : "← Home"}
+        <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)" }}>
+          {lang === "ko" ? "홈으로" : "Home"}
         </div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "rgba(242,153,74,0.6)", marginTop: 1 }}>
+        <div style={{ fontSize: 16, color: "var(--color-text-primary)", marginTop: 1 }}>
           HebronGuide
         </div>
       </div>
@@ -11317,23 +10962,20 @@ function FloatingHomeButton({ activeNav, onHome }: { activeNav: number; onHome: 
         width: 44,
         height: 44,
         borderRadius: "50%",
-        background: "#F2994A",
+        background: "var(--color-primary)",
         border: "none",
-        boxShadow: "0 4px 16px rgba(242,153,74,0.45)",
         cursor: "pointer",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        fontSize: 20,
-        transition: "transform 0.15s ease, box-shadow 0.15s ease",
+        fontSize: 21,
+        transition: "transform 0.15s ease",
       }}
       onMouseEnter={e => {
         (e.currentTarget as HTMLElement).style.transform = "scale(1.1)";
-        (e.currentTarget as HTMLElement).style.boxShadow = "0 6px 20px rgba(242,153,74,0.6)";
       }}
       onMouseLeave={e => {
         (e.currentTarget as HTMLElement).style.transform = "scale(1)";
-        (e.currentTarget as HTMLElement).style.boxShadow = "0 4px 16px rgba(242,153,74,0.45)";
       }}
       title="홈으로"
     ><EmojiIcon emoji={"🏠"} size={18} /></button>
@@ -11357,14 +10999,14 @@ interface AppGridItem {
 
 // 아이콘·색은 사이드바(SIDEBAR_ITEMS)·더보기(MORE_SECTIONS)와 섹션별로 동일한 정본 사용
 const APP_GRID_ITEMS: AppGridItem[] = [
-  { icon: Plane,         label: "정착 가이드", labelEn: "Settlement",  tabIndex: 1, color: "#F2994A" },
-  { icon: Church,        label: "교회 찾기",   labelEn: "Churches",    tabIndex: 2, color: "#7C3AED" },
-  { icon: Utensils,      label: "맛집·카페",   labelEn: "Dining",      tabIndex: 3, color: "#EF4444" },
-  { icon: Map,           label: "관광",        labelEn: "Tourism",     tabIndex: 4, color: "#06B6D4" },
-  { icon: HeartPulse,    label: "도움·지원",   labelEn: "Help",        tabIndex: 5, color: "#DC2626" },
-  { icon: Briefcase,     label: "취업 정보",   labelEn: "Jobs",        tabIndex: 6, color: "#059669" },
-  { icon: GraduationCap, label: "교육·학군",   labelEn: "Education",   tabIndex: 7, color: "#8B5CF6" },
-  { icon: DollarSign,    label: "생활비",      labelEn: "Living Cost", tabIndex: 8, color: "#0EA5E9" },
+  { icon: Plane,         label: "정착 가이드", labelEn: "Settlement",  tabIndex: 1, color: "var(--color-primary)" },
+  { icon: Church,        label: "교회 찾기",   labelEn: "Churches",    tabIndex: 2, color: "var(--color-primary)" },
+  { icon: Utensils,      label: "맛집·카페",   labelEn: "Dining",      tabIndex: 3, color: "var(--color-error)" },
+  { icon: Map,           label: "관광",        labelEn: "Tourism",     tabIndex: 4, color: "var(--color-primary)" },
+  { icon: HeartPulse,    label: "도움·지원",   labelEn: "Help",        tabIndex: 5, color: "var(--color-error)" },
+  { icon: Briefcase,     label: "취업 정보",   labelEn: "Jobs",        tabIndex: 6, color: "var(--color-primary)" },
+  { icon: GraduationCap, label: "교육·학군",   labelEn: "Education",   tabIndex: 7, color: "var(--color-primary)" },
+  { icon: DollarSign,    label: "생활비",      labelEn: "Living Cost", tabIndex: 8, color: "var(--color-primary)" },
 ];
 
 
@@ -11382,7 +11024,7 @@ function Top3NeighborhoodsSection() {
       img: imgLynnwood,
       tagKo: "한인 1번지",
       tagEn: "Koreatown Hub",
-      color: "#F2994A",
+      color: "var(--color-primary)",
       pointsKo: [
         "H-Mart · 한식당 · 한인 교회 밀집",
         "링크 라이트레일 직결 (2024 개통)",
@@ -11426,7 +11068,7 @@ function Top3NeighborhoodsSection() {
       img: imgBellevue,
       tagKo: "테크 · 최상위 학군",
       tagEn: "Tech · Top Schools",
-      color: "#2563EB",
+      color: "var(--color-primary)",
       pointsKo: [
         "Bellevue SD — 워싱턴주 1위 학군 (Niche A+)",
         "Amazon·Microsoft·Google 출퇴근 최적",
@@ -11445,32 +11087,32 @@ function Top3NeighborhoodsSection() {
   return (
     <section>
       <div style={{ marginBottom: 16 }}>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 18, color: "#e6edf3", letterSpacing: "-0.5px" }}>
-          🏘️ {lang === "ko" ? "살기 좋은 동네 Top 3" : "Best Neighborhoods Top 3"}
+        <div style={{ fontWeight: 800, fontSize: 21, color: "var(--color-text-muted)", letterSpacing: "-0.5px" }}>
+          {lang === "ko" ? "살기 좋은 동네 Top 3" : "Best Neighborhoods Top 3"}
         </div>
-        <div style={{ fontSize: 12, color: "rgba(230,237,243,0.5)", marginTop: 4 }}>
+        <div style={{ fontSize: 16, color: "var(--color-text-muted)", marginTop: 4 }}>
           {lang === "ko" ? "2026년 Korean American 추천 기준" : "2026 picks for Korean Americans"}
         </div>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         {hoods.map((h) => (
           <div key={h.rank} style={{
-            borderRadius: 20, overflow: "hidden",
-            border: `1px solid ${h.color}33`,
-            background: "rgba(27,42,74,0.03)",
+            borderRadius: 0, overflow: "hidden",
+            border: "1px solid var(--color-border)",
+            background: "var(--color-surface-warm)",
           }}>
             {/* 사진 */}
             <div style={{ position: "relative", height: 160, overflow: "hidden" }}>
               <img src={h.img} alt={h.nameKo} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center" }} />
-              <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, transparent 30%, rgba(13,17,23,0.85) 100%)" }} />
+              <div style={{ position: "absolute", inset: 0, background: "var(--color-text-primary)" }} />
               <div style={{ position: "absolute", top: 12, left: 12, display: "flex", gap: 8, alignItems: "center" }}>
                 <EmojiIcon emoji={h.emoji} size={19} />
-                <span style={{ background: h.color, color: "#0d1117", fontWeight: 800, fontSize: 12, padding: "3px 10px", borderRadius: 20 }}>
+                <span style={{ background: h.color, color: "var(--color-text-inverse)", fontWeight: 800, fontSize: 17, padding: "3px 10px", borderRadius: 0 }}>
                   #{h.rank} {lang === "ko" ? h.tagKo : h.tagEn}
                 </span>
               </div>
               <div style={{ position: "absolute", bottom: 12, left: 14 }}>
-                <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", letterSpacing: "-0.4px" }}>
+                <div style={{ fontWeight: 800, fontSize: 21, color: "var(--color-text-primary)", letterSpacing: "-0.4px" }}>
                   {lang === "ko" ? h.nameKo : h.nameEn}
                 </div>
               </div>
@@ -11480,7 +11122,7 @@ function Top3NeighborhoodsSection() {
               {(lang === "ko" ? h.pointsKo : h.pointsEn).map((pt, i) => (
                 <div key={i} style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
                   <span style={{ color: h.color, marginTop: 1, flexShrink: 0 }}><Check size={10} strokeWidth={2} /></span>
-                  <span style={{ fontSize: 12, color: "rgba(230,237,243,0.75)", lineHeight: 1.5 }}>{pt}</span>
+                  <span style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.5 }}>{pt}</span>
                 </div>
               ))}
             </div>
@@ -11489,11 +11131,11 @@ function Top3NeighborhoodsSection() {
       </div>
       {/* 2026 생활 팁 */}
       <div style={{
-        marginTop: 16, padding: "14px 16px", borderRadius: 16,
-        background: "rgba(110,231,183,0.06)", border: "1px solid rgba(110,231,183,0.15)",
+        marginTop: 16, padding: "14px 16px", borderRadius: 0,
+        background: "var(--mint)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--mint-e)",
       }}>
-        <div style={{ fontWeight: 700, fontSize: 13, color: MINT, marginBottom: 8 }}>
-          💡 {lang === "ko" ? "2026 시애틀 생활 팁" : "2026 Seattle Living Tips"}
+        <div style={{ fontWeight: 700, fontSize: 17, color: MINT, marginBottom: 8 }}>
+          {lang === "ko" ? "2026 시애틀 생활 팁" : "2026 Seattle Living Tips"}
         </div>
         {(lang === "ko" ? [
           "📡 링크 라이트레일 린우드역 개통 — SeaTac↔린우드 직결 (52분)",
@@ -11508,7 +11150,7 @@ function Top3NeighborhoodsSection() {
           "🛒 H-Mart Lynnwood expansion — food court doubled in size",
           "🚗 WA EV tax exemption up to $3,000 on electric vehicle purchase",
         ]).map((tip, i) => (
-          <div key={i} style={{ fontSize: 12, color: "rgba(230,237,243,0.7)", lineHeight: 1.6 }}>{tip}</div>
+          <div key={i} style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>{tip}</div>
         ))}
       </div>
     </section>
@@ -11613,153 +11255,42 @@ const HEBRON_CITIES = [
   { emoji: "🏡", nameKo: "분당·수지",   nameEn: "Bundang",       flag: "🇰🇷", url: "/bundang/",     status: "live", color: "#7C3AED" },
 ];
 
-/* 도시별 디자인 — 항공 코드 + 그라디언트 (프로페셔널 스타일) */
-const CITY_DESIGN: Record<string, { code: string; gradient: string; textColor: string }> = {
-  "Seattle":       { code: "SEA", gradient: "linear-gradient(135deg, #1E3A8A, #2563EB)", textColor: "#BAE6FD" },
-  "Dallas":        { code: "DAL", gradient: "linear-gradient(135deg, #78350F, #D97706)", textColor: "#FEF3C7" },
-  "San Francisco": { code: "SFO", gradient: "linear-gradient(135deg, #4C1D95, #7C3AED)", textColor: "#EDE9FE" },
-  "New York":      { code: "NYC", gradient: "linear-gradient(135deg, #7F1D1D, #DC2626)", textColor: "#FEE2E2" },
-  "Nashville":     { code: "BNA", gradient: "linear-gradient(135deg, #064E3B, #059669)", textColor: "#D1FAE5" },
-  "Boston":        { code: "BOS", gradient: "linear-gradient(135deg, #1E3A8A, #1D4ED8)", textColor: "#DBEAFE" },
-  "Los Angeles":   { code: "LAX", gradient: "linear-gradient(135deg, #7C2D12, #EA580C)", textColor: "#FFEDD5" },
-  "Toronto":       { code: "TOR", gradient: "linear-gradient(135deg, #881337, #E11D48)", textColor: "#FFE4E6" },
-  "Vancouver":     { code: "YVR", gradient: "linear-gradient(135deg, #14532D, #16A34A)", textColor: "#DCFCE7" },
-  "Houston":       { code: "HOU", gradient: "linear-gradient(135deg, #2E1065, #7C3AED)", textColor: "#EDE9FE" },
-  "Atlanta":       { code: "ATL", gradient: "linear-gradient(135deg, #831843, #DB2777)", textColor: "#FCE7F3" },
-  "Philadelphia":  { code: "PHL", gradient: "linear-gradient(135deg, #1E3A8A, #3B82F6)", textColor: "#DBEAFE" },
-  "Kansas City":   { code: "MCI", gradient: "linear-gradient(135deg, #064E3B, #10B981)", textColor: "#D1FAE5" },
-  "Miami":         { code: "MIA", gradient: "linear-gradient(135deg, #7C2D12, #F97316)", textColor: "#FFEDD5" },
-  "Mexico City":   { code: "MEX", gradient: "linear-gradient(135deg, #365314, #65A30D)", textColor: "#ECFCCB" },
-  "Guadalajara":   { code: "GDL", gradient: "linear-gradient(135deg, #7F1D1D, #EF4444)", textColor: "#FEE2E2" },
-  "Monterrey":     { code: "MTY", gradient: "linear-gradient(135deg, #4A1D96, #A855F7)", textColor: "#F3E8FF" },
-  "New Jersey":    { code: "EWR", gradient: "linear-gradient(135deg, #0C4A6E, #0EA5E9)", textColor: "#E0F2FE" },
-};
 
 function CityHubSection({ lang }: { lang: string }) {
   const city = useCityConfig();
-  const currentCity = city.nameEn === "San Francisco" ? "San Francisco" : city.nameEn;
-
+  const ko = lang === "ko";
+  const currentCity = city.nameEn;
   return (
-    /* iOS 홈 화면처럼 — 배경은 홈과 동일하게, 아이콘만 컬러로 구별 */
-    <div style={{ padding: "20px 0 16px" }}>
-
-      {/* 헤더 */}
-      <div style={{ padding: "0 16px 12px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 2 }}>
-            <Globe size={13} strokeWidth={2} />
-            <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: "#1B2A4A" }}>
-              {lang === "ko" ? "다른 도시 HebronGuide" : "HebronGuide Cities"}
-            </span>
-          </div>
-          <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-muted)", paddingLeft: 21 }}>
-            {lang === "ko" ? "이사·출장·방문 도시를 미리 탐색하세요" : "Explore your next city before you move"}
-          </div>
-        </div>
-        <a href="https://hebronguide.com" target="_blank" rel="noopener noreferrer"
-          style={{ display: "inline-flex", alignItems: "center", minHeight: 44, padding: "0 4px", fontSize: 13, color: "var(--color-accent-text)", fontWeight: 700, fontFamily: "Geist,Pretendard Variable,sans-serif", textDecoration: "none" }}>
-          {lang === "ko" ? "전체 →" : "All →"}
+    <section className="in sec">
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "4px 20px" }}>
+        <h2 className="h2">{ko ? "다른 도시 HebronGuide" : "HebronGuide Cities"}</h2>
+        <a className="tl" href="https://hebronguide.com" target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline", textUnderlineOffset: 5 }}>
+          {ko ? "전체" : "All"}
         </a>
       </div>
-
-      {/* 도시 카드 — 항공 코드 + 그라디언트 (프로페셔널) */}
-      <div style={{ display: "flex", gap: 10, overflowX: "auto", padding: "4px 16px 8px", scrollbarWidth: "none" }}
-        className="[&::-webkit-scrollbar]:hidden">
-        {HEBRON_CITIES.map((city) => {
-          const isCurrent = city.nameEn === currentCity;
-          const isLive    = city.status === "live";
-          const isSoon    = city.status === "soon";
-          const isDim     = !isLive && !isSoon;
-          const design    = CITY_DESIGN[city.nameEn] ?? { code: city.nameEn.slice(0,3).toUpperCase(), gradient: `linear-gradient(135deg, ${city.color}99, ${city.color})`, textColor: "#fff" };
-
-          return (
-            <a
-              key={city.nameEn}
-              href={isLive && !isCurrent ? `https://hebronguide.com${city.url}` : undefined}
-              target={isLive && !isCurrent ? "_blank" : undefined}
-              rel="noopener noreferrer"
-              onClick={isDim ? (e) => e.preventDefault() : undefined}
-              style={{
-                flexShrink: 0, width: 76,
-                textDecoration: "none",
-                opacity: isDim ? 0.3 : 1,
-                cursor: isLive && !isCurrent ? "pointer" : "default",
-                display: "flex", flexDirection: "column", alignItems: "center", gap: 7,
-                transition: "transform 0.15s ease",
-              }}
-              onMouseEnter={e => { if (isLive && !isCurrent) (e.currentTarget as HTMLElement).style.transform = "translateY(-3px)"; }}
-              onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = "translateY(0)"; }}
-            >
-              {/* 도시 코드 카드 — 항공 출발보드 느낌 */}
-              <div style={{
-                width: 60, height: 60,
-                borderRadius: 16,
-                background: isDim ? "#E5E7EB" : design.gradient,
-                display: "flex", flexDirection: "column",
-                alignItems: "center", justifyContent: "center", gap: 1,
-                boxShadow: isCurrent
-                  ? `0 4px 16px ${city.color}44`
-                  : isLive ? `0 2px 8px rgba(0,0,0,0.12)` : "none",
-                outline: isCurrent ? `2px solid ${city.color}` : undefined,
-                outlineOffset: 2,
-                position: "relative",
-              }}>
-                {/* 도시 코드 */}
-                <div style={{
-                  fontFamily: "Geist,Pretendard Variable, sans-serif",
-                  fontWeight: 800,
-                  fontSize: design.code.length > 3 ? 12 : 15,
-                  letterSpacing: "1px",
-                  color: isDim ? "#9CA3AF" : design.textColor,
-                  lineHeight: 1,
-                }}>
-                  {design.code}
-                </div>
-                {/* 국기 (작게) */}
-                <div style={{ fontSize: 12, lineHeight: 1, marginTop: 2, opacity: 0.85 }}>
-                  {city.flag}
-                </div>
-                {/* 현재 도시 표시 */}
-                {isCurrent && (
-                  <div style={{
-                    position: "absolute", bottom: -5, left: "50%",
-                    transform: "translateX(-50%)",
-                    width: 6, height: 6, borderRadius: "50%",
-                    background: city.color,
-                    boxShadow: `0 0 6px ${city.color}`,
-                  }} />
-                )}
-              </div>
-
-              {/* 도시 이름 — 풀네임 표시 */}
-              <div style={{
-                fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 600, fontSize: 12,
-                color: "#374151", textAlign: "center", lineHeight: 1.25,
-                maxWidth: 72, wordBreak: "break-word",
-              }}>
-                {lang === "ko" ? city.nameKo : city.nameEn}
-              </div>
-
-              {/* 상태 뱃지 */}
-              {isLive && !isCurrent && (
-                <div style={{ fontSize: 8, fontWeight: 700, color: "#059669",
-                  background: "#DCFCE7", borderRadius: 20, padding: "1px 6px",
-                  marginTop: -2 }}>
-                  Live
-                </div>
-              )}
-              {isSoon && (
-                <div style={{ fontSize: 8, fontWeight: 600, color: "#D97706",
-                  background: "#FEF3C7", borderRadius: 20, padding: "1px 6px",
-                  marginTop: -2 }}>
-                  Soon
-                </div>
-              )}
-            </a>
-          );
-        })}
+      <p style={{ marginTop: 4, color: "var(--color-text-secondary)" }}>
+        {ko ? "이사·출장·방문 도시를 미리 탐색하세요" : "Explore your next city before you move"}
+      </p>
+      {/* 도시 천 — 도시마다 다른 색 대신 한 계열, 지금 보는 도시만 진하게 */}
+      <div className="rg-us" style={{ marginTop: 20 }}>
+        <div className="cts">
+          {HEBRON_CITIES.map((c) => {
+            const isCurrent = c.nameEn === currentCity;
+            const isLive = (c.status as string) === "live";
+            const name = ko ? c.nameKo : c.nameEn;
+            if (isCurrent) return (
+              <span key={c.nameEn} className="ct" aria-current="page" style={{ background: "var(--gold)", borderColor: "var(--gold-e)", fontWeight: 800 }}>{name}</span>
+            );
+            if (!isLive) return (
+              <span key={c.nameEn} className="ct" style={{ background: "var(--color-surface-warm)" }}>{name}{(c.status as string) === "soon" ? (ko ? " 준비 중" : " Soon") : ""}</span>
+            );
+            return (
+              <a key={c.nameEn} className="ct" href={`https://hebronguide.com${c.url}`} target="_blank" rel="noopener noreferrer">{name}</a>
+            );
+          })}
+        </div>
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -11823,92 +11354,92 @@ const DIASPORA_IDENTITY: Record<string, {
   flag: string; ko: string; en: string; descKo: string; descEn: string; color: string;
 }> = {
   // 🇺🇸 미국
-  seattle:      { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#3B82F6" },
-  dallas:       { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#3B82F6" },
-  sf:           { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#3B82F6" },
-  newyork:      { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#3B82F6" },
-  nashville:    { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#3B82F6" },
-  boston:       { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#3B82F6" },
-  la:           { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#3B82F6" },
-  houston:      { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#3B82F6" },
-  atlanta:      { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#3B82F6" },
-  kansascity:   { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#3B82F6" },
-  philadelphia: { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#3B82F6" },
-  miami:        { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#3B82F6" },
-  chicago:      { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#3B82F6" },
-  dc:           { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#3B82F6" },
-  sandiego:     { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#3B82F6" },
-  honolulu:     { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#3B82F6" },
-  portland:     { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#3B82F6" },
-  denver:       { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#3B82F6" },
-  phoenix:      { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#3B82F6" },
-  charlotte:    { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#3B82F6" },
-  raleigh:      { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#3B82F6" },
-  columbus:     { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#3B82F6" },
-  minneapolis:  { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#3B82F6" },
-  tucson:       { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#3B82F6" },
-  fayetteville: { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#3B82F6" },
-  killeen:      { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#3B82F6" },
-  louisville:   { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#7C3AED" },
-  anchorage:    { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#3B82F6" },
-  inlandempire: { flag:"🇺🇸", ko:"한인 이민자",        en:"Korean American",    descKo:"LA 동쪽 새 삶을 시작하며",             descEn:"Starting anew east of Los Angeles.",              color:"#D97706" },
-  austin:       { flag:"🇺🇸", ko:"한인 이민자",        en:"Korean Texan",       descKo:"텍사스 테크 붐 속 새 삶을 시작하며",   descEn:"Starting anew in the Texas tech boom.",           color:"#1D4ED8" },
+  seattle:      { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  dallas:       { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  sf:           { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  newyork:      { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  nashville:    { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  boston:       { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  la:           { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  houston:      { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  atlanta:      { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  kansascity:   { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  philadelphia: { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  miami:        { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  chicago:      { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  dc:           { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  sandiego:     { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  honolulu:     { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  portland:     { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  denver:       { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  phoenix:      { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  charlotte:    { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  raleigh:      { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  columbus:     { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  minneapolis:  { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  tucson:       { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  fayetteville: { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  killeen:      { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  louisville:   { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  anchorage:    { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  inlandempire: { flag:"🇺🇸", ko:"한인 이민자",        en:"Korean American",    descKo:"LA 동쪽 새 삶을 시작하며",             descEn:"Starting anew east of Los Angeles.",              color:"var(--color-primary)" },
+  austin:       { flag:"🇺🇸", ko:"한인 이민자",        en:"Korean Texan",       descKo:"텍사스 테크 붐 속 새 삶을 시작하며",   descEn:"Starting anew in the Texas tech boom.",           color:"var(--color-primary)" },
   // 🇲🇽 멕시코
-  orangecounty: { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"#F97316" },
-  mexicocity:   { flag:"🇲🇽", ko:"재멕시코 한인",     en:"Korean in Mexico",   descKo:"멕시코 사회의 당당한 구성원으로",      descEn:"A full participant in Mexican society",           color:"#16A34A" },
-  guadalajara:  { flag:"🇲🇽", ko:"재멕시코 한인",     en:"Korean in Mexico",   descKo:"멕시코 사회의 당당한 구성원으로",      descEn:"A full participant in Mexican society",           color:"#16A34A" },
-  monterrey:    { flag:"🇲🇽", ko:"재멕시코 한인",     en:"Korean in Mexico",   descKo:"멕시코 사회의 당당한 구성원으로",      descEn:"A full participant in Mexican society",           color:"#16A34A" },
+  orangecounty: { flag:"🇺🇸", ko:"Korean American",    en:"Korean American",    descKo:"미국 사회의 당당한 구성원으로",         descEn:"A full participant in American society",          color:"var(--color-primary)" },
+  mexicocity:   { flag:"🇲🇽", ko:"재멕시코 한인",     en:"Korean in Mexico",   descKo:"멕시코 사회의 당당한 구성원으로",      descEn:"A full participant in Mexican society",           color:"var(--color-primary)" },
+  guadalajara:  { flag:"🇲🇽", ko:"재멕시코 한인",     en:"Korean in Mexico",   descKo:"멕시코 사회의 당당한 구성원으로",      descEn:"A full participant in Mexican society",           color:"var(--color-primary)" },
+  monterrey:    { flag:"🇲🇽", ko:"재멕시코 한인",     en:"Korean in Mexico",   descKo:"멕시코 사회의 당당한 구성원으로",      descEn:"A full participant in Mexican society",           color:"var(--color-primary)" },
   // 🇨🇦 캐나다
-  toronto:      { flag:"🇨🇦", ko:"Korean Canadian",   en:"Korean Canadian",    descKo:"캐나다 사회의 당당한 구성원으로",      descEn:"A full participant in Canadian society",          color:"#DC2626" },
-  vancouver:    { flag:"🇨🇦", ko:"Korean Canadian",   en:"Korean Canadian",    descKo:"캐나다 사회의 당당한 구성원으로",      descEn:"A full participant in Canadian society",          color:"#DC2626" },
-  calgary:      { flag:"🇨🇦", ko:"Korean Canadian",   en:"Korean Canadian",    descKo:"캐나다 사회의 당당한 구성원으로",      descEn:"A full participant in Canadian society",          color:"#DC2626" },
-  edmonton:     { flag:"🇨🇦", ko:"Korean Canadian",   en:"Korean Canadian",    descKo:"캐나다 사회의 당당한 구성원으로",      descEn:"A full participant in Canadian society",          color:"#DC2626" },
-  ottawa:       { flag:"🇨🇦", ko:"Korean Canadian",   en:"Korean Canadian",    descKo:"캐나다 사회의 당당한 구성원으로",      descEn:"A full participant in Canadian society",          color:"#DC2626" },
-  winnipeg:     { flag:"🇨🇦", ko:"Korean Canadian",   en:"Korean Canadian",    descKo:"캐나다 사회의 당당한 구성원으로",      descEn:"A full participant in Canadian society",          color:"#DC2626" },
-  princgeorge:  { flag:"🇨🇦", ko:"Korean Canadian",   en:"Korean Canadian",    descKo:"BC 북부에서 새 삶을 시작하며",         descEn:"Starting a new life in northern BC",              color:"#2D6A4F" },
+  toronto:      { flag:"🇨🇦", ko:"Korean Canadian",   en:"Korean Canadian",    descKo:"캐나다 사회의 당당한 구성원으로",      descEn:"A full participant in Canadian society",          color:"var(--color-error)" },
+  vancouver:    { flag:"🇨🇦", ko:"Korean Canadian",   en:"Korean Canadian",    descKo:"캐나다 사회의 당당한 구성원으로",      descEn:"A full participant in Canadian society",          color:"var(--color-error)" },
+  calgary:      { flag:"🇨🇦", ko:"Korean Canadian",   en:"Korean Canadian",    descKo:"캐나다 사회의 당당한 구성원으로",      descEn:"A full participant in Canadian society",          color:"var(--color-error)" },
+  edmonton:     { flag:"🇨🇦", ko:"Korean Canadian",   en:"Korean Canadian",    descKo:"캐나다 사회의 당당한 구성원으로",      descEn:"A full participant in Canadian society",          color:"var(--color-error)" },
+  ottawa:       { flag:"🇨🇦", ko:"Korean Canadian",   en:"Korean Canadian",    descKo:"캐나다 사회의 당당한 구성원으로",      descEn:"A full participant in Canadian society",          color:"var(--color-error)" },
+  winnipeg:     { flag:"🇨🇦", ko:"Korean Canadian",   en:"Korean Canadian",    descKo:"캐나다 사회의 당당한 구성원으로",      descEn:"A full participant in Canadian society",          color:"var(--color-error)" },
+  princgeorge:  { flag:"🇨🇦", ko:"Korean Canadian",   en:"Korean Canadian",    descKo:"BC 북부에서 새 삶을 시작하며",         descEn:"Starting a new life in northern BC",              color:"var(--color-primary)" },
   // 🇦🇺 호주
-  sydney:       { flag:"🇦🇺", ko:"Korean Australian", en:"Korean Australian",  descKo:"호주 사회의 당당한 구성원으로",        descEn:"A full participant in Australian society",        color:"#0284C7" },
-  melbourne:    { flag:"🇦🇺", ko:"Korean Australian", en:"Korean Australian",  descKo:"호주 사회의 당당한 구성원으로",        descEn:"A full participant in Australian society",        color:"#0284C7" },
-  brisbane:     { flag:"🇦🇺", ko:"Korean Australian", en:"Korean Australian",  descKo:"호주 사회의 당당한 구성원으로",        descEn:"A full participant in Australian society",        color:"#0284C7" },
-  perth:        { flag:"🇦🇺", ko:"Korean Australian", en:"Korean Australian",  descKo:"호주 사회의 당당한 구성원으로",        descEn:"A full participant in Australian society",        color:"#0284C7" },
+  sydney:       { flag:"🇦🇺", ko:"Korean Australian", en:"Korean Australian",  descKo:"호주 사회의 당당한 구성원으로",        descEn:"A full participant in Australian society",        color:"var(--color-primary)" },
+  melbourne:    { flag:"🇦🇺", ko:"Korean Australian", en:"Korean Australian",  descKo:"호주 사회의 당당한 구성원으로",        descEn:"A full participant in Australian society",        color:"var(--color-primary)" },
+  brisbane:     { flag:"🇦🇺", ko:"Korean Australian", en:"Korean Australian",  descKo:"호주 사회의 당당한 구성원으로",        descEn:"A full participant in Australian society",        color:"var(--color-primary)" },
+  perth:        { flag:"🇦🇺", ko:"Korean Australian", en:"Korean Australian",  descKo:"호주 사회의 당당한 구성원으로",        descEn:"A full participant in Australian society",        color:"var(--color-primary)" },
   // 🇳🇿 뉴질랜드
-  auckland:     { flag:"🇳🇿", ko:"재뉴질랜드 한인",  en:"Korean New Zealander",descKo:"뉴질랜드 사회의 당당한 구성원으로",   descEn:"A full participant in New Zealand society",       color:"#16A34A" },
+  auckland:     { flag:"🇳🇿", ko:"재뉴질랜드 한인",  en:"Korean New Zealander",descKo:"뉴질랜드 사회의 당당한 구성원으로",   descEn:"A full participant in New Zealand society",       color:"var(--color-primary)" },
   // 🇧🇷 브라질
-  saopaulo:     { flag:"🇧🇷", ko:"재브라질 한인",    en:"Korean Brazilian",   descKo:"브라질 사회의 당당한 구성원으로",      descEn:"A full participant in Brazilian society",         color:"#DC2626" },
+  saopaulo:     { flag:"🇧🇷", ko:"재브라질 한인",    en:"Korean Brazilian",   descKo:"브라질 사회의 당당한 구성원으로",      descEn:"A full participant in Brazilian society",         color:"var(--color-error)" },
   // 🇨🇴 콜롬비아
-  bogota:       { flag:"🇨🇴", ko:"콜롬비아 한인",   en:"Korean Colombian",   descKo:"안데스 고원에서 새 삶을 시작하며",     descEn:"Starting anew in the Andean highlands.",          color:"#FBBF24" },
+  bogota:       { flag:"🇨🇴", ko:"콜롬비아 한인",   en:"Korean Colombian",   descKo:"안데스 고원에서 새 삶을 시작하며",     descEn:"Starting anew in the Andean highlands.",          color:"var(--color-primary)" },
   // 🇬🇧 영국
-  london:       { flag:"🇬🇧", ko:"Korean British",   en:"Korean British",     descKo:"영국 사회의 당당한 구성원으로",        descEn:"A full participant in British society",           color:"#1E40AF" },
+  london:       { flag:"🇬🇧", ko:"Korean British",   en:"Korean British",     descKo:"영국 사회의 당당한 구성원으로",        descEn:"A full participant in British society",           color:"var(--color-primary)" },
   // 🇩🇪 독일
-  frankfurt:    { flag:"🇩🇪", ko:"재독 한인",        en:"Korean in Germany",  descKo:"독일 사회의 당당한 구성원으로",        descEn:"A full participant in German society",            color:"#374151" },
-  berlin:       { flag:"🇩🇪", ko:"재독 한인",        en:"Korean in Germany",  descKo:"독일 사회의 당당한 구성원으로",        descEn:"A full participant in German society",            color:"#374151" },
+  frankfurt:    { flag:"🇩🇪", ko:"재독 한인",        en:"Korean in Germany",  descKo:"독일 사회의 당당한 구성원으로",        descEn:"A full participant in German society",            color:"var(--color-primary)" },
+  berlin:       { flag:"🇩🇪", ko:"재독 한인",        en:"Korean in Germany",  descKo:"독일 사회의 당당한 구성원으로",        descEn:"A full participant in German society",            color:"var(--color-primary)" },
   // 🇫🇷 프랑스
-  paris:        { flag:"🇫🇷", ko:"재불 한인",        en:"Korean in France",   descKo:"프랑스 사회의 당당한 구성원으로",     descEn:"A full participant in French society",            color:"#7C3AED" },
+  paris:        { flag:"🇫🇷", ko:"재불 한인",        en:"Korean in France",   descKo:"프랑스 사회의 당당한 구성원으로",     descEn:"A full participant in French society",            color:"var(--color-primary)" },
   // 🇦🇪 UAE
-  dubai:        { flag:"🇦🇪", ko:"재UAE 한인",       en:"Korean in the UAE",  descKo:"UAE에서 당당하게 뿌리내리기",          descEn:"Building roots and life in the UAE",              color:"#CA8A04" },
+  dubai:        { flag:"🇦🇪", ko:"재UAE 한인",       en:"Korean in the UAE",  descKo:"UAE에서 당당하게 뿌리내리기",          descEn:"Building roots and life in the UAE",              color:"var(--color-primary)" },
   // 🇸🇬 싱가포르
-  singapore:    { flag:"🇸🇬", ko:"재싱가포르 한인",  en:"Korean in Singapore",descKo:"싱가포르에서 당당하게 뿌리내리기",     descEn:"Building roots and life in Singapore",            color:"#DC2626" },
+  singapore:    { flag:"🇸🇬", ko:"재싱가포르 한인",  en:"Korean in Singapore",descKo:"싱가포르에서 당당하게 뿌리내리기",     descEn:"Building roots and life in Singapore",            color:"var(--color-error)" },
   // 🇹🇭 태국
-  bangkok:      { flag:"🇹🇭", ko:"재태국 한인",      en:"Korean in Thailand", descKo:"태국에서 당당하게 뿌리내리기",         descEn:"Building roots and life in Thailand",             color:"#9333EA" },
+  bangkok:      { flag:"🇹🇭", ko:"재태국 한인",      en:"Korean in Thailand", descKo:"태국에서 당당하게 뿌리내리기",         descEn:"Building roots and life in Thailand",             color:"var(--color-primary)" },
   // 🇻🇳 베트남
-  hochiminh:    { flag:"🇻🇳", ko:"재베트남 한인",    en:"Korean in Vietnam",  descKo:"베트남에서 당당하게 뿌리내리기",       descEn:"Building roots and life in Vietnam",              color:"#BE185D" },
+  hochiminh:    { flag:"🇻🇳", ko:"재베트남 한인",    en:"Korean in Vietnam",  descKo:"베트남에서 당당하게 뿌리내리기",       descEn:"Building roots and life in Vietnam",              color:"var(--color-primary)" },
   // 🇯🇵 일본
-  tokyo:        { flag:"🇯🇵", ko:"재일 한인",        en:"Korean in Japan",    descKo:"일본 사회 속 재일 한인으로 당당하게", descEn:"Living proudly as Korean in Japan",               color:"#DC2626" },
-  osaka:        { flag:"🇯🇵", ko:"재일 한인",        en:"Korean in Japan",    descKo:"일본 사회 속 재일 한인으로 당당하게", descEn:"Living proudly as Korean in Japan",               color:"#DC2626" },
+  tokyo:        { flag:"🇯🇵", ko:"재일 한인",        en:"Korean in Japan",    descKo:"일본 사회 속 재일 한인으로 당당하게", descEn:"Living proudly as Korean in Japan",               color:"var(--color-error)" },
+  osaka:        { flag:"🇯🇵", ko:"재일 한인",        en:"Korean in Japan",    descKo:"일본 사회 속 재일 한인으로 당당하게", descEn:"Living proudly as Korean in Japan",               color:"var(--color-error)" },
   // 🇰🇷 한국 — 역이민·방문 동포
-  ansan:        { flag:"🇰🇷", ko:"한국 이주민",       en:"Korea Immigrant",     descKo:"80개 국적이 함께 사는 다문화 도시에서",  descEn:"In Korea's most multicultural city.",             color:"#8B5CF6" },
-  incheon:      { flag:"🇰🇷", ko:"한국 이주민",       en:"Korea Immigrant",     descKo:"한국의 첫 관문에서 새 삶을 시작하며",    descEn:"Starting fresh at Korea's main gateway.",         color:"#0EA5E9" },
-  jeju:         { flag:"🇰🇷", ko:"제주 이주민",       en:"Jeju Settler",        descKo:"바람과 자연의 섬에서 새 이야기를 쓰며",   descEn:"Writing a new story on the island of wind.",      color:"#10B981" },
-  daegu:        { flag:"🇰🇷", ko:"한국 이주민",       en:"Korea Immigrant",     descKo:"뜨거운 열정의 도시 대구에서",             descEn:"In the passionate city of Daegu.",                color:"#F59E0B" },
-  gwangju:      { flag:"🇰🇷", ko:"한국 이주민",       en:"Korea Immigrant",     descKo:"예술과 문화의 도시 광주에서",             descEn:"In Gwangju, city of art and culture.",            color:"#EC4899" },
-  daejeon:      { flag:"🇰🇷", ko:"한국 이주민",       en:"Korea Immigrant",     descKo:"과학과 연구의 중심 대전에서",             descEn:"In Daejeon, Korea's science capital.",            color:"#3B82F6" },
-  changwon:     { flag:"🇰🇷", ko:"한국 이주민",       en:"Korea Immigrant",     descKo:"벚꽃과 방산이 공존하는 경남의 심장에서", descEn:"In the heart of South Gyeongnam.",                color:"#F472B6" },
-  cheonan:      { flag:"🇰🇷", ko:"한국 이주민",       en:"Korea Immigrant",     descKo:"독립의 성지 천안·아산에서 새 삶을 시작하며", descEn:"Starting anew in Cheonan·Asan.",              color:"#78716C" },
-  bundang:      { flag:"🇰🇷", ko:"귀환 동포",         en:"Returning Diaspora",  descKo:"분당·수지에서 다시 시작하는 새로운 일상", descEn:"Starting a new chapter in Bundang & Suji.",       color:"#7C3AED" },
-  orlando:      { flag:"🇺🇸", ko:"Korean American",   en:"Korean American",     descKo:"플로리다 선샤인 스테이트에서 꿈을 키우며", descEn:"Growing dreams in Florida's Sunshine State.",    color:"#F97316" },
-  maryland:     { flag:"🇺🇸", ko:"Korean American",   en:"Korean American",     descKo:"DC 인근 메릴랜드에서 뿌리내리며",     descEn:"Putting down roots in Maryland near DC.",          color:"#DC2626" },
-  seoul:        { flag:"🇰🇷", ko:"역이민·귀환 동포", en:"Returning Diaspora",  descKo:"다시 서울에서, 새롭게 시작하는 일상",  descEn:"Back in Seoul, starting a new chapter of life",   color:"#DC2626" },
-  busan:        { flag:"🇰🇷", ko:"역이민·귀환 동포", en:"Returning Diaspora",  descKo:"바다의 도시 부산에서 새 삶을 펼치다",  descEn:"Unfolding a new life in the city by the sea",     color:"#0EA5E9" },
+  ansan:        { flag:"🇰🇷", ko:"한국 이주민",       en:"Korea Immigrant",     descKo:"80개 국적이 함께 사는 다문화 도시에서",  descEn:"In Korea's most multicultural city.",             color:"var(--color-primary)" },
+  incheon:      { flag:"🇰🇷", ko:"한국 이주민",       en:"Korea Immigrant",     descKo:"한국의 첫 관문에서 새 삶을 시작하며",    descEn:"Starting fresh at Korea's main gateway.",         color:"var(--color-primary)" },
+  jeju:         { flag:"🇰🇷", ko:"제주 이주민",       en:"Jeju Settler",        descKo:"바람과 자연의 섬에서 새 이야기를 쓰며",   descEn:"Writing a new story on the island of wind.",      color:"var(--color-primary)" },
+  daegu:        { flag:"🇰🇷", ko:"한국 이주민",       en:"Korea Immigrant",     descKo:"뜨거운 열정의 도시 대구에서",             descEn:"In the passionate city of Daegu.",                color:"var(--color-primary)" },
+  gwangju:      { flag:"🇰🇷", ko:"한국 이주민",       en:"Korea Immigrant",     descKo:"예술과 문화의 도시 광주에서",             descEn:"In Gwangju, city of art and culture.",            color:"var(--color-primary)" },
+  daejeon:      { flag:"🇰🇷", ko:"한국 이주민",       en:"Korea Immigrant",     descKo:"과학과 연구의 중심 대전에서",             descEn:"In Daejeon, Korea's science capital.",            color:"var(--color-primary)" },
+  changwon:     { flag:"🇰🇷", ko:"한국 이주민",       en:"Korea Immigrant",     descKo:"벚꽃과 방산이 공존하는 경남의 심장에서", descEn:"In the heart of South Gyeongnam.",                color:"var(--color-primary)" },
+  cheonan:      { flag:"🇰🇷", ko:"한국 이주민",       en:"Korea Immigrant",     descKo:"독립의 성지 천안·아산에서 새 삶을 시작하며", descEn:"Starting anew in Cheonan·Asan.",              color:"var(--color-primary)" },
+  bundang:      { flag:"🇰🇷", ko:"귀환 동포",         en:"Returning Diaspora",  descKo:"분당·수지에서 다시 시작하는 새로운 일상", descEn:"Starting a new chapter in Bundang & Suji.",       color:"var(--color-primary)" },
+  orlando:      { flag:"🇺🇸", ko:"Korean American",   en:"Korean American",     descKo:"플로리다 선샤인 스테이트에서 꿈을 키우며", descEn:"Growing dreams in Florida's Sunshine State.",    color:"var(--color-primary)" },
+  maryland:     { flag:"🇺🇸", ko:"Korean American",   en:"Korean American",     descKo:"DC 인근 메릴랜드에서 뿌리내리며",     descEn:"Putting down roots in Maryland near DC.",          color:"var(--color-error)" },
+  seoul:        { flag:"🇰🇷", ko:"역이민·귀환 동포", en:"Returning Diaspora",  descKo:"다시 서울에서, 새롭게 시작하는 일상",  descEn:"Back in Seoul, starting a new chapter of life",   color:"var(--color-error)" },
+  busan:        { flag:"🇰🇷", ko:"역이민·귀환 동포", en:"Returning Diaspora",  descKo:"바다의 도시 부산에서 새 삶을 펼치다",  descEn:"Unfolding a new life in the city by the sea",     color:"var(--color-primary)" },
 };
 
 
@@ -11921,7 +11452,7 @@ const DIASPORA_IDENTITY: Record<string, {
 
 
 /* ─────────────────────────────────────────
-   🎵 FLOATING MUSIC PLAYER — YouTube 스케줄러
+   FLOATING MUSIC PLAYER — YouTube 스케줄러
    ─ 콘텐츠 큐: 순서대로 저장, 수동 전환
    ─ 예약 재생: 요일+시간 지정 → 자동 팝업
    ─ mini/video 모드, S/M/L 크기, 드래그
@@ -12064,20 +11595,20 @@ function FloatingMusicPlayer() {
 
   const btnStyle: React.CSSProperties = {
     background: "none", border: "none", cursor: "pointer",
-    color: "rgba(255,255,255,0.8)", fontSize: 14, padding: 0,
+    color: "var(--color-text-primary)", fontSize: 17, padding: 0,
     minWidth: 40, minHeight: 44, display: "inline-flex", alignItems: "center", justifyContent: "center",
-    borderRadius: 8, lineHeight: 1, flexShrink: 0,
+    borderRadius: 0, lineHeight: 1, flexShrink: 0,
   };
 
   // 장르 탭 버튼 공통 스타일 (active 여부에 따라)
   const tabBtnStyle = (isActive: boolean): React.CSSProperties => ({
-    background: isActive ? "rgba(110,231,183,0.15)" : "none",
-    border: "none", borderBottom: isActive ? "2px solid rgba(110,231,183,0.8)" : "2px solid transparent",
+    background: isActive ? "var(--mint)" : "none",
+    border: "none", borderBottom: isActive ? "2px solid var(--color-border)" : "2px solid transparent",
     cursor: "pointer", whiteSpace: "nowrap" as const,
-    padding: "0 12px", minHeight: 44, fontSize: 13,
+    padding: "0 12px", minHeight: 44, fontSize: 16,
     fontWeight: isActive ? 700 : 500,
-    color: isActive ? "rgba(110,231,183,1)" : "rgba(255,255,255,0.75)",
-    fontFamily: "Geist,Pretendard Variable,sans-serif", borderRadius: "6px 6px 0 0", flexShrink: 0,
+    color: isActive ? "var(--color-success)" : "var(--color-text-primary)",
+    borderRadius: 0, flexShrink: 0,
   });
 
   return (
@@ -12088,17 +11619,17 @@ function FloatingMusicPlayer() {
           position: "fixed", right: pos.right,
           bottom: pos.bottom + (mini ? 54 : h + 114),   // 조작 줄이 44px로 커져 자리도 함께 올림 (2026-11-03)
           zIndex: 9001, width: Math.max(barW, 280),
-          background: "rgba(16,20,36,0.98)", border: "1px solid rgba(255,255,255,0.15)",
-          borderRadius: 14, padding: 14, boxShadow: "0 4px 28px rgba(0,0,0,0.7)",
+          background: "var(--color-text-primary)", border: "1px solid var(--color-border)",
+          borderRadius: 0, padding: 14,
         }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-            <span style={{ fontSize: 12, fontWeight: 700, color: "#fff", fontFamily: "Geist,Pretendard Variable,sans-serif" }}>곡 신청</span>
+            <span style={{ fontSize: 17, fontWeight: 700, color: "var(--color-text-inverse)" }}>곡 신청</span>
             <button onClick={() => { setShowRequest(false); setReqStatus("idle"); }} aria-label="곡 신청 닫기" style={btnStyle}><X size={18} strokeWidth={2} aria-hidden="true" /></button>
           </div>
           {reqStatus === "success" ? (
             <div style={{ textAlign: "center", padding: "16px 0" }}>
-              <div style={{ fontSize: 13, color: "rgba(110,231,183,1)", fontFamily: "Geist,Pretendard Variable,sans-serif", marginTop: 4 }}>신청되었습니다!</div>
-              <div style={{ fontSize: 12, color: "rgba(255,255,255,0.7)", fontFamily: "Geist,Pretendard Variable,sans-serif", marginTop: 4 }}>검토 후 신청곡 탭에서 재생됩니다.</div>
+              <div style={{ fontSize: 16, color: "var(--color-text-inverse)", marginTop: 4 }}>신청되었습니다!</div>
+              <div style={{ fontSize: 16, color: "var(--color-text-inverse)", marginTop: 4 }}>검토 후 신청곡 탭에서 재생됩니다.</div>
             </div>
           ) : (
             <>
@@ -12108,19 +11639,19 @@ function FloatingMusicPlayer() {
                   value={reqForm[field]}
                   onChange={e => setReqForm(p => ({ ...p, [field]: e.target.value }))}
                   aria-label={field === "url" ? "YouTube 링크 (필수)" : field === "name" ? "이름 (선택)" : "메모 (선택)"}
-                  style={{ width: "100%", boxSizing: "border-box", padding: "0 12px", minHeight: 44, marginBottom: 8, borderRadius: 8, border: "1px solid rgba(255,255,255,0.2)", background: "rgba(255,255,255,0.06)", color: "#fff", fontSize: 14, fontFamily: "Geist,Pretendard Variable,sans-serif" }}
+                  style={{ width: "100%", boxSizing: "border-box", padding: "0 12px", minHeight: 44, marginBottom: 8, borderRadius: 12, border: "1px solid var(--color-border)", background: "transparent", color: "var(--color-text-inverse)", fontSize: 17 }}
                 />
               ))}
               <select value={reqForm.timePref} onChange={e => setReqForm(p => ({ ...p, timePref: e.target.value }))}
                 aria-label="듣고 싶은 시간"
-                style={{ width: "100%", boxSizing: "border-box", padding: "0 12px", minHeight: 44, marginBottom: 10, borderRadius: 8, border: "1px solid rgba(255,255,255,0.2)", background: "rgba(16,20,36,0.97)", color: "rgba(255,255,255,0.85)", fontSize: 14, fontFamily: "Geist,Pretendard Variable,sans-serif" }}>
+                style={{ width: "100%", boxSizing: "border-box", padding: "0 12px", minHeight: 44, marginBottom: 10, borderRadius: 12, border: "1px solid var(--color-border)", background: "var(--color-text-primary)", color: "var(--color-text-inverse)", fontSize: 17 }}>
                 {["언제나","새벽 (5-7시)","아침 (9-11시)","오후 (1-5시)","저녁 (7-10시)"].map(t => <option key={t} value={t}>{t}</option>)}
               </select>
               <button onClick={submitRequest} disabled={reqStatus === "loading" || !reqForm.url.trim()}
-                style={{ width: "100%", minHeight: 44, borderRadius: 8, border: "none", cursor: reqForm.url.trim() ? "pointer" : "not-allowed", background: reqForm.url.trim() ? "rgba(110,231,183,0.85)" : "rgba(255,255,255,0.1)", color: reqForm.url.trim() ? "#0d1117" : "rgba(255,255,255,0.6)", fontSize: 14, fontWeight: 700, fontFamily: "Geist,Pretendard Variable,sans-serif" }}>
+                style={{ width: "100%", minHeight: 44, borderRadius: 12, border: "none", cursor: reqForm.url.trim() ? "pointer" : "not-allowed", background: reqForm.url.trim() ? "var(--color-text-primary)" : "transparent", color: reqForm.url.trim() ? "var(--color-text-inverse)" : "var(--color-text-inverse)", fontSize: 18, fontWeight: 700 }}>
                 {reqStatus === "loading" ? "신청 중..." : "신청하기"}
               </button>
-              {reqStatus === "error" && <div style={{ fontSize: 12, color: "#f87171", textAlign: "center", marginTop: 6, fontFamily: "Geist,Pretendard Variable,sans-serif" }}>오류가 발생했습니다. 다시 시도해주세요.</div>}
+              {reqStatus === "error" && <div style={{ fontSize: 16, color: "var(--color-text-inverse)", textAlign: "center", marginTop: 6 }}>오류가 발생했습니다. 다시 시도해주세요.</div>}
             </>
           )}
         </div>
@@ -12130,8 +11661,7 @@ function FloatingMusicPlayer() {
       <div style={{
         position: "fixed", right: pos.right, bottom: pos.bottom,
         zIndex: 9000, width: barW,
-        boxShadow: "0 4px 24px rgba(0,0,0,0.55)",
-        borderRadius: mini ? 24 : 14,
+        borderRadius: mini ? 0 : 0,
         overflow: "visible",
         transition: "width 0.25s ease",
       }}>
@@ -12139,8 +11669,8 @@ function FloatingMusicPlayer() {
         {/* 장르 탭 */}
         {!mini && (
           <div style={{
-            background: "rgba(16,20,36,0.97)", border: "1px solid rgba(255,255,255,0.12)",
-            borderBottom: "none", borderRadius: "14px 14px 0 0",
+            background: "var(--color-text-primary)", border: "1px solid var(--color-border)",
+            borderBottom: "none", borderRadius: 0,
             display: "flex", alignItems: "flex-end", gap: 2, padding: "6px 8px 0",
             overflowX: "auto", scrollbarWidth: "none" as const,
           }}>
@@ -12153,51 +11683,51 @@ function FloatingMusicPlayer() {
             ))}
             <button onClick={() => setMusicLang(l => l === "ko" ? "en" : "ko")}
               aria-label={musicLang === "ko" ? "제목을 영어로" : "제목을 한국어로"}
-              style={{ marginLeft: "auto", flexShrink: 0, display: "flex", alignItems: "center", gap: 2, background: "none", border: "none", borderRadius: 8, padding: "0 10px", minHeight: 44, cursor: "pointer", fontFamily: "Geist,Pretendard Variable,sans-serif" }}>
-              <span style={{ fontSize: 12, fontWeight: musicLang === "ko" ? 800 : 500, color: musicLang === "ko" ? "rgba(110,231,183,0.95)" : "rgba(255,255,255,0.65)" }}>한</span>
-              <span aria-hidden="true" style={{ fontSize: 12, color: "rgba(255,255,255,0.4)" }}>/</span>
-              <span style={{ fontSize: 12, fontWeight: musicLang === "en" ? 800 : 500, color: musicLang === "en" ? "rgba(110,231,183,0.95)" : "rgba(255,255,255,0.65)" }}>EN</span>
+              style={{ marginLeft: "auto", flexShrink: 0, display: "flex", alignItems: "center", gap: 2, background: "none", border: "none", borderRadius: 12, padding: "0 10px", minHeight: 44, cursor: "pointer" }}>
+              <span style={{ fontSize: 16, fontWeight: musicLang === "ko" ? 800 : 500, color: musicLang === "ko" ? "var(--color-text-inverse)" : "var(--color-text-inverse)" }}>한</span>
+              <span aria-hidden="true" style={{ fontSize: 16, color: "var(--color-text-inverse)" }}>/</span>
+              <span style={{ fontSize: 16, fontWeight: musicLang === "en" ? 800 : 500, color: musicLang === "en" ? "var(--color-text-inverse)" : "var(--color-text-inverse)" }}>EN</span>
             </button>
           </div>
         )}
 
         {/* 제목 바 (드래그 핸들) */}
         <div onMouseDown={onDragStart} style={{
-          background: "rgba(16,20,36,0.97)",
-          border: "1px solid rgba(255,255,255,0.12)",
+          background: "var(--color-text-primary)",
+          border: "1px solid var(--color-border)",
           borderTop: mini ? undefined : "none",
-          borderRadius: mini ? 24 : 0,
+          borderRadius: mini ? 0 : 0,
           display: "flex", alignItems: "center", gap: 0,
           padding: "0 4px 0 12px", cursor: "grab", userSelect: "none" as const,
-          borderBottom: mini ? undefined : "1px solid rgba(255,255,255,0.08)",
+          borderBottom: mini ? undefined : "1px solid var(--color-border)",
         }}>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="rgba(110,231,183,0.95)" aria-hidden="true" style={{ flexShrink: 0, marginRight: 8 }}><path d="M7 4v16l13-8z" /></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="var(--color-text-inverse)" aria-hidden="true" style={{ flexShrink: 0, marginRight: 8 }}><path d="M7 4v16l13-8z" /></svg>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: "#fff", fontFamily: "Geist,Pretendard Variable,sans-serif", whiteSpace: "nowrap" as const, overflow: "hidden", textOverflow: "ellipsis" }}>
+            <div style={{ fontSize: 17, fontWeight: 700, color: "var(--color-text-inverse)", whiteSpace: "nowrap" as const, overflow: "hidden", textOverflow: "ellipsis" }}>
               {(() => { const g = MUSIC_GENRES.find(x => x.id === mode); return g ? g.labelEn : "Healing"; })()}
               {curItem?.sub ? ` — ${curItem.sub}` : ""}
             </div>
-            <div style={{ fontSize: 12, color: "rgba(255,255,255,0.7)", fontFamily: "Geist,Pretendard Variable,sans-serif", whiteSpace: "nowrap" as const, overflow: "hidden", textOverflow: "ellipsis" }}>
+            <div style={{ fontSize: 16, color: "var(--color-text-inverse)", whiteSpace: "nowrap" as const, overflow: "hidden", textOverflow: "ellipsis" }}>
               {mini ? "재생 중" : "Hebron Music"}
             </div>
           </div>
 
           {/* 곡 신청 버튼 */}
           <button onClick={(e) => { e.stopPropagation(); setShowRequest(p => !p); setReqStatus("idle"); }}
-            title="곡 신청" aria-label="곡 신청" aria-expanded={showRequest} style={{ ...btnStyle, fontWeight: 700, fontSize: 20, color: showRequest ? "rgba(110,231,183,0.95)" : "rgba(255,255,255,0.8)" }}>+</button>
+            title="곡 신청" aria-label="곡 신청" aria-expanded={showRequest} style={{ ...btnStyle, fontWeight: 700, fontSize: 21, color: "var(--color-text-inverse)" }}>+</button>
 
           {/* 서브큐 이전/다음 (2개 이상일 때) */}
           {curItems.length > 1 && !mini && (
             <>
-              <button onClick={(e) => { e.stopPropagation(); setSubIdx(i => (i - 1 + curItems.length) % curItems.length); }} aria-label="이전 곡" style={{ ...btnStyle, fontSize: 20 }}>‹</button>
-              <button onClick={(e) => { e.stopPropagation(); setSubIdx(i => (i + 1) % curItems.length); }} aria-label="다음 곡" style={{ ...btnStyle, fontSize: 20 }}>›</button>
+              <button onClick={(e) => { e.stopPropagation(); setSubIdx(i => (i - 1 + curItems.length) % curItems.length); }} aria-label="이전 곡" style={{ ...btnStyle, fontSize: 21 }}>‹</button>
+              <button onClick={(e) => { e.stopPropagation(); setSubIdx(i => (i + 1) % curItems.length); }} aria-label="다음 곡" style={{ ...btnStyle, fontSize: 21 }}>›</button>
             </>
           )}
 
           {/* 크기 전환 */}
           {!mini && (
             <button onClick={(e) => { e.stopPropagation(); setSizeIdx(i => (i + 1) % 3); }} aria-label={`영상 크기 바꾸기 — 지금 ${YT_SIZES[sizeIdx].label}`}
-              style={{ ...btnStyle, fontWeight: 700, fontSize: 13, color: "#fff" }}>
+              style={{ ...btnStyle, fontWeight: 700, fontSize: 17, color: "var(--color-text-inverse)" }}>
               {YT_SIZES[sizeIdx].label}
             </button>
           )}
@@ -12212,7 +11742,7 @@ function FloatingMusicPlayer() {
           width: mini ? 1 : w, height: mini ? 1 : h,
           overflow: "hidden", opacity: mini ? 0 : 1,
           transition: "opacity 0.2s, width 0.25s, height 0.25s",
-          borderRadius: "0 0 14px 14px", background: "#000",
+          borderRadius: 0, background: "var(--color-text-primary)",
           pointerEvents: mini ? "none" : "auto",
           position: mini ? "absolute" : "relative",
         }}>
@@ -12222,8 +11752,8 @@ function FloatingMusicPlayer() {
               allowFullScreen style={{ border: "none", display: "block" }} title="Hebron Music" />
           ) : (
             <div style={{ width: w, height: h, display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column" as const, gap: 8 }}>
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-              <div style={{ fontSize: 12, color: "rgba(255,255,255,0.7)", fontFamily: "Geist,Pretendard Variable,sans-serif", textAlign: "center" as const, padding: "0 16px" }}>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-inverse)" strokeWidth="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              <div style={{ fontSize: 16, color: "var(--color-text-inverse)", textAlign: "center" as const, padding: "0 16px" }}>
                 {mode === "request" ? "신청곡이 없습니다. + 버튼으로 신청해보세요!" : "콘텐츠 준비 중입니다."}
               </div>
             </div>
@@ -12253,16 +11783,14 @@ function IntroduceInviteRow({ lang }: { lang: string }) {
       navigator.clipboard?.writeText(`${text}\n${url}`).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2500); });
     }
   };
+
   return (
-    <p style={{ margin: "14px 16px 0", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 4, fontFamily: "'Pretendard Variable',Geist,sans-serif", fontSize: 14, lineHeight: 1.5, color: "var(--color-text-secondary)", wordBreak: "keep-all" }}>
-      {ko ? "곧 이 도시로 오는 분이 떠오르나요?" : "Thinking of someone moving here soon?"}
-      <button onClick={share} style={{
-        minHeight: 44, padding: "0 4px", border: "none", background: "none", cursor: "pointer",
-        color: "var(--color-primary)", fontFamily: "'Pretendard Variable',Geist,sans-serif", fontWeight: 700, fontSize: 14,
-      }}>
-        {copied ? (ko ? "복사했어요" : "Copied") : (ko ? "함께 나누기 ›" : "Share ›")}
+    <div>
+      <h3 className="h3">{ko ? "곧 이 도시로 오는 분이 떠오르나요?" : "Thinking of someone moving here soon?"}</h3>
+      <button type="button" className="btn" onClick={share} style={{ marginTop: 14 }}>
+        <span aria-live="polite">{copied ? (ko ? "복사했어요" : "Copied") : (ko ? "함께 나누기" : "Share")}</span>
       </button>
-    </p>
+    </div>
   );
 }
 
@@ -12310,96 +11838,42 @@ function GrowthShareSection({ lang }: { lang: string }) {
       .then(() => { setCopied(true); setTimeout(() => setCopied(false), 2500); });
   };
 
-  const btnBase: React.CSSProperties = {
-    flex: 1, border: "1px solid rgba(255,255,255,0.13)",
-    borderRadius: 12, padding: "11px 6px", cursor: "pointer",
-    display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
-    background: "rgba(255,255,255,0.07)", transition: "background 0.15s",
-  };
-
   return (
-    <div style={{ margin: "12px 16px 0" }}>
+    <section className="in sec">
       {/* ── 도시 파트너 한인회 배너 (해당 도시만) ── */}
       <CityPartnerBanner lang={lang} />
-      {/* ── 큰 노란 공유 버튼 ── */}
-      {/* 카카오톡으로 공유하기 버튼 */}
-      <button
-        onClick={doNativeShare}
-        style={{
-          width: "100%", padding: "15px 16px", marginBottom: 12,
-          background: "#FEE500", border: "none", borderRadius: 14, cursor: "pointer",
-          display: "flex", alignItems: "center", justifyContent: "center", gap: 10,
-          boxShadow: "0 4px 16px rgba(254,229,0,0.28)",
-          fontFamily: "'Pretendard Variable',Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 15, color: "#1a1200",
-        }}>
-        <Smartphone size={17} strokeWidth={2} />
-        {copied
+      <button type="button" className="btn" onClick={doNativeShare} style={{ marginBottom: 12 }}>
+        <span aria-live="polite">{copied
           ? (ko ? "소개 글을 복사했어요" : "Copied")
-          : (ko ? "이 도시 함께 나누기" : "Share this city")}
+          : (ko ? "이 도시 함께 나누기" : "Share this city")}</span>
       </button>
 
-      {/* 카카오 채널 등록 안내 */}
-      <a href="https://pf.kakao.com/_dxdxlbX" target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none", display: "block" }}>
-        {/* 밝은 줄로 (2026-11-02, 짙은 갈색이었음). 노란 알약은 카카오 표준색 그대로 */}
-        <div style={{
-          display: "flex", alignItems: "center", justifyContent: "space-between",
-          padding: "10px 14px", minHeight: 48,
-          background: "var(--color-surface)", border: "1px solid var(--color-border)",
-          borderRadius: 12, gap: 8,
-        }}>
-          <span style={{ display: "flex", alignItems: "center", gap: 7, minWidth: 0, fontSize: 13, fontWeight: 600, color: "var(--color-text-primary)", fontFamily: "'Pretendard Variable',sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-            <MessageCircle size={16} strokeWidth={2} aria-hidden="true" style={{ flexShrink: 0, color: "var(--color-text-secondary)" }} />
-            {ko ? "문의·수정 요청은 카카오톡 채널로" : "Questions & corrections: KakaoTalk"}
-          </span>
-          <span style={{ fontSize: 12, fontWeight: 800, color: "#3C1E1E", background: "#FEE500", borderRadius: 7, padding: "4px 10px", whiteSpace: "nowrap", fontFamily: "Geist,Pretendard Variable,sans-serif", flexShrink: 0 }}>
-            {ko ? "채널 추가" : "Follow"}
-          </span>
-        </div>
-      </a>
-
-      {/* 🎵 헤브론 추천곡 — YouTube */}
-      <button
-        onClick={() => activateMusic()}
-        style={{
-          width: "100%", marginTop: 10, padding: 0,
-          background: "none", border: "none", cursor: "pointer", textAlign: "left",
-        }}
-      >
-        <div style={{
-          borderRadius: 14, overflow: "hidden",
-          border: "1px solid var(--color-border)",
-          background: "var(--color-surface)",   /* 밝은 카드로 (2026-11-02, 검붉은 그라데이션이었음) */
-          display: "flex", alignItems: "center", gap: 14, padding: "12px 14px",
-        }}>
-          {/* YouTube 로고 영역 */}
-          <div style={{
-            width: 48, height: 48, borderRadius: 12, flexShrink: 0,
-            background: "#FF0000",
-            display: "flex", alignItems: "center", justifyContent: "center",
-          }}>
-            {/* ▶ 글자는 이모지 거르개에 지워져 빈 상자가 됐다 → SVG */}
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#fff"/></svg>
-          </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 14, fontWeight: 800, color: "var(--color-text-primary)", fontFamily: "Geist,Pretendard Variable,sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-              {ko ? "헤브론 뮤직" : "Hebron Music"}
-            </div>
-            <div style={{ fontSize: 12, color: "var(--color-text-secondary)", fontFamily: "Geist,Pretendard Variable,sans-serif", marginTop: 2 }}>
-              {ko ? "다른 화면으로 가도 계속 들려요" : "Keeps playing while you browse"}
-            </div>
-            <div style={{ fontSize: 12, color: "var(--color-text-muted)", fontFamily: "Geist,Pretendard Variable,sans-serif", marginTop: 2 }}>
-              {ko ? "Healing · Jazz" : "Healing · Jazz"}
-            </div>
-          </div>
-          <div style={{ fontSize: 13, fontWeight: 700, color: "#B91C1C", fontFamily: "Geist,Pretendard Variable,sans-serif", flexShrink: 0 }}>
-            {ko ? "듣기 ›" : "Play ›"}
-          </div>
-        </div>
-      </button>
-
+      <ul className="ls" style={{ borderTop: "1px solid var(--color-border)", borderBottom: "1px solid var(--color-border)" }}>
+        <li>
+          {/* 카카오 채널 — 노란 꼬리표는 카카오 고유색 */}
+          <a className="row" href="https://pf.kakao.com/_dxdxlbX" target="_blank" rel="noopener noreferrer">
+            <span>{ko ? "문의·수정 요청은 카카오톡 채널로" : "Questions & corrections: KakaoTalk"}</span>
+            <span style={{ flexShrink: 0, fontSize: 17, fontWeight: 700, color: "#3C1E1E", background: "#FEE500", padding: "4px 12px", whiteSpace: "nowrap" }}>
+              {ko ? "채널 추가" : "Follow"}
+            </span>
+          </a>
+        </li>
+        <li>
+          {/* 헤브론 추천곡 — YouTube */}
+          <button type="button" className="row" onClick={() => activateMusic()} style={{ width: "100%", textAlign: "left" }}>
+            <span>
+              <span style={{ display: "block" }}>{ko ? "헤브론 뮤직" : "Hebron Music"}</span>
+              <span style={{ display: "block", fontSize: 17, fontWeight: 400, color: "var(--color-text-secondary)" }}>
+                {ko ? "다른 화면으로 가도 계속 들려요" : "Keeps playing while you browse"}
+              </span>
+              <span style={{ display: "block", fontSize: 16, fontWeight: 400, color: "var(--color-text-secondary)" }}>Healing · Jazz</span>
+            </span>
+            <span style={{ flexShrink: 0, color: "var(--color-primary)", fontSize: 18 }}>{ko ? "듣기" : "Play"}</span>
+          </button>
+        </li>
+      </ul>
       {/* 이 도시 소식(유료 광고 자리)은 2026-10-30 뺐다 — 광고를 받지 않는다 (PLATFORM_BLUEPRINT_v1 ⑪-3) */}
-
-    </div>
+    </section>
   );
 }
 
@@ -12433,24 +11907,24 @@ function CityPartnerBanner({ lang }: { lang: string }) {
 
   return (
     <div style={{
-      marginBottom: 12, padding: "14px 16px", borderRadius: 14,
-      background: "linear-gradient(135deg, rgba(20,184,166,0.14), rgba(16,20,36,0.6))",
-      border: "1px solid rgba(20,184,166,0.35)",
+      marginBottom: 12, padding: "14px 16px", borderRadius: 0,
+      background: "var(--mint)",
+      borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--mint-e)",
     }}>
       <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
-        <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.08em", color: "rgba(20,184,166,1)", background: "rgba(20,184,166,0.15)", border: "1px solid rgba(20,184,166,0.4)", borderRadius: 6, padding: "2px 7px", fontFamily: "Geist,Pretendard Variable,sans-serif" }}>
+        <span style={{ fontSize: 17, fontWeight: 800, color: "var(--color-text-primary)", background: "var(--mint)", border: "1px solid var(--mint-e)", borderRadius: 0, padding: "2px 7px" }}>
           {ko ? "공식 파트너" : "OFFICIAL PARTNER"}
         </span>
       </div>
-      <div style={{ fontSize: 14, fontWeight: 800, color: "#ECFDF5", fontFamily: "'Pretendard Variable',Geist,Pretendard Variable,sans-serif", marginBottom: 3 }}>
+      <div style={{ fontSize: 18, fontWeight: 800, color: "var(--color-text-inverse)", marginBottom: 3 }}>
         {ko ? p.nameKo : p.nameEn}
       </div>
-      <div style={{ fontSize: 12, color: "rgba(236,253,245,0.6)", fontFamily: "Geist,Pretendard Variable,sans-serif", lineHeight: 1.6 }}>
+      <div style={{ fontSize: 16, color: "var(--color-text-inverse)", lineHeight: 1.6 }}>
         {p.address && <div>{p.address}</div>}
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap" as const, marginTop: 2 }}>
-          {p.phone && <a href={`tel:${p.phone.replace(/[^0-9+]/g, "")}`} style={{ color: "rgba(20,184,166,0.95)", textDecoration: "none", fontWeight: 700 }}>{p.phone}</a>}
-          {p.email && <a href={`mailto:${p.email}`} style={{ color: "rgba(20,184,166,0.95)", textDecoration: "none", fontWeight: 700 }}>{p.email}</a>}
-          {p.website && <a href={p.website} target="_blank" rel="noopener noreferrer" style={{ color: "rgba(20,184,166,0.95)", textDecoration: "none", fontWeight: 700 }}>{ko ? "홈페이지 →" : "Website →"}</a>}
+          {p.phone && <a href={`tel:${p.phone.replace(/[^0-9+]/g, "")}`} style={{ color: "var(--color-text-inverse)", textDecoration: "none", fontWeight: 700 }}>{p.phone}</a>}
+          {p.email && <a href={`mailto:${p.email}`} style={{ color: "var(--color-text-inverse)", textDecoration: "none", fontWeight: 700 }}>{p.email}</a>}
+          {p.website && <a href={p.website} target="_blank" rel="noopener noreferrer" style={{ color: "var(--color-text-inverse)", textDecoration: "none", fontWeight: 700 }}>{ko ? "홈페이지" : "Website"}</a>}
         </div>
       </div>
     </div>
@@ -12513,8 +11987,7 @@ function PWAInstallGuideBanner({ lang }: { lang: string }) {
       position:"fixed", bottom: "calc(72px + env(safe-area-inset-bottom,0px) + 8px)",
       left:12, right:12, zIndex:300,
       background:"var(--color-surface)",   /* 밝은 상자로 (2026-11-02, 짙은 남색이었음) */
-      borderRadius:16,
-      boxShadow:"0 8px 28px rgba(27,42,74,0.16)",
+      borderRadius:0,
       border:"1px solid var(--color-border)",
       overflow:"hidden",
       animation:"hgSlideUp 0.3s ease-out"
@@ -12530,10 +12003,10 @@ function PWAInstallGuideBanner({ lang }: { lang: string }) {
             background:"none", border:"none", cursor:"pointer", textAlign:"left", color:"var(--color-text-primary)" }}>
           <Smartphone size={20} strokeWidth={2} aria-hidden="true" style={{ flexShrink:0 }} />
           <span style={{ flex:1, minWidth:0 }}>
-            <span style={{ display:"block", fontFamily:"Geist,Pretendard Variable,sans-serif", fontWeight:800, fontSize:14, color:"var(--color-text-primary)" }}>
+            <span style={{ display:"block", fontWeight:800, fontSize:18, color:"var(--color-text-primary)" }}>
               {ko ? "홈 화면에 추가하면 앱처럼 쓸 수 있어요" : "Add to home screen for app-like experience"}
             </span>
-            <span style={{ display:"block", fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, color:"var(--color-text-secondary)", marginTop:2 }}>
+            <span style={{ display:"block", fontSize:16, color:"var(--color-text-secondary)", marginTop:2 }}>
               {ko ? (expanded ? "무료 · 설치 3단계" : "무료 · 설치 3단계 — 눌러서 보기") : (expanded ? "Free · 3 simple steps" : "Free · 3 simple steps — tap to see")}
             </span>
           </span>
@@ -12556,9 +12029,9 @@ function PWAInstallGuideBanner({ lang }: { lang: string }) {
         <div style={{ padding:"0 14px 14px", borderTop:"1px solid var(--color-border)" }}>
           <ol style={{ display:"flex", gap:8, marginTop:10, padding:0, listStyle:"none" }}>
             {steps.map((s, i) => (
-              <li key={i} style={{ flex:1, background:"var(--color-background)", border:"1px solid var(--color-border)", borderRadius:10, padding:"10px 8px", textAlign:"center" }}>
-                <div aria-hidden="true" style={{ width:24, height:24, borderRadius:"50%", background:"var(--color-surface-warm)", color:"var(--color-text-primary)", fontFamily:"'Geist Mono',ui-monospace,monospace", fontWeight: 700, fontSize:12, display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 6px" }}>{i+1}</div>
-                <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, color:"var(--color-text-primary)", lineHeight:1.4 }}>{s}</div>
+              <li key={i} style={{ flex:1, background:"var(--color-background)", border:"1px solid var(--color-border)", borderRadius:0, padding:"10px 8px", textAlign:"center" }}>
+                <div aria-hidden="true" style={{ width:24, height:24, borderRadius:"50%", background:"var(--color-surface-warm)", color:"var(--color-text-primary)", fontWeight: 700, fontSize:17, display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 6px" }}>{i+1}</div>
+                <div style={{ fontSize:16, color:"var(--color-text-primary)", lineHeight:1.4 }}>{s}</div>
               </li>
             ))}
           </ol>
@@ -12614,28 +12087,18 @@ function BoardBanner() {
 
   if (!ev) return null;
   return (
-    <a href="/hospitality-board.html" style={{ display: "block", textDecoration: "none", margin: "10px 16px 0" }}>
-      <div style={{
-        display: "flex", alignItems: "center", gap: 10,
-        background: "linear-gradient(135deg, rgba(232,163,61,0.13) 0%, rgba(110,231,183,0.06) 100%)",
-        border: "1px solid rgba(232,163,61,0.32)", borderRadius: 14, padding: "11px 14px",
-      }}>
-        <Megaphone size={16} strokeWidth={2} color="#E8A33D" style={{ flexShrink: 0 }} />
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontFamily: "'Pretendard Variable',Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 12.5,
-            color: "var(--color-text-primary)", lineHeight: 1.4, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-            {ko ? ev.titleKo : (ev.titleEn || ev.titleKo)}
-          </div>
-          <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", marginTop: 2 }}>
-            {(ko ? ev.whenKo : ev.whenEn) || ""}
-            {more > 0 && (ko ? ` · 외 ${more}건` : ` · +${more} more`)}
-          </div>
-        </div>
-        <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, fontWeight: 800,
-          color: "#F5C76E", flexShrink: 0 }}>
-          {ko ? "환대 게시판 \u2192" : "Board \u2192"}
+    <a href="/hospitality-board.html" className="hover:underline" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, margin: "4px 20px 0", padding: "14px 18px", minHeight: 64,
+      background: "var(--sun)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sun-e)", color: "var(--color-text-primary)", textUnderlineOffset: 4 }}>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ display: "block", fontWeight: 700, fontSize: 18, lineHeight: 1.4 }}>
+          {ko ? ev.titleKo : (ev.titleEn || ev.titleKo)}
         </span>
-      </div>
+        <span style={{ display: "block", fontSize: 16, marginTop: 2 }}>
+          {(ko ? ev.whenKo : ev.whenEn) || ""}
+          {more > 0 && (ko ? ` · 외 ${more}건` : ` · +${more} more`)}
+        </span>
+      </span>
+      <span style={{ fontSize: 17, fontWeight: 700, flexShrink: 0 }}>{ko ? "환대 게시판" : "Board"}</span>
     </a>
   );
 }
@@ -12652,34 +12115,35 @@ function BoardBanner() {
 // 지금 실제로 사람을 이어 드릴 수 있는 도시 (arrive.html 의 READY 와 같게 유지).
 // 지키지 못할 약속은 쓰지 않는다 — 답할 사람이 생기는 대로 늘린다.
 const CONNECT_READY_CITIES = ["seattle"];
-const HOME_FONT = "'Pretendard Variable',Geist,-apple-system,sans-serif";
 const NARU_URL = "https://www.naruudon.com/";
 
-function HomeWelcome() {
+/* 여섯 칸 천 조각과 도시 홈에 쓰는 작은 그림 */
+function Picto({ k, size = 52 }: { k: keyof typeof PICTO; size?: number }) {
+  return <svg viewBox="0 0 80 90" width={size} height={Math.round(size * 9 / 8)} aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: PICTO[k] }} />;
+}
+
+/* 맞이 장면 — 어느 도시에나 맞게 산·바다·건물 이름이 없는 그림 하나 (2026-12-30).
+   도시 사진(CITY_HERO_SLIDES)은 자료로 남겨 두었다. 다시 쓰려면 이 자리에 넣으면 된다. */
+function HomeWelcome({ children }: { children: React.ReactNode }) {
   const { lang } = useI18n();
   const city = useCityConfig();
   const ko = lang === "ko";
-  const slide = CITY_HERO_SLIDES[city.slug]?.[0];
   const ready = CONNECT_READY_CITIES.includes(city.slug);
   return (
-    <div style={{ position: "relative", height: "clamp(200px, 30dvh, 260px)", overflow: "hidden", backgroundColor: city.color || "#1B4F72" }}>
-      {slide && (
-        <img src={slide.url} alt="" aria-hidden="true" decoding="async"
-          onError={e => { (e.currentTarget as HTMLImageElement).style.display = "none"; }}
-          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: slide.pos }} />
-      )}
-      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,0.55) 100%)" }} />
-      <div style={{ position: "absolute", left: 20, right: 20, bottom: 18, color: "#fff", fontFamily: HOME_FONT, wordBreak: "keep-all" }}>
-        <h1 style={{ margin: 0, fontSize: 24, fontWeight: 800, lineHeight: 1.3, letterSpacing: "-0.5px", textShadow: "0 1px 12px rgba(0,0,0,0.35)" }}>
-          {ko ? `${city.nameKo}에 오신 것을 환영합니다` : `Welcome to ${city.nameEn}`}
-        </h1>
-        <p style={{ margin: "6px 0 0", fontSize: 15, lineHeight: 1.5, opacity: 0.92 }}>
+    <section className="in ct-h">
+      <div className="ct-t">
+        <h1 className="h1 h1c">{ko ? `${city.nameKo}에 오신 것을 환영합니다` : `Welcome to ${city.nameEn}`}</h1>
+        <p className="lead">
           {ready
             ? (ko ? "처음 한 주, 혼자 두지 않겠습니다." : "Your first week, you won't be alone.")
             : (ko ? "필요한 것부터 하나씩 함께 찾겠습니다." : "We'll find what you need, one thing at a time.")}
         </p>
       </div>
-    </div>
+      <div className="ct-a">
+        <svg className="sc" viewBox="0 0 640 460" width="640" height="460" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: WELCOME_SCENE }} />
+      </div>
+      <div className="ct-f">{children}</div>
+    </section>
   );
 }
 
@@ -12698,14 +12162,7 @@ const CONNECT_NEEDS = [
 ];
 
 function ConnectChip({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
-  return (
-    <button type="button" aria-pressed={on} onClick={onClick} style={{
-      minHeight: 44, padding: "0 14px", borderRadius: 999, cursor: "pointer",
-      border: `1px solid ${on ? "var(--color-primary)" : "var(--color-border)"}`,
-      background: on ? "#EEF1F6" : "var(--color-surface)", color: "var(--color-text-primary)",
-      fontFamily: HOME_FONT, fontSize: 14, fontWeight: on ? 700 : 500,
-    }}>{label}</button>
-  );
+  return <button type="button" aria-pressed={on} onClick={onClick} className={on ? "tab on" : "tab"}>{label}</button>;
 }
 
 function ConnectSheet({ open, initialNeed, onClose }: { open: boolean; initialNeed?: string; onClose: () => void }) {
@@ -12772,19 +12229,19 @@ function ConnectSheet({ open, initialNeed, onClose }: { open: boolean; initialNe
     } finally { setBusy(false); }
   };
 
-  const label: React.CSSProperties = { display: "block", fontFamily: HOME_FONT, fontSize: 14, fontWeight: 700, color: "var(--color-text-primary)", margin: "16px 0 8px" };
-  const input: React.CSSProperties = { width: "100%", minHeight: 48, padding: "0 14px", borderRadius: 12, border: "1px solid var(--color-border)", fontFamily: HOME_FONT, fontSize: 16, color: "var(--color-text-primary)", background: "var(--color-surface)", boxSizing: "border-box" };
-  const soft: React.CSSProperties = { fontFamily: HOME_FONT, fontSize: 13, color: "var(--color-text-muted)", lineHeight: 1.6, margin: "8px 0 0" };
-  const primaryBtn = (disabled: boolean): React.CSSProperties => ({ width: "100%", minHeight: 52, borderRadius: 14, border: "none", cursor: disabled ? "default" : "pointer", background: "var(--color-primary)", color: "var(--color-text-inverse)", fontFamily: HOME_FONT, fontSize: 17, fontWeight: 700, opacity: disabled ? 0.45 : 1 });
-  const heading: React.CSSProperties = { margin: "2px 0 4px", fontFamily: HOME_FONT, fontSize: 21, fontWeight: 800, color: "var(--color-text-primary)" };
+  const label: React.CSSProperties = { display: "block", fontSize: 18, fontWeight: 700, color: "var(--color-text-primary)", margin: "16px 0 8px" };
+  const input: React.CSSProperties = { width: "100%", minHeight: 56, padding: "0 16px", borderRadius: 12, border: "2px solid var(--ink)", fontSize: 18, color: "var(--color-text-primary)", background: "var(--color-surface)", boxSizing: "border-box" };
+  const soft: React.CSSProperties = { fontSize: 16, color: "var(--color-text-muted)", lineHeight: 1.6, margin: "8px 0 0" };
+  const primaryBtn = (disabled: boolean): React.CSSProperties => ({ width: "100%", minHeight: 60, borderRadius: 12, border: "none", cursor: disabled ? "default" : "pointer", background: "var(--color-primary)", color: "var(--color-text-inverse)", fontSize: 19, fontWeight: 700, opacity: disabled ? 0.45 : 1 });
+  const heading: React.CSSProperties = { margin: "2px 0 4px", fontSize: 26, fontWeight: 800, color: "var(--color-text-primary)" };
 
   return (
     <div role="dialog" aria-modal="true" aria-label={ko ? "한 사람 이어 드릴게요" : "We'll connect you with someone"}
       style={{ position: "fixed", inset: 0, zIndex: 400, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-      <div onClick={onClose} style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.35)" }} />
-      <div style={{ position: "relative", width: "100%", maxWidth: 480, maxHeight: "92dvh", overflowY: "auto", background: "var(--color-surface)", borderRadius: "22px 22px 0 0", padding: "14px 18px calc(22px + env(safe-area-inset-bottom, 0px))", wordBreak: "keep-all", boxSizing: "border-box" }}>
+      <div onClick={onClose} style={{ position: "absolute", inset: 0, background: "var(--color-scrim)" }} />
+      <div style={{ position: "relative", width: "100%", maxWidth: 560, maxHeight: "92dvh", overflowY: "auto", background: "var(--color-surface)", borderTop: "2px solid var(--ink)", padding: "14px 20px calc(22px + env(safe-area-inset-bottom, 0px))", wordBreak: "keep-all", boxSizing: "border-box" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span style={{ fontFamily: HOME_FONT, fontSize: 13, fontWeight: 600, color: "var(--color-text-muted)" }}>
+          <span style={{ fontSize: 16, fontWeight: 600, color: "var(--color-text-muted)" }}>
             {step < 2 ? `${step + 1} / 3 · ${cityName}` : "3 / 3"}
           </span>
           <button type="button" onClick={onClose} aria-label={ko ? "닫기" : "Close"} style={{ width: 44, height: 44, border: "none", background: "none", cursor: "pointer", color: "var(--color-text-secondary)", display: "grid", placeItems: "center" }}>
@@ -12823,7 +12280,7 @@ function ConnectSheet({ open, initialNeed, onClose }: { open: boolean; initialNe
           <p style={soft}>{ko ? "카카오톡이 제일 빠릅니다. 현지 번호가 아직 없으셔도 됩니다." : "KakaoTalk is fastest. No local number yet is fine."}</p>
           <label style={label} htmlFor="hg-c2">{ko ? "이 도시에 아는 분이 계신가요? (없으셔도 됩니다)" : "Know anyone here? (optional)"}</label>
           <input id="hg-c2" value={vouch} onChange={e => setVouch(e.target.value)} placeholder={ko ? "예: 시애틀지구촌교회 김 목사님" : "e.g., Pastor Kim at Global Mission Church of Greater Seattle"} style={input} />
-          <div style={{ marginTop: 16, padding: "14px 16px", borderRadius: 14, background: "var(--color-background)", fontFamily: HOME_FONT, fontSize: 14, lineHeight: 1.7, color: "var(--color-text-secondary)" }}>
+          <div style={{ marginTop: 16, padding: "14px 16px", background: "var(--color-surface-warm)", fontSize: 17, lineHeight: 1.7, color: "var(--color-text-secondary)" }}>
             {ko ? (<>
               <b>48시간 안에</b> {ready ? "연락드립니다." : "찾아보고 알려 드립니다."}<br />
               <b>신분증도 실명도 묻지 않습니다.</b> 나이 · 종교 · 국적 · 체류 신분도 묻지 않습니다.<br />
@@ -12836,18 +12293,18 @@ function ConnectSheet({ open, initialNeed, onClose }: { open: boolean; initialNe
               <b>Your contact is shared only</b> with the person you're connected to.
             </>)}
           </div>
-          {err && <p role="alert" style={{ ...soft, color: "var(--color-error, #B91C1C)" }}>{err}</p>}
+          {err && <p role="alert" style={{ ...soft, color: "var(--color-error)" }}>{err}</p>}
           <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 4 }}>
             <button type="button" disabled={busy} onClick={send} style={primaryBtn(busy)}>{busy ? (ko ? "보내는 중…" : "Sending…") : (ko ? "이어 주세요" : "Connect me")}</button>
-            <button type="button" onClick={() => setStep(0)} style={{ minHeight: 44, border: "none", background: "none", cursor: "pointer", fontFamily: HOME_FONT, fontSize: 14, color: "var(--color-text-secondary)" }}>{ko ? "앞으로" : "Back"}</button>
+            <button type="button" onClick={() => setStep(0)} style={{ minHeight: 44, border: "none", background: "none", cursor: "pointer", fontSize: 17, color: "var(--color-text-secondary)" }}>{ko ? "앞으로" : "Back"}</button>
           </div>
         </>)}
 
         {step === 2 && (
           <div style={{ textAlign: "center", padding: "12px 0 8px" }}>
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--color-success, #059669)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12l6 6L20 6" /></svg>
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--color-success)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12l6 6L20 6" /></svg>
             <h2 style={{ ...heading, margin: "8px 0" }}>{ko ? "전해 드렸습니다" : "We've passed it on"}</h2>
-            <p style={{ ...soft, fontSize: 15 }}>
+            <p style={{ ...soft, fontSize: 17 }}>
               {ready
                 ? (ko ? <>48시간 안에 연락드리겠습니다.<br />{vouch.trim() ? "아는 분이 계시니 더 빨리 이어집니다." : "가장 먼저 손드는 분과 이어 드리겠습니다."}</>
                       : <>We'll reach out within 48 hours.</>)
@@ -12855,7 +12312,7 @@ function ConnectSheet({ open, initialNeed, onClose }: { open: boolean; initialNe
                       : <>Few people have opened their door in {city.nameEn} yet.<br />We'll still look and let you know within 48 hours.</>)}
             </p>
             {city.slug === "seattle" && (
-              <p style={{ ...soft, fontSize: 14, marginTop: 14 }}>
+              <p style={{ ...soft, fontSize: 17, marginTop: 14 }}>
                 {ko ? "기다리시는 동안, 토요일 아침 따뜻한 우동 한 그릇 드시러 오세요." : "While you wait, come have a warm bowl of udon on a Saturday morning."}
                 <br />
                 <a href={NARU_URL} target="_blank" rel="noopener" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, fontWeight: 700, color: "var(--color-text-primary)" }}>
@@ -12876,21 +12333,18 @@ function NaruUdonLink() {
   const { lang } = useI18n();
   const ko = lang === "ko";
   return (
-    <a href={NARU_URL} target="_blank" rel="noopener" style={{
-      display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10,
-      margin: "8px 16px 0", minHeight: 64, padding: "12px 14px", borderRadius: 14, textDecoration: "none",
-      background: "var(--color-surface)", border: "1px solid var(--color-border)",
-      fontFamily: HOME_FONT, wordBreak: "keep-all", WebkitTapHighlightColor: "transparent",
-    }}>
-      <span>
-        <span style={{ display: "block", fontSize: 15, fontWeight: 700, color: "var(--color-text-primary)" }}>
-          {ko ? "토요일 아침, 우동 한 그릇" : "A warm bowl of udon, Saturday mornings"}
-        </span>
-        <span style={{ display: "block", marginTop: 3, fontSize: 13, color: "var(--color-text-secondary)" }}>
-          {ko ? "나루 우동 · 에버렛 · 오전 7:00–8:30 · 무료" : "Naru Udon · Everett · 7:00–8:30 AM · Free"}
-        </span>
-      </span>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-muted)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}><path d="M9 5l7 7-7 7" /></svg>
+    <a className="hover:underline" href={NARU_URL} target="_blank" rel="noopener" style={{ display: "block", textUnderlineOffset: 6 }}>
+      <div className="uw">
+      <div>
+        <h3 className="h2">{ko ? "토요일 아침, 우동 한 그릇" : "A warm bowl of udon, Saturday mornings"}</h3>
+        <p className="uw-c" style={{ fontSize: "clamp(30px, 4vw, 44px)" }}>{ko ? "오전 7:00–8:30" : "7:00–8:30 AM"}</p>
+        <dl className="uw-d">
+          <div><dt>{ko ? "어디서" : "Where"}</dt><dd>{ko ? "나루 우동, 에버렛" : "Naru Udon, Everett"}</dd></div>
+          <div><dt>{ko ? "비용" : "Cost"}</dt><dd>{ko ? "무료" : "Free"}</dd></div>
+        </dl>
+      </div>
+      <svg className="ud" viewBox="0 0 420 280" width="420" height="280" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: UDON_BOWL }} />
+      </div>
     </a>
   );
 }
@@ -12919,40 +12373,34 @@ function HomeEventLink() {
       .catch(() => { /* 못 읽으면 그냥 안 뜬다 */ });
     return () => { alive = false; };
   }, [city.slug]);
+
   if (!ev || !ev.page) return null;
   return (
-    <a href={ev.page} style={{
-      display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10,
-      margin: "8px 16px 0", minHeight: 64, padding: "12px 14px", borderRadius: 14, textDecoration: "none",
-      background: "var(--color-surface)", border: "1px solid var(--color-border)",
-      fontFamily: HOME_FONT, wordBreak: "keep-all", WebkitTapHighlightColor: "transparent",
-    }}>
+    <a className="hover:underline" href={ev.page} style={{ display: "flex", alignItems: "center", gap: 18, padding: "18px 0", marginTop: 12, borderTop: "1px solid var(--color-border)", borderBottom: "1px solid var(--color-border)", textUnderlineOffset: 5 }}>
       {ev.poster && (<img src={ev.poster} alt="" aria-hidden="true" loading="lazy" decoding="async" width={66} height={88}
         onError={e => { (e.currentTarget as HTMLImageElement).style.display = "none"; }}
-        style={{ width: 66, height: 88, objectFit: "cover", borderRadius: 8, flexShrink: 0, border: "1px solid var(--color-border)" }} />)}
+        style={{ width: 66, height: 88, objectFit: "cover", flexShrink: 0 }} />)}
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: "block", fontSize: 15, fontWeight: 700, color: "var(--color-text-primary)" }}>
+        <span style={{ display: "block", fontSize: 20, fontWeight: 700, lineHeight: 1.45, letterSpacing: "-0.025em" }}>
           {ko ? ev.titleKo : (ev.titleEn || ev.titleKo)}
         </span>
-        <span style={{ display: "block", marginTop: 3, fontSize: 13, color: "var(--color-text-secondary)" }}>
-          {[ko ? ev.hostKo : (ev.hostEn || ev.hostKo), ko ? ev.whenKo : (ev.whenEn || ev.whenKo), ko ? ev.feeKo : ev.feeEn].filter(Boolean).join(" · ")}
+        <span style={{ display: "block", marginTop: 3, fontSize: 17, color: "var(--color-text-secondary)" }}>
+          {[ko ? ev.hostKo : (ev.hostEn || ev.hostKo), ko ? ev.whenKo : (ev.whenEn || ev.whenKo), ko ? ev.feeKo : ev.feeEn].filter(Boolean).join(", ")}
         </span>
       </span>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-muted)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}><path d="M9 5l7 7-7 7" /></svg>
     </a>
   );
 }
 
-function HomeCard({ title, sub, onClick }: { title: string; sub: string; onClick: () => void }) {
+function HomeCard({ title, sub, onClick, tone = "sky" }: { title: string; sub: string; onClick: () => void; tone?: string }) {
   return (
-    <button type="button" onClick={onClick} style={{
-      minHeight: 96, padding: "14px 12px", borderRadius: 14, cursor: "pointer", textAlign: "left",
-      background: "var(--color-surface)", border: "1px solid var(--color-border)",
-      display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 8,
-      fontFamily: HOME_FONT, wordBreak: "keep-all", WebkitTapHighlightColor: "transparent",
+    <button type="button" onClick={onClick} className="hover:underline" style={{
+      minHeight: 104, padding: "14px 10px 12px 14px", textAlign: "left",
+      background: `var(--${tone})`, borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: `var(--${tone}-e)`,
+      display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 8, textUnderlineOffset: 4, color: "var(--color-text-primary)",
     }}>
-      <span style={{ fontSize: 15, fontWeight: 700, color: "var(--color-text-primary)" }}>{title}</span>
-      <span style={{ fontSize: 13, color: "var(--color-text-secondary)" }}>{sub}</span>
+      <span style={{ fontSize: 19, fontWeight: 800, lineHeight: 1.3, letterSpacing: "-0.035em" }}>{title}</span>
+      <span style={{ fontSize: 16, lineHeight: 1.4 }}>{sub}</span>
     </button>
   );
 }
@@ -12964,117 +12412,113 @@ function HomeScreen({ onNavigate, onSearch }: { onNavigate?: (tab: number, subTa
   const [moreOpen, setMoreOpen] = useState(false);   // 홈 단순화 2단계: 보조 섹션은 기본 접힘
   const [connect, setConnect] = useState<{ open: boolean; need?: string }>({ open: false });
   const closeConnect = useCallback(() => setConnect({ open: false }), []);
-  const [showChecklist, setShowChecklist] = useState(false);
   const ready = CONNECT_READY_CITIES.includes(city.slug);
-  // 첫 주 할 일 — 체크리스트는 이 기기 안에만 있다 (ArrivalChecklistSection 과 같은 열쇠)
-  const dayOne = getDayOneItems(city.slug);
-  let doneCount = 0;
-  try {
-    const c = JSON.parse(localStorage.getItem(`hg_arrival_checklist_${city.slug}`) || "{}");
-    doneCount = dayOne.filter(i => c[i.id]).length;
-  } catch { /* 저장소를 못 읽으면 0 */ }
+  // 이어 드리는 일 — 도착 양식의 "막막한 것"과 같은 목록. "모이는 자리"는 아래 식탁의 자리에 있다
+  const needs = CONNECT_NEEDS.slice(1);
+  const show = (n: typeof CONNECT_NEEDS[number]) => (ko ? n.ko : n.en).replace(" · ", ko ? "·" : ", ");
+  const chip = (n: typeof CONNECT_NEEDS[number]) => (
+    <button key={n.ko} type="button" className="chip" onClick={() => setConnect({ open: true, need: n.ko })}>{show(n)}</button>
+  );
   return (
-    <div style={{ background: "var(--color-background)", minHeight: "100vh", paddingBottom: "calc(72px + env(safe-area-inset-bottom, 0px))" }}>
-      <HomeWelcome />
+    <div className="jg" style={{ paddingBottom: "calc(72px + env(safe-area-inset-bottom, 0px))" }}>
       {/* 눈에 띄는 버튼은 이것 하나 */}
-      <div style={{ padding: "18px 16px 4px", background: "var(--color-surface)" }}>
-        <button type="button" onClick={() => setConnect({ open: true })} style={{
-          width: "100%", minHeight: 54, borderRadius: 14, border: "none", cursor: "pointer",
-          background: "var(--color-primary)", color: "var(--color-text-inverse)",
-          fontFamily: HOME_FONT, fontSize: 17, fontWeight: 700,
-        }}>
+      <HomeWelcome>
+        <button type="button" className="btn go big" onClick={() => setConnect({ open: true })}>
           {ko ? "한 사람 이어 드릴게요" : "We'll connect you with someone"}
         </button>
-        <p style={{ margin: "10px 0 12px", textAlign: "center", fontFamily: HOME_FONT, fontSize: 13, lineHeight: 1.5, color: "var(--color-text-muted)", wordBreak: "keep-all" }}>
+        <p className="ct-n">
           {ko
-            ? (ready ? "48시간 안에 연락드립니다 · 신분증도 실명도 묻지 않습니다" : "48시간 안에 알려 드립니다 · 신분증도 실명도 묻지 않습니다")
-            : (ready ? "We'll reach out within 48 hours · No ID or real name needed" : "We'll get back to you within 48 hours · No ID or real name needed")}
+            ? (ready ? "48시간 안에 연락드립니다. 신분증도 실명도 묻지 않습니다." : "48시간 안에 알려 드립니다. 신분증도 실명도 묻지 않습니다.")
+            : (ready ? "We'll reach out within 48 hours. No ID or real name needed." : "We'll get back to you within 48 hours. No ID or real name needed.")}
         </p>
-      </div>
+        <div className="chips" role="group" aria-label={ko ? "이어 드리는 일" : "What we can help with"}>{needs.slice(0, 5).map(chip)}</div>
+        <details className="fd">
+          <summary className="fs">
+            <span className="fs-t">{ko ? "이런 일로도 이어 드려요" : "We can help with these too"}</span>
+            <span className="fs-s">{needs.slice(5).map(show).join(", ")}</span>
+          </summary>
+          <div className="chips">{needs.slice(5).map(chip)}</div>
+        </details>
+      </HomeWelcome>
       <ConnectSheet open={connect.open} initialNeed={connect.need} onClose={closeConnect} />
 
-      <h2 style={{ margin: "22px 16px 10px", fontFamily: HOME_FONT, fontSize: 18, fontWeight: 700, color: "var(--color-text-primary)" }}>
-        {ko ? "이번 주" : "This week"}
-      </h2>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, padding: "0 16px" }}>
-        <HomeCard title={ko ? "첫 주 할 일" : "Week-1 tasks"} sub={`${doneCount} / ${dayOne.length}`}
-          onClick={() => { safeStorage.set("hg_checklist_collapsed", "0"); setShowChecklist(v => !v); }} />
-        <HomeCard title={ko ? "식탁의 자리" : "A seat at a table"} sub={ko ? "알아봐 드려요" : "We'll look for one"}
-          onClick={() => setConnect({ open: true, need: "모이는 자리" })} />
-        <HomeCard title={ko ? "교회 찾기" : "Find a church"} sub={ko ? "가까운 곳부터" : "Nearby first"}
-          onClick={() => onNavigate?.(2)} />
-      </div>
-      <HomeEventLink />
-      {city.slug === "seattle" && <NaruUdonLink />}
-      {showChecklist && <ArrivalChecklistSection lang={lang} />}
+      <section className="in sec">
+        <h2 className="h2" style={{ marginBottom: 20 }}>{ko ? "자주 찾는 것" : "Most looked for"}</h2>
+        <QuickMenuSection onNavigate={onNavigate} />
+        {onSearch && (
+          <button type="button" className="inp" onClick={onSearch} style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 24, maxWidth: 560, textAlign: "left", color: "var(--color-text-muted)", cursor: "pointer" }}>
+            <Search size={20} strokeWidth={2} aria-hidden="true" style={{ flexShrink: 0, color: "var(--color-text-primary)" }} />
+            {ko ? "교회, 병원, 은행, 집 찾기" : "Churches, clinics, banks, housing"}
+          </button>
+        )}
+        {/* 아래 탭이 넷으로 줄며 빠진 "더보기" — 같은 시트를 여기서 연다 (2026-11-02). 큰 화면은 옆 메뉴에 다 있다 */}
+        <div className="lg:hidden">
+          <button type="button" className="fs" onClick={openMoreSheet} aria-haspopup="dialog" style={{ width: "100%", marginTop: 12, textAlign: "left" }}>
+            <span className="fs-t">{ko ? "생활 정보 전체 보기" : "All city guides"}</span>
+            <span className="fs-s">{ko ? "공항, 면허, 집, 일, 학교" : "Airport, License, Housing, Jobs"}</span>
+          </button>
+        </div>
+      </section>
 
-      {onSearch && (
-        <button type="button" onClick={onSearch} style={{
-          width: "calc(100% - 32px)", margin: "14px 16px 0", minHeight: 52, padding: "0 16px",
-          display: "flex", alignItems: "center", gap: 10, cursor: "pointer",
-          background: "var(--color-surface)", border: "1px solid var(--color-border)", borderRadius: 14,
-          fontFamily: HOME_FONT, fontSize: 15, color: "var(--color-text-muted)",
-        }}>
-          <Search size={18} strokeWidth={2} aria-hidden="true" />
-          {ko ? "교회 · 병원 · 은행 · 집 찾기" : "Churches · clinics · banks · housing"}
-        </button>
-      )}
-      {/* 큰 화면에는 아래 시트가 없다 — 바로 가기를 그대로 둔다 */}
-      <div className="hidden lg:block" style={{ marginTop: 14 }}><QuickMenuSection onNavigate={onNavigate} /></div>
-      {/* 아래 탭이 넷으로 줄며 빠진 "더보기" — 같은 시트를 여기서 연다 (2026-11-02) */}
-      <div className="lg:hidden">{/* 큰 화면은 옆 메뉴에 다 있다 — 안쪽 display:flex 가 클래스를 이기므로 감싼다 */}
-      <button type="button" onClick={openMoreSheet} style={{
-        width: "calc(100% - 32px)", margin: "10px 16px 0", minHeight: 48, background: "none", border: "none",
-        borderBottom: "1px solid var(--color-border)", padding: "12px 0", cursor: "pointer",
-        display: "flex", alignItems: "center", justifyContent: "space-between",
-        fontFamily: HOME_FONT, fontWeight: 600, fontSize: 15, color: "var(--color-text-primary)", WebkitTapHighlightColor: "transparent",
-      }}>
-        <span>{ko ? "생활 정보 전체 보기" : "All city guides"}</span>
-        <span style={{ fontSize: 13, fontWeight: 500, color: "var(--color-text-muted)" }}>
-          {ko ? "공항 · 면허 · 집 · 일 · 학교 ›" : "Airport · License · Housing · Jobs ›"}
-        </span>
-      </button>
-      </div>
+      <section className="in sec">
+        <h2 className="h2">{ko ? "이번 주" : "This week"}</h2>
+        <div className="wk">
+          <ArrivalChecklistSection lang={lang} />
+          <div style={{ gridColumn: 2, gridRow: "1 / 3", alignSelf: "start" }}>
+          <button type="button" className="wk-2 hover:underline" onClick={() => setConnect({ open: true, need: "모이는 자리" })} style={{ width: "100%", textAlign: "left", textUnderlineOffset: 5 }}>
+            <span style={{ display: "block" }}>
+              <span className="h3" style={{ display: "block" }}>{ko ? "식탁의 자리" : "A seat at a table"}</span>
+              <span style={{ display: "block" }}>{ko ? "함께 밥 먹을 자리를 알아봐 드려요" : "We'll look for one"}</span>
+            </span>
+            <svg className="wa" viewBox="0 0 310 140" width="310" height="140" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: TABLE_SCENE }} />
+          </button>
+          <button type="button" className="wk-3 hover:underline" onClick={() => onNavigate?.(2)} style={{ width: "100%", textAlign: "left", textUnderlineOffset: 5 }}>
+            <span>
+              <span className="h3" style={{ display: "block" }}>{ko ? "교회 찾기" : "Find a church"}</span>
+              <span style={{ display: "block" }}>{ko ? "가까운 곳부터" : "Nearby first"}</span>
+            </span>
+            <Picto k="church" size={72} />
+          </button>
+          </div>
+        </div>
+      </section>
 
-      {/* Day 1 도착 체크리스트는 "첫 주 할 일" 카드가 위에서 연다 (2026-11-02) */}
-      <IntroduceInviteRow lang={lang} />
+      <section className="in sec">
+        <h2 className="h2" style={{ marginBottom: 20 }}>{ko ? "함께 만날 사람들" : "People to meet"}</h2>
+        {city.slug === "seattle" && <NaruUdonLink />}
+        <HomeEventLink />
+        <div className="grid grid-cols-1 min-[600px]:grid-cols-2" style={{ gap: 36, marginTop: 36 }}>
+          <div>
+            <h3 className="h3">{ko ? "이웃 글을 나눌 자리를 준비하고 있어요" : "A place for neighbors to write is on its way"}</h3>
+            <p style={{ marginTop: 6, color: "var(--color-text-secondary)" }}>{ko ? "지금은 예시 글로 먼저 보여 드려요." : "For now it shows sample posts."}</p>
+            <a className="btn" href="/community.html" style={{ marginTop: 14 }}>{ko ? "커뮤니티 미리 보기" : "Preview the community"}</a>
+          </div>
+          <IntroduceInviteRow lang={lang} />
+        </div>
+      </section>
 
       {/* ── 홈 더 둘러보기: 보조 섹션은 기본 접힘 (단순화 2단계). 탭하면 그대로 모두 나옴 — 기능 유지 ── */}
       {!moreOpen && (
-        <button onClick={() => setMoreOpen(true)} style={{
-          width: "calc(100% - 32px)", margin: "18px 16px 4px", background: "#fff",
-          border: "1px solid rgba(20,33,58,0.1)", borderRadius: 14, padding: "15px 16px",
-          cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 7,
-          fontFamily: "'Pretendard Variable',sans-serif", fontWeight: 700, fontSize: 13.5, color: "#5B6573",
-          WebkitTapHighlightColor: "transparent",
-        }}>
-          {ko ? "홈 더 둘러보기 — 정착 필수 · 다른 도시 · 이야기 ▾" : "Explore more — essentials · cities · stories ▾"}
-        </button>
-      )}
-      {!moreOpen ? null : (<>
-      {/* ── 바이럴 공유 — "도움이 됐다면 다음 분께도" ── */}
-      <GrowthShareSection lang={lang} />
-
-
-      <SettlementEssentialsSection onNavigate={onNavigate} />
-      <CityHubSection lang={lang} />
-      {/* 이야기 스튜디오 배너 — 참여 유도 (LIVE, 클릭 가능) */}
-      <a href="/story-submit.html" style={{ textDecoration: "none", margin: "12px 16px 0", background: "#fff", borderRadius: 16, boxShadow: "0 2px 12px rgba(0,0,0,0.06)", overflow: "hidden", display: "flex", alignItems: "stretch" }}>
-        <div style={{ width: 5, background: "linear-gradient(180deg,#6EE7B7,#C9A227)", flexShrink: 0 }} />
-        <div style={{ flex: 1, padding: "14px 16px", display: "flex", alignItems: "center", gap: 12 }}>
-          <span style={{ flexShrink: 0 }}><PenLine size={24} strokeWidth={2} /></span>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 13, color: "#1B2A4A", marginBottom: 3 }}>
-              {ko ? "이야기 스튜디오 — 당신의 이야기를 들려주세요" : "Story Studio — Share Your Story"}
-            </div>
-            <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "#475569", lineHeight: 1.5 }}>
-              {ko ? "환대를 경험했거나 베푼 이야기가 전 세계 이민자에게 희망이 됩니다." : "Your hospitality story becomes hope for immigrants worldwide."}
-            </div>
-          </div>
-          <span aria-hidden="true" style={{ fontSize: 18, color: "var(--color-accent-text)", flexShrink: 0 }}>→</span>
+        <div className="in sec">
+          <button type="button" className="fs" onClick={() => setMoreOpen(true)} aria-expanded={false} style={{ width: "100%", textAlign: "left", borderTop: "1px solid var(--color-border)", paddingTop: 24 }}>
+            <span className="fs-t">{ko ? "홈 더 둘러보기" : "Explore more"}</span>
+            <span className="fs-s">{ko ? "정착 필수, 다른 도시, 이야기" : "Essentials, cities, stories"}</span>
+          </button>
         </div>
-      </a>
-      {/* 헤브론 스토어 배너는 뺐다 (2026-11-02) — 없는 것을 보여 주지 않는다 */}
+      )}
+      {moreOpen && (<>
+        {/* ── 바이럴 공유 — "도움이 됐다면 다음 분께도" ── */}
+        <GrowthShareSection lang={lang} />
+        <SettlementEssentialsSection onNavigate={onNavigate} />
+        <CityHubSection lang={lang} />
+        {/* 이야기 스튜디오 — 참여 유도 (LIVE, 클릭 가능) */}
+        <section className="in sec">
+          <a className="wl hover:underline" href="/story-submit.html" style={{ minHeight: 0, textUnderlineOffset: 5 }}>
+            <span className="wl-t" style={{ marginTop: 0 }}>{ko ? "이야기 스튜디오 — 당신의 이야기를 들려주세요" : "Story Studio — Share Your Story"}</span>
+            <span className="wl-k" style={{ marginTop: 6 }}>{ko ? "환대를 경험했거나 베푼 이야기가 전 세계 이민자에게 희망이 됩니다." : "Your hospitality story becomes hope for immigrants worldwide."}</span>
+          </a>
+        </section>
+        {/* 헤브론 스토어 배너는 뺐다 (2026-11-02) — 없는 것을 보여 주지 않는다 */}
       </>)}
     </div>
   );
@@ -13159,57 +12603,57 @@ function HebronWellSection({ citySlug, lang }: { citySlug: string; lang: string 
   const live = (it: WellItem) => !it.until || it.until >= today;
   const alerts = well.alerts.filter(live);
   const events = well.events.filter(live);
-  const text1 = "#1B2A4A", text2 = "rgba(27,42,74,0.75)", text3 = "rgba(27,42,74,0.55)";
+  const text1 = "var(--color-text-primary)", text2 = "var(--color-text-secondary)", text3 = "var(--color-text-muted)";
   const font = "'Pretendard Variable',sans-serif";
   const LinkIcon = () => (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" focusable="false">
       <path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1" /><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" />
     </svg>
   );
-  const Badge = ({ label, color }: { label: string; color: string }) => (
-    <span style={{ display: "inline-block", fontFamily: font, fontWeight: 700, fontSize: 12, color: inkColor(color), border: `1px solid ${color}`, borderRadius: 999, padding: "2px 10px" }}>{label}</span>
+  const Badge = ({ label, tone }: { label: string; tone: string }) => (
+    <span style={{ display: "inline-block", fontWeight: 700, fontSize: 16, color: text1, background: `var(--${tone})`, padding: "3px 10px" }}>{label}</span>
   );
-  const Card = ({ it, badge, color }: { it: WellItem; badge: string; color: string }) => (
-    <div style={{ background: "rgba(27,42,74,0.04)", border: "1px solid rgba(27,42,74,0.08)", borderRadius: 14, padding: "14px 16px", marginBottom: 10 }}>
-      <div style={{ marginBottom: 8 }}><Badge label={badge} color={color} /></div>
-      <div style={{ fontFamily: font, fontWeight: 700, fontSize: 15, color: text1, lineHeight: 1.45, marginBottom: 6 }}>{ko ? it.titleKo : it.titleEn}</div>
-      <div style={{ fontFamily: font, fontSize: 13, color: text2, lineHeight: 1.7 }}>{ko ? it.bodyKo : it.bodyEn}</div>
+  const Card = ({ it, badge, tone }: { it: WellItem; badge: string; tone: string }) => (
+    <div style={{ borderBottom: "1px solid var(--color-border)", padding: "18px 0 14px" }}>
+      <div style={{ marginBottom: 8 }}><Badge label={badge} tone={tone} /></div>
+      <div style={{ fontWeight: 700, fontSize: 18, color: text1, lineHeight: 1.45, marginBottom: 6 }}>{ko ? it.titleKo : it.titleEn}</div>
+      <div style={{ fontSize: 16, color: text2, lineHeight: 1.7 }}>{ko ? it.bodyKo : it.bodyEn}</div>
       <a href={it.url} target="_blank" rel="noopener noreferrer"
-        style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, color: "var(--color-success)", fontFamily: font, fontWeight: 700, fontSize: 13, textDecoration: "none" }}>
+        style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, color: "var(--color-success)", fontWeight: 700, fontSize: 17, textDecoration: "none" }}>
         <LinkIcon />{ko ? `출처: ${it.source}` : `Source: ${it.source}`}
       </a>
-      <div style={{ fontFamily: font, fontSize: 12, color: text3 }}>{ko ? `확인 ${it.checked}` : `Checked ${it.checked}`}</div>
+      <div style={{ fontSize: 16, color: text3 }}>{ko ? `확인 ${it.checked}` : `Checked ${it.checked}`}</div>
     </div>
   );
   const Heading = ({ ko: k, en }: { ko: string; en: string }) => (
-    <div style={{ fontFamily: font, fontWeight: 700, fontSize: 14, color: text1, margin: "18px 0 10px" }}>{ko ? k : en}</div>
+    <h3 style={{ fontWeight: 800, fontSize: 21, letterSpacing: "-0.03em", color: text1, margin: "32px 0 4px" }}>{ko ? k : en}</h3>
   );
   return (
     <div style={{ paddingTop: 12, paddingBottom: 24 }}>
-      <div style={{ fontFamily: font, fontWeight: 800, fontSize: 18, color: text1 }}>{ko ? "헤브론 우물가" : "Hebron Well"}</div>
-      <div style={{ fontFamily: font, fontSize: 13, color: text2, lineHeight: 1.6, marginTop: 4 }}>
+      <h2 style={{ fontWeight: 800, fontSize: 28, lineHeight: 1.3, letterSpacing: "-0.04em", color: text1 }}>{ko ? "헤브론 우물가" : "Hebron Well"}</h2>
+      <div style={{ fontSize: 16, color: text2, lineHeight: 1.6, marginTop: 4 }}>
         {ko ? "처음 오신 분이 이번 주에 알아야 할 공식 소식만 모았습니다. 모든 소식은 원문을 직접 확인했습니다."
             : "Official notices a newcomer should know this week. Every item was checked against its original source."}
       </div>
 
       <Heading ko="사기 경보" en="Scam alerts" />
       {alerts.length === 0
-        ? <div style={{ fontFamily: font, fontSize: 13, color: text3 }}>{ko ? "지금 올라온 경보가 없습니다." : "No current alerts."}</div>
-        : alerts.map((it, i) => <Card key={`a${i}`} it={it} badge={ko ? "사기 경보" : "Scam alert"} color="#F87171" />)}
+        ? <div style={{ fontSize: 16, color: text3 }}>{ko ? "지금 올라온 경보가 없습니다." : "No current alerts."}</div>
+        : alerts.map((it, i) => <Card key={`a${i}`} it={it} badge={ko ? "사기 경보" : "Scam alert"} tone="coral" />)}
 
       <Heading ko="무료 행사 · 강좌" en="Free events & classes" />
       {events.length === 0
-        ? <div style={{ fontFamily: font, fontSize: 13, color: text3 }}>{ko ? "이번 주에 확인된 행사가 없습니다." : "No confirmed events this week."}</div>
-        : events.map((it, i) => <Card key={`e${i}`} it={it} badge={ko ? "무료" : "Free"} color="#6EE7B7" />)}
+        ? <div style={{ fontSize: 16, color: text3 }}>{ko ? "이번 주에 확인된 행사가 없습니다." : "No confirmed events this week."}</div>
+        : events.map((it, i) => <Card key={`e${i}`} it={it} badge={ko ? "무료" : "Free"} tone="mint" />)}
 
       <Heading ko="공식 기관 바로가기" en="Official offices" />
-      <div style={{ display: "grid", gap: 8 }}>
+      <div>
         {well.links.map((l, i) => (
           <a key={i} href={l.url} target="_blank" rel="noopener noreferrer"
-            style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 44, background: "rgba(27,42,74,0.04)", border: "1px solid rgba(27,42,74,0.08)", borderRadius: 12, padding: "10px 14px", textDecoration: "none" }}>
+            style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 56, borderBottom: "1px solid var(--color-border)", padding: "14px 0", textDecoration: "none" }}>
             <span>
-              <span style={{ display: "block", fontFamily: font, fontWeight: 700, fontSize: 14, color: text1 }}>{ko ? l.labelKo : l.labelEn}</span>
-              <span style={{ display: "block", fontFamily: font, fontSize: 12, color: text3, marginTop: 2 }}>{ko ? l.descKo : l.descEn}</span>
+              <span style={{ display: "block", fontWeight: 700, fontSize: 18, color: text1 }}>{ko ? l.labelKo : l.labelEn}</span>
+              <span style={{ display: "block", fontSize: 16, color: text3, marginTop: 2 }}>{ko ? l.descKo : l.descEn}</span>
             </span>
             <span style={{ color: "var(--color-success)", flexShrink: 0 }}><LinkIcon /></span>
           </a>
@@ -13236,7 +12680,7 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
   const city = useCityConfig();
   const isSeattle = citySlug === "seattle";
   const consulate = CITY_CONSULATE[citySlug] ?? CITY_CONSULATE.seattle;
-  const accent = "#2563EB";
+  const accent = "var(--color-primary)";
 
   // ── 도시별 정착 1주차 데이터 ──
   const week1Ko = citySlug === "dallas" ? [
@@ -14774,7 +14218,7 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
   const sh = settleHeaders[sub] ?? settleHeaders[0];
 
   return (
-    <div style={{ paddingBottom: 96 }}>
+    <div style={{ paddingBottom: 32 }}>
       <BackToHomeButton onHome={onHome} lang={lang} />
       <ScreenHeader emoji={sh.emoji} titleKo={sh.titleKo} titleEn={sh.titleEn}
         descKo={sh.descKo} descEn={sh.descEn}
@@ -14858,9 +14302,9 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
             useCityConfig().slug === "orangecounty" ? TOP5_SETTLE_ORANGECOUNTY :
             useCityConfig().slug === "seattle"    ? TOP5_SETTLE :
             [] as Top5Item[]   // 미등록 도시 — 시애틀 데이터 노출 방지
-          } lang={lang} accentColor="#F2994A" />
+          } lang={lang} accentColor="var(--color-primary)" />
         )}
-        <div className="px-4 md:px-6 lg:px-8">
+        <div className="px-5 min-[900px]:px-10">
 
         {sub === 8 && <HebronWellSection citySlug={citySlug} lang={lang} />}
 
@@ -14868,11 +14312,11 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
         {sub === 7 && isKR && (
           <div>
             {/* 트랙 안내 배너 */}
-            <div style={{ background: "linear-gradient(135deg,rgba(220,38,38,0.10),rgba(201,162,39,0.08))", border: "1px solid rgba(220,38,38,0.25)", borderRadius: 16, padding: "16px 18px", marginBottom: 16 }}>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 13, color: "#FCA5A5", marginBottom: 6 }}>
-                🗺️ {lang === "ko" ? "한국 이주 — 4가지 트랙" : "Moving to Korea — 4 Tracks"}
+            <div style={{ background: "var(--rose)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--rose-e)", borderRadius: 0, padding: "16px 18px", marginBottom: 16 }}>
+              <div style={{ fontWeight: 800, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 6 }}>
+                {lang === "ko" ? "한국 이주 — 4가지 트랙" : "Moving to Korea — 4 Tracks"}
               </div>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.8 }}>
+              <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.8 }}>
                 {lang === "ko"
                   ? "① 역이민·귀환 (재외동포)  ② 취업 이민  ③ 결혼 이민  ④ 장기거주·디지털노마드\n본인에게 해당하는 트랙을 확인하세요."
                   : "① Return migration (diaspora)  ② Work immigration  ③ Marriage immigration  ④ Long-stay · Digital nomad\nFind the track that applies to you."}
@@ -14880,11 +14324,11 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
             </div>
 
             {/* ── 트랙 1: 역이민·귀환 한인 ── */}
-            <div style={{ background: "rgba(220,38,38,0.07)", border: "1px solid rgba(220,38,38,0.2)", borderRadius: 14, padding: "14px 16px", marginBottom: 10 }}>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 12, color: "#FCA5A5", marginBottom: 8 }}>
-                🇰🇷 {lang === "ko" ? "트랙 ① — 역이민·귀환 동포 (재외동포 한인)" : "Track ① — Returning Korean Diaspora"}
+            <div style={{ background: "var(--rose)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--rose-e)", borderRadius: 0, padding: "14px 16px", marginBottom: 10 }}>
+              <div style={{ fontWeight: 800, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 8 }}>
+                {lang === "ko" ? "트랙 ① — 역이민·귀환 동포 (재외동포 한인)" : "Track ① — Returning Korean Diaspora"}
               </div>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.85, whiteSpace: "pre-line" }}>
+              <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.85, whiteSpace: "pre-line" }}>
                 {lang === "ko"
                   ? "• F-4 재외동포 비자 — 외국국적 동포 장기체류. 취업 가능(단순노무 제외). 2년 갱신\n• F-5 영주 — 5년+ 체류 후 신청. 갱신 없음\n• 국적회복 — 외국국적 포기 후 한국 국적 재취득 (법무부)\n• 거소신고 — 91일+ 체류 시 주소지 구청 신고 의무\n• 주민등록 재등록 — 주민센터 방문, 당일 처리\n• 건강보험 — 귀국 후 1개월 내 국민건강보험공단 자동 편입\n\n📞 재외동포청 무료 상담: oka.go.kr / 032-410-1000\n📞 하이코리아 온라인 비자: hikorea.go.kr"
                   : "• F-4 Overseas Korean Visa — long-stay for ethnic Koreans with foreign citizenship. Work permitted. Renew every 2 years\n• F-5 Permanent Residency — after 5+ years. No renewal needed\n• Nationality Recovery — regain Korean citizenship after renouncing foreign nationality\n• Residence Registration — required if staying 91+ days. Register at local district office\n• Re-register Resident ID — visit 주민센터, same-day processing\n• Health Insurance — auto-enrolled within 1 month of return\n\n📞 Overseas Koreans Agency: oka.go.kr / 032-410-1000\n📞 Online visa: hikorea.go.kr"}
@@ -14892,11 +14336,11 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
             </div>
 
             {/* ── 트랙 2: 취업 이민 ── */}
-            <div style={{ background: "rgba(37,99,235,0.07)", border: "1px solid rgba(37,99,235,0.2)", borderRadius: 14, padding: "14px 16px", marginBottom: 10 }}>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 12, color: "#93C5FD", marginBottom: 8 }}>
-                💼 {lang === "ko" ? "트랙 ② — 취업 이민 (한국에서 일하고 싶은 외국인)" : "Track ② — Work Immigration"}
+            <div style={{ background: "var(--sky)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sky-e)", borderRadius: 0, padding: "14px 16px", marginBottom: 10 }}>
+              <div style={{ fontWeight: 800, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 8 }}>
+                {lang === "ko" ? "트랙 ② — 취업 이민 (한국에서 일하고 싶은 외국인)" : "Track ② — Work Immigration"}
               </div>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.85, whiteSpace: "pre-line" }}>
+              <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.85, whiteSpace: "pre-line" }}>
                 {lang === "ko"
                   ? "• E-7 특정활동 — 전문직 취업비자. 고용주 초청 필수. 가장 일반적인 취업 경로\n• E-1/E-2 회화지도 — 영어·외국어 강사 (E-2: 영어권 국적자 한정)\n• E-3/E-4/E-5 — 연구원·기술지도·전문직업 (의사·변호사 등)\n• D-8 기업투자 — 외국인 투자기업 직원 파견\n• F-2 거주 — 장기체류 후 취득. 취업 제한 없음\n\n절차:\n1. 한국 고용주 채용 → 비자 초청장 발급\n2. 본국 한국 영사관에서 비자 신청\n3. 입국 후 90일 내 출입국사무소 → 외국인등록증 발급\n\n📞 하이코리아: hikorea.go.kr\n📞 고용노동부: work.go.kr"
                   : "• E-7 Designated Activities — professional work visa. Employer sponsorship required. Most common route\n• E-1/E-2 Language Teaching — foreign language instruction (E-2: English-speaking nationalities only)\n• E-3/E-4/E-5 — Researcher / Technical guidance / Professional (doctors, lawyers, etc.)\n• D-8 Corporate Investment — employee dispatch from foreign-invested company\n• F-2 Residence — obtained after long-term stay. No work restrictions\n\nProcess:\n1. Korean employer hires you → issues visa invitation\n2. Apply for visa at Korean consulate in home country\n3. Within 90 days of arrival → register foreigner ID at immigration office\n\n📞 HiKorea: hikorea.go.kr\n📞 Ministry of Employment: work.go.kr"}
@@ -14904,11 +14348,11 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
             </div>
 
             {/* ── 트랙 3: 결혼 이민 ── */}
-            <div style={{ background: "rgba(16,185,129,0.07)", border: "1px solid rgba(16,185,129,0.2)", borderRadius: 14, padding: "14px 16px", marginBottom: 10 }}>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 12, color: "var(--color-success)", marginBottom: 8 }}>
-                💑 {lang === "ko" ? "트랙 ③ — 결혼 이민 (한국인 배우자)" : "Track ③ — Marriage Immigration"}
+            <div style={{ background: "var(--mint)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--mint-e)", borderRadius: 0, padding: "14px 16px", marginBottom: 10 }}>
+              <div style={{ fontWeight: 800, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 8 }}>
+                {lang === "ko" ? "트랙 ③ — 결혼 이민 (한국인 배우자)" : "Track ③ — Marriage Immigration"}
               </div>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.85, whiteSpace: "pre-line" }}>
+              <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.85, whiteSpace: "pre-line" }}>
                 {lang === "ko"
                   ? "• F-6 결혼이민 — 한국인 배우자와 결혼 시 발급. 취업 가능. 2년 갱신\n• F-5 영주 — F-6으로 2년+ 체류 후 신청 가능\n• 혼인귀화 — F-6으로 2년+ 또는 혼인 3년+ 후 신청\n\n절차:\n1. 본국에서 한국 혼인신고 서류 준비\n2. 한국 영사관에서 F-6 비자 신청\n3. 입국 후 시청/구청 혼인신고\n4. 출입국사무소 → 외국인등록증 발급\n\n중요:\n• 가정폭력·이혼 시에도 체류 지위 보호 가능\n• 다문화가족지원센터 무료 한국어 교육·정착 지원\n\n📞 다문화가족지원포털: liveinkorea.kr\n📞 출입국외국인정책본부: 1345"
                   : "• F-6 Marriage Migration — issued when married to a Korean national. Work permitted. Renew every 2 years\n• F-5 Permanent Residency — apply after 2+ years on F-6\n• Naturalization by marriage — after 2+ years on F-6 or 3+ years of marriage\n\nProcess:\n1. Prepare marriage registration documents in home country\n2. Apply for F-6 visa at Korean consulate\n3. After entry: register marriage at city/district office\n4. Immigration office → get foreigner registration card\n\nImportant:\n• Stay status protected even in domestic violence/divorce cases\n• Multicultural Family Support Centers offer free Korean education\n\n📞 LiveInKorea: liveinkorea.kr\n📞 Immigration hotline: 1345"}
@@ -14916,11 +14360,11 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
             </div>
 
             {/* ── 트랙 4: 장기거주·디지털노마드 ── */}
-            <div style={{ background: "rgba(124,58,237,0.07)", border: "1px solid rgba(124,58,237,0.2)", borderRadius: 14, padding: "14px 16px", marginBottom: 10 }}>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 12, color: "#C4B5FD", marginBottom: 8 }}>
-                🌐 {lang === "ko" ? "트랙 ④ — 장기거주·디지털노마드" : "Track ④ — Long-Stay · Digital Nomad"}
+            <div style={{ background: "var(--sky)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sky-e)", borderRadius: 0, padding: "14px 16px", marginBottom: 10 }}>
+              <div style={{ fontWeight: 800, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 8 }}>
+                {lang === "ko" ? "트랙 ④ — 장기거주·디지털노마드" : "Track ④ — Long-Stay · Digital Nomad"}
               </div>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.85, whiteSpace: "pre-line" }}>
+              <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.85, whiteSpace: "pre-line" }}>
                 {lang === "ko"
                   ? "• D-10 구직 비자 — 한국 취업 준비 중 체류 (최대 6개월, 1회 연장)\n• 워킹홀리데이 — 한국과 협정국 (호주·캐나다·영국 등 약 30개국). 만 18~30세\n• C-3 단기 체류 → 장기로 전환 시 D/F/E 비자 필요\n• 외국인등록 — 90일 초과 체류 시 반드시 등록 (벌금 방지)\n\n디지털노마드 팁:\n• 한국은 공식 '디지털노마드 비자' 없음 (2025년 기준)\n• 관광(C-3) 90일 + 인접국 출입국 반복 방식 일부 사용 (비추천)\n• E-7 또는 D-8 취업 비자가 현실적 장기 체류 경로\n• 코워킹 스페이스: 위워크 서울·패스트파이브·스파크플러스\n\n📞 출입국외국인정책본부: 1345 (24시간, 영어 가능)\n📞 외국인등록 안내: hikorea.go.kr"
                   : "• D-10 Job Seeker Visa — stay while seeking employment in Korea (up to 6 months, 1 extension)\n• Working Holiday — Korea has agreements with ~30 countries (Australia, Canada, UK, etc.). Ages 18–30\n• C-3 Short Stay → must switch to D/F/E visa for long-term\n• Foreigner Registration — mandatory if staying 90+ days (avoid fines)\n\nDigital Nomad tips:\n• Korea has no official 'Digital Nomad Visa' as of 2025\n• Tourist (C-3) 90-day + border run method used by some (not recommended)\n• E-7 or D-8 work visa is the realistic long-term option\n• Coworking: WeWork Seoul · FastFive · Sparkplus\n\n📞 Immigration hotline: 1345 (24hrs, English available)\n📞 Foreigner registration: hikorea.go.kr"}
@@ -14928,11 +14372,11 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
             </div>
 
             {/* 공통 핵심 체크포인트 */}
-            <div style={{ background: "rgba(201,162,39,0.07)", border: "1px solid rgba(201,162,39,0.2)", borderRadius: 14, padding: "14px 16px", marginTop: 4 }}>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: "#92400E", marginBottom: 4 }}>
+            <div style={{ background: "var(--sun)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sun-e)", borderRadius: 0, padding: "14px 16px", marginTop: 4 }}>
+              <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 4 }}>
                 {lang === "ko" ? "공통 핵심 절차" : "Universal Key Steps"}
               </div>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 13, lineHeight: 1.85, color: "var(--color-text-secondary)", whiteSpace: "pre-line" }}>
+              <div style={{ fontSize: 16, lineHeight: 1.85, color: "var(--color-text-secondary)", whiteSpace: "pre-line" }}>
                 {lang === "ko"
                   ? "• 90일 초과 체류 → 반드시 외국인등록 (출입국사무소)\n• 체류 자격 모를 때 → 1345 전화 (24시간, 영어·한국어)\n• 카카오뱅크 — 외국인 등록 후 비대면 즉시 개설\n• 국민건강보험 — 6개월+ 체류 시 지역가입자 의무 가입\n• 구글맵 'immigration office near me' 또는 hikorea.go.kr"
                   : "• Staying 90+ days → register as foreigner (immigration office)\n• Unsure about visa status → call 1345 (24hrs, English/Korean)\n• Kakaobank — open instantly online after foreigner registration\n• Health Insurance — mandatory enrollment after 6+ months of stay\n• Google Maps 'immigration office near me' or hikorea.go.kr"}
@@ -14943,53 +14387,53 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
         {/* ── 🇯🇵 일본 이주 가이드 (index 7) ── */}
         {sub === 7 && isJP && (
           <div>
-            <div style={{ background:"linear-gradient(135deg,rgba(220,38,38,0.10),rgba(27,42,74,0.05))", border:"1px solid rgba(220,38,38,0.25)", borderRadius:16, padding:"16px 18px", marginBottom:16 }}>
-              <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontWeight:800, fontSize:13, color:"#FCA5A5", marginBottom:6 }}>
-                🗾 {lang==="ko" ? "일본 이주 — 4가지 트랙" : "Moving to Japan — 4 Tracks"}
+            <div style={{ background:"var(--rose)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--rose-e)", borderRadius:0, padding:"16px 18px", marginBottom:16 }}>
+              <div style={{ fontWeight:800, fontSize:17, color:"var(--color-error)", marginBottom:6 }}>
+                {lang==="ko" ? "일본 이주 — 4가지 트랙" : "Moving to Japan — 4 Tracks"}
               </div>
-              <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, color: "var(--color-text-secondary)", lineHeight:1.8 }}>
+              <div style={{ fontSize:16, color: "var(--color-text-secondary)", lineHeight:1.8 }}>
                 {lang==="ko" ? "① 재일동포·특별영주  ② 취업 비자  ③ 결혼·가족 비자  ④ 유학·장기체류" : "① Zainichi · Special PR  ② Work visa  ③ Marriage · Family  ④ Study · Long-stay"}
               </div>
             </div>
             {/* 트랙 1 */}
-            <div style={{ background:"rgba(220,38,38,0.07)", border:"1px solid rgba(220,38,38,0.2)", borderRadius:14, padding:"14px 16px", marginBottom:10 }}>
-              <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontWeight:800, fontSize:12, color:"#FCA5A5", marginBottom:8 }}>
-                🇰🇷 {lang==="ko" ? "트랙 ① — 재일동포·특별영주자" : "Track ① — Zainichi Koreans · Special PR"}
+            <div style={{ background:"var(--rose)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--rose-e)", borderRadius:0, padding:"14px 16px", marginBottom:10 }}>
+              <div style={{ fontWeight:800, fontSize:17, color:"var(--color-error)", marginBottom:8 }}>
+                {lang==="ko" ? "트랙 ① — 재일동포·특별영주자" : "Track ① — Zainichi Koreans · Special PR"}
               </div>
-              <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, color: "var(--color-text-secondary)", lineHeight:1.85, whiteSpace:"pre-line" }}>
+              <div style={{ fontSize:16, color: "var(--color-text-secondary)", lineHeight:1.85, whiteSpace:"pre-line" }}>
                 {lang==="ko"
                   ? "• 특별영주자 (特別永住者) — 재일동포 3세 이하 대상. 일본 체류 기간 제한 없음\n• 재류카드 (在留カード) — 입국 후 14일 내 시구정촌(市区町村) 신고 의무\n• 한국 국적 유지 가능 — 귀화 없이 영구 체류 가능\n• 마이넘버 (マイナンバー) — 재류카드 등록 후 주민표 기재 → 마이넘버 카드 신청\n• 국민건강보험 — 시구정촌 창구에서 가입 (직장 없으면 지역 가입)\n\n📞 입국재류관리청: immi-moj.go.jp\n📞 한국 총영사관 도쿄: 03-3452-7611"
                   : "• Special Permanent Resident — for ethnic Koreans (Zainichi). No time limit on stay in Japan\n• Residence Card (在留カード) — register at city/ward office within 14 days of entry\n• Can maintain Korean nationality — permanent stay without naturalization\n• My Number (マイナンバー) — register at city office after residence card\n• National Health Insurance — enroll at city office if not covered by employer\n\n📞 Immigration Services Agency: immi-moj.go.jp\n📞 Korean Consulate Tokyo: 03-3452-7611"}
               </div>
             </div>
             {/* 트랙 2 */}
-            <div style={{ background:"rgba(37,99,235,0.07)", border:"1px solid rgba(37,99,235,0.2)", borderRadius:14, padding:"14px 16px", marginBottom:10 }}>
-              <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontWeight:800, fontSize:12, color:"#93C5FD", marginBottom:8 }}>
-                💼 {lang==="ko" ? "트랙 ② — 취업 비자" : "Track ② — Work Visa"}
+            <div style={{ background:"var(--sky)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sky-e)", borderRadius:0, padding:"14px 16px", marginBottom:10 }}>
+              <div style={{ fontWeight:800, fontSize:17, color:"var(--color-text-primary)", marginBottom:8 }}>
+                {lang==="ko" ? "트랙 ② — 취업 비자" : "Track ② — Work Visa"}
               </div>
-              <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, color: "var(--color-text-secondary)", lineHeight:1.85, whiteSpace:"pre-line" }}>
+              <div style={{ fontSize:16, color: "var(--color-text-secondary)", lineHeight:1.85, whiteSpace:"pre-line" }}>
                 {lang==="ko"
                   ? "• 技術·人文知識·国際業務 (기인국) — IT·엔지니어·마케팅·통역. 가장 일반적인 취업 비자\n• 高度専門職 (고도전문직) — 포인트제 우대 비자. 영주권 취득 최단 경로 (1~3년)\n• 特定技能 (특정기능) — 제조·외식·건설 등 특정 업종 (1호: 5년, 2호: 갱신 가능)\n• 経営·管理 (경영관리) — 법인 대표·창업자 비자\n\n절차:\n1. 일본 고용주 채용 → 재류자격 인정증명서 발급\n2. 한국 일본 대사관에서 비자 신청\n3. 입국 후 14일 내 거주지 시구정촌 신고\n4. 재류카드 + 마이넘버 카드 발급\n\n📞 JNTO 외국인 취업 안내: jinto.go.jp\n📞 헬로워크 (공공직업안정소): hello-work.go.jp"
                   : "• 技術·人文知識·国際業務 — IT/engineering/marketing/interpretation. Most common work visa\n• 高度専門職 — Points-based preferential visa. Fastest PR pathway (1–3 years)\n• 特定技能 — Specified skilled worker for manufacturing, food service, construction\n• 経営·管理 — Corporate manager / startup founder visa\n\nProcess:\n1. Japanese employer hires you → issues Certificate of Eligibility\n2. Apply for visa at Japanese Embassy in Korea\n3. Within 14 days of entry: register at city/ward office\n4. Obtain Residence Card + My Number Card"}
               </div>
             </div>
             {/* 트랙 3 */}
-            <div style={{ background:"rgba(16,185,129,0.07)", border:"1px solid rgba(16,185,129,0.2)", borderRadius:14, padding:"14px 16px", marginBottom:10 }}>
-              <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontWeight:800, fontSize:12, color: "var(--color-success)", marginBottom:8 }}>
-                💑 {lang==="ko" ? "트랙 ③ — 결혼·가족 비자" : "Track ③ — Marriage · Family Visa"}
+            <div style={{ background:"var(--mint)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--mint-e)", borderRadius:0, padding:"14px 16px", marginBottom:10 }}>
+              <div style={{ fontWeight:800, fontSize:17, color: "var(--color-success)", marginBottom:8 }}>
+                {lang==="ko" ? "트랙 ③ — 결혼·가족 비자" : "Track ③ — Marriage · Family Visa"}
               </div>
-              <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, color: "var(--color-text-secondary)", lineHeight:1.85, whiteSpace:"pre-line" }}>
+              <div style={{ fontSize:16, color: "var(--color-text-secondary)", lineHeight:1.85, whiteSpace:"pre-line" }}>
                 {lang==="ko"
                   ? "• 日本人の配偶者等 (일본인 배우자) — 일본인과 결혼 시. 갱신 가능. 취업 제한 없음\n• 永住者の配偶者等 — 영주자 배우자\n• 定住者 (정주자) — 일계인 등 특정 출신 배우자·자녀\n\n절차:\n1. 일본에서 혼인신고 (시구정촌 창구)\n2. 재류자격 인정증명서 신청 → 비자 취득\n3. 3~5년 체류 후 영주 신청 가능\n\n💡 한·일 부부 — 한국 출생 자녀 국적 선택: 만 22세까지 이중국적 유지 가능"
                   : "• 日本人の配偶者等 — Spouse of Japanese national. Renewable. No work restrictions\n• 永住者の配偶者等 — Spouse of permanent resident\n• 定住者 — Settled status for descendants of Japanese nationals, etc.\n\nProcess:\n1. Register marriage at city/ward office in Japan\n2. Apply for Certificate of Eligibility → obtain visa\n3. After 3–5 years, can apply for Permanent Residency\n\n💡 Korean-Japanese couples — children can maintain dual nationality until age 22"}
               </div>
             </div>
             {/* 트랙 4 */}
-            <div style={{ background:"rgba(124,58,237,0.07)", border:"1px solid rgba(124,58,237,0.2)", borderRadius:14, padding:"14px 16px", marginBottom:10 }}>
-              <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontWeight:800, fontSize:12, color:"#C4B5FD", marginBottom:8 }}>
-                🎓 {lang==="ko" ? "트랙 ④ — 유학·장기체류·워킹홀리데이" : "Track ④ — Study · Long-Stay · Working Holiday"}
+            <div style={{ background:"var(--sky)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sky-e)", borderRadius:0, padding:"14px 16px", marginBottom:10 }}>
+              <div style={{ fontWeight:800, fontSize:17, color:"var(--color-text-primary)", marginBottom:8 }}>
+                {lang==="ko" ? "트랙 ④ — 유학·장기체류·워킹홀리데이" : "Track ④ — Study · Long-Stay · Working Holiday"}
               </div>
-              <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, color: "var(--color-text-secondary)", lineHeight:1.85, whiteSpace:"pre-line" }}>
+              <div style={{ fontSize:16, color: "var(--color-text-secondary)", lineHeight:1.85, whiteSpace:"pre-line" }}>
                 {lang==="ko"
                   ? "• 留学 (유학) — 일본어학교·대학·전문학교. 주 28시간 아르바이트 가능\n• 워킹홀리데이 — 한·일 협정. 만 18~30세. 1년 체류 + 취업 가능\n• 短期滞在 (단기체류) — 관광·방문. 90일 (한국인 무비자)\n• 特定活動46号 — 일본 대학 졸업 외국인의 일본 취업 탐색 비자\n\n핵심 공통 절차:\n• 재류카드 — 중장기 체류자 필수. 14일 내 거주지 신고\n• 마이넘버 — 은행 계좌·건강보험·세금 신고에 필수\n• 은행 계좌 — Japan Post Bank(우체국) 외국인 개설 장벽 낮음\n• 건강보험 — 3개월 이상 체류 시 국민건강보험 가입 의무\n\n📞 외국인 종합 상담: 0120-282-8382 (다국어)"
                   : "• 留学 (Study) — language school, university, vocational. Up to 28 hrs/week part-time\n• Working Holiday — Korea-Japan agreement. Ages 18–30. 1-year stay + work permitted\n• 短期滞在 — Tourism/visit. 90 days (Koreans visa-free)\n• 特定活動46号 — Job-search visa for foreign graduates of Japanese universities\n\nKey steps for all:\n• Residence Card — mandatory for mid/long-term stays. Register within 14 days\n• My Number — required for bank account, health insurance, taxes\n• Bank account — Japan Post Bank has lowest barrier for foreigners\n• Health Insurance — mandatory enrollment after 3+ months of stay"}
@@ -15001,39 +14445,39 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
         {/* ── 🇨🇦 캐나다 이민 가이드 (index 7) ── */}
         {sub === 7 && isCA && (
           <div>
-            <div style={{ background:"linear-gradient(135deg,rgba(220,38,38,0.10),rgba(27,42,74,0.05))", border:"1px solid rgba(220,38,38,0.25)", borderRadius:16, padding:"16px 18px", marginBottom:16 }}>
-              <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontWeight:800, fontSize:13, color:"#FCA5A5", marginBottom:6 }}>
-                🍁 {lang==="ko" ? "캐나다 이민 — 4가지 경로" : "Canada Immigration — 4 Pathways"}
+            <div style={{ background:"var(--rose)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--rose-e)", borderRadius:0, padding:"16px 18px", marginBottom:16 }}>
+              <div style={{ fontWeight:800, fontSize:17, color:"var(--color-error)", marginBottom:6 }}>
+                {lang==="ko" ? "캐나다 이민 — 4가지 경로" : "Canada Immigration — 4 Pathways"}
               </div>
-              <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, color: "var(--color-text-secondary)", lineHeight:1.8 }}>
+              <div style={{ fontSize:16, color: "var(--color-text-secondary)", lineHeight:1.8 }}>
                 {lang==="ko" ? "① Express Entry (연방 기술이민)  ② 주정부 이민(PNP)  ③ 가족초청  ④ 유학 → 취업 경로" : "① Express Entry  ② Provincial Nominee  ③ Family Sponsorship  ④ Study → Work pathway"}
               </div>
             </div>
             {[
-              { color:"rgba(220,38,38,0.07)", border:"rgba(220,38,38,0.2)", tc:"#FCA5A5",
+              { color:"var(--rose)", border:"var(--rose-e)", tc:"var(--color-text-primary)",
                 title: lang==="ko" ? "① Express Entry — 연방 기술이민" : "① Express Entry — Federal Skilled Worker",
                 body: lang==="ko"
                   ? "• FSW (연방기술이민) — 학력·경력·영어점수 CRS 점수 기반. 가장 빠른 영주권 경로\n• CEC (캐나다 경험직) — 캐나다 취업 1년 후 신청. 한인에게 실질적 최단 경로\n• 풀 점수 커트라인: 보통 470~510점 (시기별 변동)\n\n📞 IRCC (이민난민시민권부): canada.ca/immigration\n📞 캐나다 한국 총영사관: www.korea.ca"
                   : "• FSW — Education/experience/English CRS score. Fastest PR pathway\n• CEC — Apply after 1 year of Canadian work experience. Most practical for Koreans\n• Cutoff: typically 470–510 CRS points (varies)\n\n📞 IRCC: canada.ca/immigration" },
-              { color:"rgba(37,99,235,0.07)", border:"rgba(37,99,235,0.2)", tc:"#93C5FD",
+              { color:"var(--sky)", border:"var(--sky-e)", tc:"var(--color-text-primary)",
                 title: lang==="ko" ? "② 주정부 이민(PNP) + 취업 비자" : "② Provincial Nominee Program (PNP) + Work Visa",
                 body: lang==="ko"
                   ? "• 온타리오 OINPt (Tech Draw) — IT·엔지니어 한인 다수 활용\n• BC PNP Skills Immigration — BC 취업 후 주정부 추천 (밴쿠버·프린스조지·켈로나 등)\n• 앨버타 AAIP — 에드먼턴·캘거리 취업자 대상\n• 취업비자: LMIA 기반 Work Permit or CUSMA (NAFTA 후속)\n• SIN (Social Insurance Number) — 취업·납세·혜택 수령 필수. 도착 즉시 Service Canada 방문\n• 💡 프린스조지·북부BC: 소도시 BC PNP 경쟁 낮아 유리"
                   : "• Ontario OINP Tech Draw — popular for Korean IT workers\n• BC PNP — after finding employment in BC (Vancouver, Prince George, Kelowna, etc.)\n• Alberta AAIP — for workers in Edmonton/Calgary\n• Work Permit: LMIA-based or CUSMA stream\n• SIN (Social Insurance Number) — required for work/taxes. Visit Service Canada on arrival\n• 💡 Prince George/Northern BC: lower PNP competition vs Metro Vancouver" },
-              { color:"rgba(16,185,129,0.07)", border:"rgba(16,185,129,0.2)", tc:"#6EE7B7",
+              { color:"var(--mint)", border:"var(--mint-e)", tc:"var(--color-text-primary)",
                 title: lang==="ko" ? "③ 가족초청 + 배우자 비자" : "③ Family Sponsorship + Spousal Visa",
                 body: lang==="ko"
                   ? "• 배우자/파트너 동반 — PR 또는 시민권자가 스폰서. 처리 12개월\n• 부모·조부모 초청 — 연 1회 추첨 (Super Visa 대안: 최대 5년 체류 관광비자)\n• 자녀 초청 — 22세 이하 미혼 자녀\n• 의료보험(OHIP/MSP) — 주마다 대기 기간 상이. ON·BC는 3개월 대기"
                   : "• Spouse/partner — sponsored by PR or citizen. 12-month processing\n• Parents/grandparents — annual lottery (Super Visa alternative: up to 5-year visit)\n• Dependent children — under 22 and unmarried\n• Health Insurance — waiting period varies by province (ON/BC: 3 months)" },
-              { color:"rgba(124,58,237,0.07)", border:"rgba(124,58,237,0.2)", tc:"#C4B5FD",
+              { color:"var(--sky)", border:"var(--sky-e)", tc:"var(--color-text-primary)",
                 title: lang==="ko" ? "④ 유학 → PGWP → 영주권" : "④ Study → PGWP → Permanent Residency",
                 body: lang==="ko"
                   ? "• PGWP (졸업후 취업허가) — 캐나다 대학 졸업 후 최대 3년 취업 가능\n• PGWP → CEC → Express Entry 순서가 한인 유학생 영주권 황금 경로\n• 캐나다 학생비자 (Study Permit) — 입학허가서 + 재정 증빙으로 신청\n• 커뮤니티 칼리지 → 대학 편입 → PGWP 전략으로 비용 절감"
                   : "• PGWP — Work up to 3 years after graduating from a Canadian institution\n• PGWP → CEC → Express Entry is the golden pathway for Korean students\n• Study Permit — apply with acceptance letter + financial proof\n• College → University transfer + PGWP strategy to reduce costs" },
             ].map((t, i) => (
-              <div key={i} style={{ background:t.color, border:`1px solid ${t.border}`, borderRadius:14, padding:"14px 16px", marginBottom:10 }}>
-                <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontWeight:800, fontSize:12, color:t.tc, marginBottom:8 }}>{t.title}</div>
-                <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, color: "var(--color-text-secondary)", lineHeight:1.85, whiteSpace:"pre-line" }}>{t.body}</div>
+              <div key={i} style={{ background:t.color, border:`1px solid ${t.border}`, borderRadius:0, padding:"14px 16px", marginBottom:10 }}>
+                <div style={{ fontWeight:800, fontSize:17, color:t.tc, marginBottom:8 }}>{t.title}</div>
+                <div style={{ fontSize:16, color: "var(--color-text-secondary)", lineHeight:1.85, whiteSpace:"pre-line" }}>{t.body}</div>
               </div>
             ))}
           </div>
@@ -15042,39 +14486,39 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
         {/* ── 🇦🇺 호주 이민 가이드 (index 7) ── */}
         {sub === 7 && isAU && (
           <div>
-            <div style={{ background:"linear-gradient(135deg,rgba(37,99,235,0.10),rgba(27,42,74,0.05))", border:"1px solid rgba(37,99,235,0.25)", borderRadius:16, padding:"16px 18px", marginBottom:16 }}>
-              <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontWeight:800, fontSize:13, color:"#93C5FD", marginBottom:6 }}>
-                🦘 {lang==="ko" ? "호주 이민 — 4가지 경로" : "Australia Immigration — 4 Pathways"}
+            <div style={{ background:"var(--sky)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sky-e)", borderRadius:0, padding:"16px 18px", marginBottom:16 }}>
+              <div style={{ fontWeight:800, fontSize:17, color:"var(--color-text-primary)", marginBottom:6 }}>
+                {lang==="ko" ? "호주 이민 — 4가지 경로" : "Australia Immigration — 4 Pathways"}
               </div>
-              <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, color: "var(--color-text-secondary)", lineHeight:1.8 }}>
+              <div style={{ fontSize:16, color: "var(--color-text-secondary)", lineHeight:1.8 }}>
                 {lang==="ko" ? "① 기술이민(Skilled)  ② 파트너 비자  ③ 워킹홀리데이(WHV)  ④ 유학 → 졸업생 비자" : "① Skilled Migration  ② Partner Visa  ③ Working Holiday  ④ Study → Graduate Visa"}
               </div>
             </div>
             {[
-              { color:"rgba(37,99,235,0.07)", border:"rgba(37,99,235,0.2)", tc:"#93C5FD",
+              { color:"var(--sky)", border:"var(--sky-e)", tc:"var(--color-text-primary)",
                 title: lang==="ko" ? "① 기술이민 — Skilled Migration" : "① Skilled Migration",
                 body: lang==="ko"
                   ? "• Subclass 189 (독립기술이민) — 스폰서 불필요. 포인트 기반. 한국인 IT·엔지니어 다수\n• Subclass 190 (주정부 스폰서) — 주에서 추천. +5점 추가\n• Subclass 491 (지방기술이민) — 지방 지역 취업 조건. +15점 추가. 3년 후 영주 가능\n• 포인트 계산: 나이·학력·영어(IELTS)·경력 합산 65점 이상 필요\n• EOI (Expression of Interest) — SkillSelect 등록 후 초청 대기\n\n📞 호주 이민부: homeaffairs.gov.au\n📞 한국 호주 대사관: southkorea.embassy.gov.au"
                   : "• Subclass 189 — No sponsor needed. Points-based. Popular for Korean IT/engineers\n• Subclass 190 — State-sponsored. +5 bonus points\n• Subclass 491 — Regional. +15 bonus points. PR after 3 years\n• Points: age + education + English (IELTS) + experience. Minimum 65 points\n• EOI — register in SkillSelect and wait for invitation" },
-              { color:"rgba(16,185,129,0.07)", border:"rgba(16,185,129,0.2)", tc:"#6EE7B7",
+              { color:"var(--mint)", border:"var(--mint-e)", tc:"var(--color-text-primary)",
                 title: lang==="ko" ? "② 파트너 비자 (Subclass 820/801)" : "② Partner Visa (Subclass 820/801)",
                 body: lang==="ko"
                   ? "• 820 (임시) → 801 (영주) 2단계 진행\n• 호주 시민권자·영주권자 파트너 대상\n• 처리 기간: 18~24개월 (대기 시간 포함)\n• TFN (Tax File Number) — 파트너 비자 후 즉시 신청. 납세·혜택 수령 필수\n• Medicare — 파트너 비자 소지자 즉시 가입 가능"
                   : "• 820 (temporary) → 801 (permanent) two-stage process\n• For partners of Australian citizens or permanent residents\n• Processing: 18–24 months including waiting time\n• TFN (Tax File Number) — apply immediately after partner visa\n• Medicare — partner visa holders eligible immediately" },
-              { color:"rgba(234,88,12,0.07)", border:"rgba(234,88,12,0.2)", tc:"#FDBA74",
+              { color:"var(--sun)", border:"var(--sun-e)", tc:"var(--color-text-primary)",
                 title: lang==="ko" ? "③ 워킹홀리데이 (WHV) — Subclass 417" : "③ Working Holiday Visa — Subclass 417",
                 body: lang==="ko"
                   ? "• 한국인 만 18~35세. 1년 체류·취업 가능\n• 2차 WHV: 지역 농장 3개월 근무 후 신청 가능 (최대 3년)\n• 지원 방법: online.immi.gov.au → WHV 신청 (처리 1~3일)\n• TFN 신청 → 은행 계좌 → 세금 환급 (WHV 세율: 15%)\n• 호주 농장·리조트·카페·IT 등 다양한 취업 가능"
                   : "• Korean citizens 18–35 years old. 1-year stay + work\n• 2nd WHV: after 3 months regional farm work (up to 3 years total)\n• Apply online: online.immi.gov.au (processed in 1–3 days)\n• Get TFN → bank account → tax refund (WHV tax rate: 15%)\n• Farm, resort, cafe, IT jobs all available" },
-              { color:"rgba(124,58,237,0.07)", border:"rgba(124,58,237,0.2)", tc:"#C4B5FD",
+              { color:"var(--sky)", border:"var(--sky-e)", tc:"var(--color-text-primary)",
                 title: lang==="ko" ? "④ 유학 → 졸업생 비자 (Subclass 485)" : "④ Study → Graduate Visa (Subclass 485)",
                 body: lang==="ko"
                   ? "• 호주 대학 졸업 후 Subclass 485 발급 (2~4년)\n• 485 기간 동안 취업 → 기술이민 포인트 + 경력 쌓기\n• Subclass 485 → 190/189 기술이민 → 영주권이 주요 경로\n• Medicare — 학생 비자는 OSHC(Overseas Student Health Cover) 가입 의무\n• AHM·Bupa·Medibank 등 OSHC 보험사 선택"
                   : "• Graduate visa after graduating from Australian university (2–4 years)\n• Use 485 period to work and build points + experience for skilled migration\n• 485 → 190/189 skilled migration → PR is the main pathway\n• Students must have OSHC (Overseas Student Health Cover)\n• Choose from AHM, Bupa, Medibank for OSHC" },
             ].map((t, i) => (
-              <div key={i} style={{ background:t.color, border:`1px solid ${t.border}`, borderRadius:14, padding:"14px 16px", marginBottom:10 }}>
-                <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontWeight:800, fontSize:12, color:t.tc, marginBottom:8 }}>{t.title}</div>
-                <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, color: "var(--color-text-secondary)", lineHeight:1.85, whiteSpace:"pre-line" }}>{t.body}</div>
+              <div key={i} style={{ background:t.color, border:`1px solid ${t.border}`, borderRadius:0, padding:"14px 16px", marginBottom:10 }}>
+                <div style={{ fontWeight:800, fontSize:17, color:t.tc, marginBottom:8 }}>{t.title}</div>
+                <div style={{ fontSize:16, color: "var(--color-text-secondary)", lineHeight:1.85, whiteSpace:"pre-line" }}>{t.body}</div>
               </div>
             ))}
           </div>
@@ -15083,34 +14527,34 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
         {/* ── 🇪🇺 유럽 비자 가이드 (index 7) ── */}
         {sub === 7 && isEU && (
           <div>
-            <div style={{ background:"linear-gradient(135deg,rgba(37,99,235,0.10),rgba(27,42,74,0.05))", border:"1px solid rgba(37,99,235,0.25)", borderRadius:16, padding:"16px 18px", marginBottom:16 }}>
-              <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontWeight:800, fontSize:13, color:"#93C5FD", marginBottom:6 }}>
-                🇪🇺 {lang==="ko" ? "유럽 비자 가이드 (영국·독일·프랑스)" : "Europe Visa Guide (UK · Germany · France)"}
+            <div style={{ background:"var(--sky)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sky-e)", borderRadius:0, padding:"16px 18px", marginBottom:16 }}>
+              <div style={{ fontWeight:800, fontSize:17, color:"var(--color-text-primary)", marginBottom:6 }}>
+                {lang==="ko" ? "유럽 비자 가이드 (영국·독일·프랑스)" : "Europe Visa Guide (UK · Germany · France)"}
               </div>
-              <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, color: "var(--color-text-secondary)", lineHeight:1.8 }}>
+              <div style={{ fontSize:16, color: "var(--color-text-secondary)", lineHeight:1.8 }}>
                 {lang==="ko" ? "한국인 무비자 90일 (쉥겐). 장기 체류는 각국 비자 필요." : "Koreans: 90 days visa-free (Schengen). Long-term requires national visa."}
               </div>
             </div>
             {[
-              { color:"rgba(37,99,235,0.07)", border:"rgba(37,99,235,0.2)", tc:"#93C5FD",
+              { color:"var(--sky)", border:"var(--sky-e)", tc:"var(--color-text-primary)",
                 title: lang==="ko" ? "🇬🇧 영국 — Skilled Worker Visa" : "🇬🇧 UK — Skilled Worker Visa",
                 body: lang==="ko"
                   ? "• Skilled Worker — 스폰서 고용주 필요. 영어 B1 이상. 최소 연봉 £26,200\n• Global Talent — 과학·예술·디지털·연구 분야 특기자. 스폰서 불필요\n• Youth Mobility Scheme — 한국인 만 18~30세. 2년 체류·취업\n• Graduate Visa — 영국 대학 졸업 후 2년 (박사 3년) 취업 탐색\n• IHS (건강보험 부담금) — 비자 신청 시 £1,035/년 납부 (NHS 이용권)\n\n📞 UKVI: gov.uk/browse/visas-immigration"
                   : "• Skilled Worker — Sponsor employer required. English B1+. Minimum £26,200 salary\n• Global Talent — No sponsor needed for science/arts/digital/research\n• Youth Mobility — Korean citizens 18–30. 2 years work+stay\n• Graduate Visa — 2 years (PhD: 3 years) after UK university graduation\n• IHS — pay £1,035/yr health surcharge with visa application (NHS access)" },
-              { color:"rgba(255,215,0,0.07)", border:"rgba(255,215,0,0.2)", tc:"#FDE68A",
+              { color:"var(--sun)", border:"var(--sun-e)", tc:"var(--color-text-primary)",
                 title: lang==="ko" ? "🇩🇪 독일 — Fachkräfteeinwanderungsgesetz (기술이민법)" : "🇩🇪 Germany — Skilled Immigration Act",
                 body: lang==="ko"
                   ? "• EU Blue Card — 연봉 €45,300+ 전문직. 21개월 후 영주권 신청 가능\n• Chancenkarte (기회카드) — 포인트 기반 구직 비자 (2024년 신설). 한국인 적극 활용\n• Niederlassungserlaubnis — 5년 후 영주 허가. EU Blue Card는 21~33개월\n• 독일어 B1 이상 — 장기 체류·영주권에 유리\n• Anmeldung (주소 등록) — 입국 후 14일 내 의무. 은행 계좌·건강보험에 필수\n\n📞 BAMF: bamf.de"
                   : "• EU Blue Card — €45,300+ salary. PR application possible after 21 months\n• Chancenkarte — Points-based job-seeker card (introduced 2024). Good for Koreans\n• Niederlassungserlaubnis — PR after 5 years (21–33 months with EU Blue Card)\n• German B1+ — advantageous for long-term stay and PR\n• Anmeldung — register address within 14 days. Required for bank account/insurance" },
-              { color:"rgba(30,58,138,0.07)", border:"rgba(30,58,138,0.2)", tc:"#BFDBFE",
+              { color:"var(--sky)", border:"var(--sky-e)", tc:"var(--color-text-primary)",
                 title: lang==="ko" ? "🇫🇷 프랑스 — Talent Passport (파세포르 탈랑)" : "🇫🇷 France — Talent Passport",
                 body: lang==="ko"
                   ? "• Passeport Talent — IT·연구·예술·창업·투자자. 4년 체류. 갱신 가능\n• 취업 비자 (Salarié) — 고용주 스폰서. OFII(이민청) 도착 후 등록 의무\n• 워킹홀리데이 — 한·불 협정. 만 18~30세. 1년\n• 사회보험 번호 (NIR) — 취업·의료보험에 필수. CPAM에서 발급\n• Carte Vitale — 건강보험 카드. 3개월 체류 후 신청 가능\n\n📞 France-Visas: france-visas.gouv.fr"
                   : "• Passeport Talent — IT/research/arts/entrepreneur/investor. 4-year stay\n• Salarié (Employee) — employer sponsor. Register with OFII after arrival\n• Working Holiday — Korea-France agreement. Ages 18–30. 1 year\n• NIR (Social Insurance Number) — required for work + health insurance. Issued by CPAM\n• Carte Vitale — health insurance card. Apply after 3 months" },
             ].map((t, i) => (
-              <div key={i} style={{ background:t.color, border:`1px solid ${t.border}`, borderRadius:14, padding:"14px 16px", marginBottom:10 }}>
-                <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontWeight:800, fontSize:12, color:t.tc, marginBottom:8 }}>{t.title}</div>
-                <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, color: "var(--color-text-secondary)", lineHeight:1.85, whiteSpace:"pre-line" }}>{t.body}</div>
+              <div key={i} style={{ background:t.color, border:`1px solid ${t.border}`, borderRadius:0, padding:"14px 16px", marginBottom:10 }}>
+                <div style={{ fontWeight:800, fontSize:17, color:t.tc, marginBottom:8 }}>{t.title}</div>
+                <div style={{ fontSize:16, color: "var(--color-text-secondary)", lineHeight:1.85, whiteSpace:"pre-line" }}>{t.body}</div>
               </div>
             ))}
           </div>
@@ -15119,34 +14563,34 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
         {/* ── 🇦🇪 UAE 비자 가이드 (index 7) ── */}
         {sub === 7 && isGulf && (
           <div>
-            <div style={{ background:"linear-gradient(135deg,rgba(202,138,4,0.10),rgba(27,42,74,0.05))", border:"1px solid rgba(202,138,4,0.25)", borderRadius:16, padding:"16px 18px", marginBottom:16 }}>
-              <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontWeight:800, fontSize:13, color:"#FDE68A", marginBottom:6 }}>
-                🌙 {lang==="ko" ? "UAE(두바이) 비자 가이드" : "UAE (Dubai) Visa Guide"}
+            <div style={{ background:"var(--sun)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sun-e)", borderRadius:0, padding:"16px 18px", marginBottom:16 }}>
+              <div style={{ fontWeight:800, fontSize:17, color:"var(--color-text-primary)", marginBottom:6 }}>
+                {lang==="ko" ? "UAE(두바이) 비자 가이드" : "UAE (Dubai) Visa Guide"}
               </div>
-              <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, color: "var(--color-text-secondary)", lineHeight:1.8 }}>
+              <div style={{ fontSize:16, color: "var(--color-text-secondary)", lineHeight:1.8 }}>
                 {lang==="ko" ? "한국인 무비자 30일. 장기 체류는 취업·골든 비자 필요." : "Koreans: 30 days visa-free. Long-term requires employment or Golden Visa."}
               </div>
             </div>
             {[
-              { color:"rgba(202,138,4,0.07)", border:"rgba(202,138,4,0.2)", tc:"#FDE68A",
+              { color:"var(--sun)", border:"var(--sun-e)", tc:"var(--color-text-primary)",
                 title: lang==="ko" ? "💼 취업 비자 (Residence Visa + Work Permit)" : "💼 Employment Visa (Residence + Work Permit)",
                 body: lang==="ko"
                   ? "• 고용주가 Employment Visa 스폰서 → 2년 거주 비자 발급\n• 입국 후 Emirates ID 발급 (거주 필수 신분증)\n• 의료보험 — 고용주 의무 제공 (Dubai Health Authority)\n• UAE 소득세 없음 — 연봉 전액 수령 (한인 직장인 매력 포인트)\n• UAE 운전면허 — 한국 면허 직접 교환 가능 (필기 면제)\n\n📞 GDRFA 두바이: gdrfad.gov.ae"
                   : "• Employer sponsors Employment Visa → 2-year residence visa issued\n• Get Emirates ID after entry (mandatory residence ID)\n• Health insurance — employer must provide (Dubai Health Authority)\n• No income tax — receive full salary (major draw for Korean workers)\n• UAE license — direct exchange from Korean license (no written test)" },
-              { color:"rgba(234,88,12,0.07)", border:"rgba(234,88,12,0.2)", tc:"#FDBA74",
+              { color:"var(--sun)", border:"var(--sun-e)", tc:"var(--color-text-primary)",
                 title: lang==="ko" ? "🏅 골든 비자 (Golden Visa) — 10년 장기 체류" : "🏅 Golden Visa — 10-Year Long-Stay",
                 body: lang==="ko"
                   ? "• 10년 갱신 가능 거주 비자. 고용주 스폰서 불필요\n• 대상: 투자자(AED 200만+), 기업인, 탁월한 인재, 연구자, 의사\n• 특별 인재 — 예술·과학·스포츠·특수 기술 분야\n• 학업 우수자 — UAE 대학 졸업 후 GPA 3.75+ 또는 고등학교 95%+\n• 한국인 IT·의료·교육 전문가 적극 활용 중"
                   : "• 10-year renewable residence. No employer sponsor needed\n• Eligible: investors (AED 2M+), entrepreneurs, outstanding talent, researchers, doctors\n• Special talent — arts, science, sports, specialized skills\n• Academic excellence — GPA 3.75+ at UAE university or 95%+ in high school\n• Korean IT, medical, and education professionals actively using this" },
-              { color:"rgba(16,185,129,0.07)", border:"rgba(16,185,129,0.2)", tc:"#6EE7B7",
+              { color:"var(--mint)", border:"var(--mint-e)", tc:"var(--color-text-primary)",
                 title: lang==="ko" ? "🖥️ 원격근무 비자 (Remote Work / Freelancer)" : "🖥️ Remote Work Visa / Freelancer",
                 body: lang==="ko"
                   ? "• Virtual Working Program — 1년. 해외 소득 기반 원격근무자 대상. 월 최소 수입 $3,500\n• Freelance Permit — 미디어·기술·교육·컨설팅 분야. DTMFZ 등 프리존 발급\n• 두바이 생활비 — 1BR 아파트 $2,000~3,500/월. 세금 없는 장점으로 한인 디지털노마드 급증\n• Tamm 앱 — 두바이 정부 서비스 원스톱 앱 (비자·허가·행정)"
                   : "• Virtual Working Program — 1 year. For remote workers with overseas income (min $3,500/mo)\n• Freelance Permit — media/tech/education/consulting. Issued by free zones (e.g., DTMFZ)\n• Dubai cost of living — 1BR $2,000–3,500/mo. No tax draws Korean digital nomads\n• Tamm app — Dubai government one-stop service app (visa, permits, admin)" },
             ].map((t, i) => (
-              <div key={i} style={{ background:t.color, border:`1px solid ${t.border}`, borderRadius:14, padding:"14px 16px", marginBottom:10 }}>
-                <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontWeight:800, fontSize:12, color:t.tc, marginBottom:8 }}>{t.title}</div>
-                <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, color: "var(--color-text-secondary)", lineHeight:1.85, whiteSpace:"pre-line" }}>{t.body}</div>
+              <div key={i} style={{ background:t.color, border:`1px solid ${t.border}`, borderRadius:0, padding:"14px 16px", marginBottom:10 }}>
+                <div style={{ fontWeight:800, fontSize:17, color:t.tc, marginBottom:8 }}>{t.title}</div>
+                <div style={{ fontSize:16, color: "var(--color-text-secondary)", lineHeight:1.85, whiteSpace:"pre-line" }}>{t.body}</div>
               </div>
             ))}
           </div>
@@ -15155,48 +14599,48 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
         {/* ── 🌴 동남아시아 비자 가이드 (index 7) ── */}
         {sub === 7 && isSEA && (
           <div>
-            <div style={{ background:"linear-gradient(135deg,rgba(16,185,129,0.10),rgba(27,42,74,0.05))", border:"1px solid rgba(16,185,129,0.25)", borderRadius:16, padding:"16px 18px", marginBottom:16 }}>
-              <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontWeight:800, fontSize:13, color: "var(--color-success)", marginBottom:6 }}>
-                🌴 {lang==="ko" ? `동남아시아 비자 가이드 — ${useCityConfig().nameKo}` : `Southeast Asia Visa Guide — ${useCityConfig().nameEn}`}
+            <div style={{ background:"var(--mint)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--mint-e)", borderRadius:0, padding:"16px 18px", marginBottom:16 }}>
+              <div style={{ fontWeight:800, fontSize:17, color: "var(--color-success)", marginBottom:6 }}>
+                {lang==="ko" ? `동남아시아 비자 가이드 — ${useCityConfig().nameKo}` : `Southeast Asia Visa Guide — ${useCityConfig().nameEn}`}
               </div>
             </div>
             {/* 싱가포르 */}
             {citySlug === "singapore" && [
-              { color:"rgba(220,38,38,0.07)", border:"rgba(220,38,38,0.2)", tc:"#FCA5A5",
+              { color:"var(--rose)", border:"var(--rose-e)", tc:"var(--color-text-primary)",
                 title: lang==="ko" ? "🇸🇬 싱가포르 취업 비자" : "🇸🇬 Singapore Work Passes",
                 body: lang==="ko"
                   ? "• EP (Employment Pass) — 전문직. 최소 월 SGD 5,000. 기업 스폰서 필수\n• S Pass — 준전문직. 최소 월 SGD 3,150. 쿼터 적용\n• EntrePass — 스타트업 창업자. MAS·IP 조건 충족 시\n• LTVP (장기방문증) — EP 소지자 배우자·부양가족\n• PR 신청 — EP 2년 이상 보유 후 신청. 심사 기준 비공개\n• MediShield Life — 싱가포르 의료보험. PR·시민권자 자동 가입\n\n📞 MOM: mom.gov.sg"
                   : "• EP — Professionals. Min SGD 5,000/month. Company sponsor required\n• S Pass — Semi-skilled. Min SGD 3,150/month. Subject to quota\n• EntrePass — Startup founders meeting MAS/IP criteria\n• LTVP — Long-Term Visit Pass for EP holder's spouse/dependents\n• PR — Apply after holding EP for 2+ years. Criteria not publicly disclosed\n• MediShield Life — auto-enrolled for PR/citizens" },
             ].map((t, i) => (
-              <div key={i} style={{ background:t.color, border:`1px solid ${t.border}`, borderRadius:14, padding:"14px 16px", marginBottom:10 }}>
-                <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontWeight:800, fontSize:12, color:t.tc, marginBottom:8 }}>{t.title}</div>
-                <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, color: "var(--color-text-secondary)", lineHeight:1.85, whiteSpace:"pre-line" }}>{t.body}</div>
+              <div key={i} style={{ background:t.color, border:`1px solid ${t.border}`, borderRadius:0, padding:"14px 16px", marginBottom:10 }}>
+                <div style={{ fontWeight:800, fontSize:17, color:t.tc, marginBottom:8 }}>{t.title}</div>
+                <div style={{ fontSize:16, color: "var(--color-text-secondary)", lineHeight:1.85, whiteSpace:"pre-line" }}>{t.body}</div>
               </div>
             ))}
             {/* 태국 */}
             {citySlug === "bangkok" && [
-              { color:"rgba(30,58,138,0.07)", border:"rgba(30,58,138,0.2)", tc:"#BFDBFE",
+              { color:"var(--sky)", border:"var(--sky-e)", tc:"var(--color-text-primary)",
                 title: lang==="ko" ? "🇹🇭 태국 비자 종류" : "🇹🇭 Thailand Visa Types",
                 body: lang==="ko"
                   ? "• Non-B (취업) — 고용주 스폰서 + 노동부 Work Permit. 1년 갱신\n• LTR (장기체류) — 부유층·원격근무자·퇴직자·전문가. 10년. 법인세·소득세 혜택\n• Thailand Elite — 5~20년 체류. 연 $3,000~30,000. 한인 장기 거주자 인기\n• SMART Visa — 투자자·스타트업·전문가·임원. 4년\n• 한국인 무비자 30일 (육로 2회 연속 사용 불가)\n• Work Permit — 법인 4명 이상 태국인 직원 고용 조건\n\n📞 BOI Thailand: boi.go.th"
                   : "• Non-B — Employer + Ministry of Labour Work Permit. Annual renewal\n• LTR — Wealthy global citizens/remote workers/retirees/professionals. 10 years\n• Thailand Elite — 5–20 year stay. $3,000–30,000/yr. Popular with Korean long-termers\n• SMART Visa — Investors/startups/experts/executives. 4 years\n• Koreans: 30 days visa-free (land border: 2 consecutive uses not allowed)" },
             ].map((t, i) => (
-              <div key={i} style={{ background:t.color, border:`1px solid ${t.border}`, borderRadius:14, padding:"14px 16px", marginBottom:10 }}>
-                <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontWeight:800, fontSize:12, color:t.tc, marginBottom:8 }}>{t.title}</div>
-                <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, color: "var(--color-text-secondary)", lineHeight:1.85, whiteSpace:"pre-line" }}>{t.body}</div>
+              <div key={i} style={{ background:t.color, border:`1px solid ${t.border}`, borderRadius:0, padding:"14px 16px", marginBottom:10 }}>
+                <div style={{ fontWeight:800, fontSize:17, color:t.tc, marginBottom:8 }}>{t.title}</div>
+                <div style={{ fontSize:16, color: "var(--color-text-secondary)", lineHeight:1.85, whiteSpace:"pre-line" }}>{t.body}</div>
               </div>
             ))}
             {/* 베트남 */}
             {citySlug === "hochiminh" && [
-              { color:"rgba(190,24,93,0.07)", border:"rgba(190,24,93,0.2)", tc:"#F9A8D4",
+              { color:"var(--rose)", border:"var(--rose-e)", tc:"var(--color-text-primary)",
                 title: lang==="ko" ? "🇻🇳 베트남 비자 종류" : "🇻🇳 Vietnam Visa Types",
                 body: lang==="ko"
                   ? "• 한국인 무비자 45일 (2023년 확대). E-visa 90일 온라인 신청 가능\n• DN (취업 비자) — 고용주 초청 + 노동부 Work Permit. 2년 갱신\n• TRC (임시거주증) — 2년 이상 체류 외국인. 출입국사무소 발급\n• Work Permit 면제 — 전문 기술직·관리직 일부. 확인 필요\n• 한국 기업 진출 多 — 삼성·LG·현대 등 협력사 취업 한인 급증\n• 의료보험 — 취업자 사회보험(Social Insurance) 의무 가입\n\n📞 DOLAB (노동부): dolab.vn"
                   : "• Koreans: 45 days visa-free (expanded 2023). E-visa: 90 days online application\n• DN Work Visa — employer + Ministry of Labour Work Permit. 2-year renewal\n• TRC (Temporary Residence Card) — for 2+ year stays. Issued at immigration office\n• Work Permit exemption — some professional/managerial roles. Verify case-by-case\n• Many Korean companies — Samsung/LG/Hyundai affiliates driving Korean worker surge" },
             ].map((t, i) => (
-              <div key={i} style={{ background:t.color, border:`1px solid ${t.border}`, borderRadius:14, padding:"14px 16px", marginBottom:10 }}>
-                <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontWeight:800, fontSize:12, color:t.tc, marginBottom:8 }}>{t.title}</div>
-                <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, color: "var(--color-text-secondary)", lineHeight:1.85, whiteSpace:"pre-line" }}>{t.body}</div>
+              <div key={i} style={{ background:t.color, border:`1px solid ${t.border}`, borderRadius:0, padding:"14px 16px", marginBottom:10 }}>
+                <div style={{ fontWeight:800, fontSize:17, color:t.tc, marginBottom:8 }}>{t.title}</div>
+                <div style={{ fontSize:16, color: "var(--color-text-secondary)", lineHeight:1.85, whiteSpace:"pre-line" }}>{t.body}</div>
               </div>
             ))}
           </div>
@@ -15232,9 +14676,9 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
                   : "Address: 2 Kitchener St, Auckland CBD\n📞 +64-9-379-0818\nHours: Mon-Fri 9am-12pm, 1:30pm-4:30pm (appointment recommended)\n\nKey services:\n• Passport issuance & renewal\n• Overseas Korean registration (required after arrival)\n• Notarization & consular certification\n• Nationality & military service consultation\n\n🔗 nzl.mofa.go.kr",
                 tags: lang === "ko" ? ["총영사관", "여권", "재외국민"] : ["Consulate", "Passport", "Registration"] },
             ].map((item, i) => <PlaceCard key={i} {...item} accentColor={accent} />)}
-            <div style={{ background: "rgba(99,102,241,0.08)", border: "1px solid rgba(99,102,241,0.2)", borderRadius: 14, padding: "14px 16px", marginTop: 8 }}>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: inkColor("#818CF8"), marginBottom: 4 }}><EmojiIcon emoji={"🥝"} size={13} /> {lang === "ko" ? "핵심 체크포인트" : "Key Checkpoints"}</div>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 13, lineHeight: 1.8, color: "var(--color-text-secondary)" }}>
+            <div style={{ background: "var(--sky)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sky-e)", borderRadius: 0, padding: "14px 16px", marginTop: 8 }}>
+              <div style={{ fontWeight: 700, fontSize: 17, color: inkColor("var(--color-text-primary)"), marginBottom: 4 }}><EmojiIcon emoji={"🥝"} size={13} /> {lang === "ko" ? "핵심 체크포인트" : "Key Checkpoints"}</div>
+              <div style={{ fontSize: 16, lineHeight: 1.8, color: "var(--color-text-secondary)" }}>
                 {lang === "ko"
                   ? "• 도착 즉시: ird.govt.nz에서 IRD 번호 신청\n• GP 등록: 도착 첫 주 내 (NHI 번호 발급)\n• 비자 만료 4개월 전: 연장·영주권 신청 준비\n• 재외국민 등록: 오클랜드 한국 총영사관 방문"
                   : "• On arrival: apply for IRD number at ird.govt.nz\n• Register with a GP within the first week (NHI number issued)\n• 4 months before visa expiry: prepare extension or residency application\n• Register as overseas Korean: visit Korean Consulate Auckland"}
@@ -15273,9 +14717,9 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
                   : "Address: Av. Paulista 37, 8th fl, Bela Vista, São Paulo\n📞 +55-11-3141-1278\nHours: Mon-Fri 9am-12pm, 2pm-5pm\n\nKey services:\n• Passport issuance & renewal\n• Overseas Korean registration (required after arrival)\n• CPF application assistance (for local Koreans)\n• Notarization & consular certification\n\n🔗 bra-saopaulo.mofa.go.kr",
                 tags: lang === "ko" ? ["총영사관", "여권", "CPF"] : ["Consulate", "Passport", "CPF"] },
             ].map((item, i) => <PlaceCard key={i} {...item} accentColor={accent} />)}
-            <div style={{ background: "rgba(99,102,241,0.08)", border: "1px solid rgba(99,102,241,0.2)", borderRadius: 14, padding: "14px 16px", marginTop: 8 }}>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: inkColor("#818CF8"), marginBottom: 4 }}>🇧🇷 {lang === "ko" ? "핵심 체크포인트" : "Key Checkpoints"}</div>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, lineHeight: 1.8, color: "var(--color-text-secondary)" }}>
+            <div style={{ background: "var(--sky)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sky-e)", borderRadius: 0, padding: "14px 16px", marginTop: 8 }}>
+              <div style={{ fontWeight: 700, fontSize: 17, color: inkColor("var(--color-text-primary)"), marginBottom: 4 }}>{lang === "ko" ? "핵심 체크포인트" : "Key Checkpoints"}</div>
+              <div style={{ fontSize: 16, lineHeight: 1.8, color: "var(--color-text-secondary)" }}>
                 {lang === "ko"
                   ? "• 도착 즉시: 한국 총영사관 또는 Receita Federal에서 CPF 신청\n• 90일 내: Polícia Federal에서 RNE(외국인등록증) 발급\n• 취업 즉시: CTPS 디지털 등록 + INSS 가입 확인\n• 비자 만료 90일 전: 연장 또는 VIPER 영주권 준비"
                   : "• On arrival: apply for CPF at Korean consulate or Receita Federal\n• Within 90 days: get RNE (foreigners' ID) at Polícia Federal\n• On employment: verify digital CTPS registration + INSS enrollment\n• 90 days before visa expiry: prepare extension or VIPER permanent residency"}
@@ -15314,9 +14758,9 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
                   : "Address: 211 Lope de Armendáriz, Lomas de Virreyes, Mexico City\n📞 +52-55-5202-9866\nHours: Mon-Fri 9am-12pm, 2pm-5pm (appointment recommended)\n\nKey services:\n• Passport issuance & renewal\n• Overseas Korean registration (required after arrival)\n• Notarization & consular certification\n• Emergency legal assistance for Koreans\n\n🔗 mex.mofa.go.kr",
                 tags: lang === "ko" ? ["대사관", "여권", "재외국민"] : ["Embassy", "Passport", "Registration"] },
             ].map((item, i) => <PlaceCard key={i} {...item} accentColor={accent} />)}
-            <div style={{ background: "rgba(99,102,241,0.08)", border: "1px solid rgba(99,102,241,0.2)", borderRadius: 14, padding: "14px 16px", marginTop: 8 }}>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: inkColor("#818CF8"), marginBottom: 4 }}>🇲🇽 {lang === "ko" ? "핵심 체크포인트" : "Key Checkpoints"}</div>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, lineHeight: 1.8, color: "var(--color-text-secondary)" }}>
+            <div style={{ background: "var(--sky)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sky-e)", borderRadius: 0, padding: "14px 16px", marginTop: 8 }}>
+              <div style={{ fontWeight: 700, fontSize: 17, color: inkColor("var(--color-text-primary)"), marginBottom: 4 }}>{lang === "ko" ? "핵심 체크포인트" : "Key Checkpoints"}</div>
+              <div style={{ fontSize: 16, lineHeight: 1.8, color: "var(--color-text-secondary)" }}>
                 {lang === "ko"
                   ? "• 도착 즉시: gob.mx에서 CURP 발급\n• 취업 시: SAT에서 RFC 발급 + IMSS 가입 확인\n• 비자 만료 30일 전: INM 방문하여 Residente Temporal 연장\n• 재외국민 등록: 주멕시코 한국 대사관 방문"
                   : "• On arrival: get CURP at gob.mx\n• On employment: get RFC at SAT + verify IMSS enrollment\n• 30 days before visa expiry: visit INM to extend Residente Temporal\n• Register as overseas Korean: visit Korean Embassy Mexico City"}
@@ -15364,9 +14808,9 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
                   : `Verified | 📞 ${consulate.phone}\nHours: Mon-Fri 8:30am-4pm (appointment required)\n\nKey services:\n• Passport issuance & renewal\n• Notarization & consular certification\n• Overseas Korean registration (do right after arrival!)\n• Nationality & military service consultation\n\n🔗 ${consulate.url}`,
                 tags: lang === "ko" ? ["총영사관", "여권", "공증"] : ["Consulate", "Passport", "Notary"] },
             ].map((item, i) => <PlaceCard key={i} {...item} accentColor={accent} />)}
-            <div style={{ background: "rgba(99,102,241,0.08)", border: "1px solid rgba(99,102,241,0.2)", borderRadius: 14, padding: "14px 16px", marginTop: 8 }}>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: inkColor("#818CF8"), marginBottom: 4 }}><EmojiIcon emoji={"🛂"} size={13} /> {lang === "ko" ? "핵심 체크포인트" : "Key Checkpoints"}</div>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, lineHeight: 1.8, color: "var(--color-text-secondary)" }}>
+            <div style={{ background: "var(--sky)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sky-e)", borderRadius: 0, padding: "14px 16px", marginTop: 8 }}>
+              <div style={{ fontWeight: 700, fontSize: 17, color: inkColor("var(--color-text-primary)"), marginBottom: 4 }}><EmojiIcon emoji={"🛂"} size={13} /> {lang === "ko" ? "핵심 체크포인트" : "Key Checkpoints"}</div>
+              <div style={{ fontSize: 16, lineHeight: 1.8, color: "var(--color-text-secondary)" }}>
                 {lang === "ko"
                   ? "• 도착 즉시: cbp.dhs.gov/i94 에서 I-94 확인\n• 재외국민 등록: 영사관 방문 (무료, 도착 3개월 내)\n• 비자 만료 6개월 전: 이민 변호사 상담 시작\n• USCIS 사건 조회: egov.uscis.gov (영수증 번호로 조회)"
                   : "• On arrival: check I-94 at cbp.dhs.gov/i94\n• Register as overseas Korean: visit consulate (free, within 3 months)\n• 6 months before visa expiry: consult immigration attorney\n• Track USCIS case: egov.uscis.gov (use receipt number)"}
@@ -15379,26 +14823,26 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
         {sub === 6 ? (
           <div onClick={() => forceUpdate(n => n + 1)}>
             {/* 종합 진행률 */}
-            <div style={{ background: "linear-gradient(135deg,rgba(96,165,250,0.12),rgba(110,231,183,0.08))", border: "1px solid rgba(96,165,250,0.2)", borderRadius: 16, padding: "16px 18px", marginBottom: 16 }}>
+            <div style={{ background: "var(--sky)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sky-e)", borderRadius: 0, padding: "16px 18px", marginBottom: 16 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: "var(--color-text-primary)" }}>
+                <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)" }}>
                   {lang === "ko" ? "🏁 전체 정착 현황" : "🏁 Overall Settlement Progress"}
                 </div>
-                <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 16, color: accent }}>
+                <div style={{ fontWeight: 800, fontSize: 19, color: accent }}>
                   {totalDone} / {totalItems}
                 </div>
               </div>
-              <div style={{ height: 10, borderRadius: 6, background: "rgba(27,42,74,0.08)", overflow: "hidden", marginBottom: 8 }}>
-                <div style={{ height: "100%", width: `${totalItems > 0 ? (totalDone / totalItems) * 100 : 0}%`, background: `linear-gradient(90deg,${accent},#6EE7B7)`, borderRadius: 6, transition: "width 0.5s ease" }} />
+              <div style={{ height: 10, borderRadius: 0, background: "var(--color-surface-warm)", overflow: "hidden", marginBottom: 8 }}>
+                <div style={{ height: "100%", width: `${totalItems > 0 ? (totalDone / totalItems) * 100 : 0}%`, background: "var(--color-primary)", borderRadius: 0, transition: "width 0.5s ease" }} />
               </div>
-              <div style={{ fontSize: 12, color: "var(--color-text-primary)" }}>
+              <div style={{ fontSize: 16, color: "var(--color-text-primary)" }}>
                 {totalDone === totalItems && totalItems > 0
                   ? (lang === "ko" ? "🎉 모든 정착 단계 완료! 축하합니다!" : "🎉 All settlement steps complete! Congratulations!")
                   : (lang === "ko" ? `${Math.round((totalDone / totalItems) * 100)}% 완료 — 계속 진행하세요 💪` : `${Math.round((totalDone / totalItems) * 100)}% done — keep going 💪`)}
               </div>
               <button onClick={(e) => { e.stopPropagation(); if (window.confirm(lang === "ko" ? "모든 체크리스트를 초기화할까요?" : "Reset all checklist items?")) { allPhases.forEach(p => p.items.forEach((_, i) => localStorage.removeItem(`hg_checklist_${p.prefix}_${i}`))); forceUpdate(n => n + 1); } }}
-                style={{ marginTop: 10, border: "none", background: "rgba(248,113,113,0.15)", borderRadius: 20, padding: "5px 14px", color: "#B91C1C", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>
-                🔄 {lang === "ko" ? "전체 초기화" : "Reset All"}
+                style={{ marginTop: 10, border: "none", background: "var(--rose)", borderRadius: 24, padding: "5px 14px", color: "var(--color-text-primary)", fontSize: 16, cursor: "pointer", fontWeight: 600 }}>
+                {lang === "ko" ? "전체 초기화" : "Reset All"}
               </button>
             </div>
 
@@ -15408,8 +14852,8 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
               return (
                 <div key={phase.prefix} style={{ marginBottom: 14 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6, padding: "0 2px" }}>
-                    <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: accent }}>{phase.label}</div>
-                    <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: pDone === phase.items.length ? "#6EE7B7" : "rgba(27,42,74,0.4)", fontWeight: 600 }}>
+                    <div style={{ fontWeight: 700, fontSize: 17, color: accent }}>{phase.label}</div>
+                    <div style={{ fontSize: 16, color: pDone === phase.items.length ? "var(--color-success)" : "var(--color-text-muted)", fontWeight: 600 }}>
                       {pDone}/{phase.items.length} {pDone === phase.items.length ? "✓" : ""}
                     </div>
                   </div>
@@ -15426,7 +14870,7 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
           <>
             {/* 헤브론 홈 카드 (헤브론 연결 서비스 진입점) */}
             <HebronServiceCard
-              icon="🏘️" color="#2563EB" lang={lang}
+              icon="🏘️" color="var(--color-primary)" lang={lang}
               titleKo="헤브론 홈 — 검증된 한인 부동산 에이전트 연결"
               titleEn="Hebron Home — Korean-friendly Licensed Realtor Match"
               descKo="가정집·상업지·렌트·매매. 라이선스 검증된 한인 에이전트가 카운티별 시세·학군·이민자 특화 사항까지 안내합니다."
@@ -15435,83 +14879,79 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
 
             {/* 동네 가이드 */}
             <div style={{ marginTop: 16, marginBottom: 12 }}>
-              <div style={{ fontFamily: "'Pretendard Variable',sans-serif", fontWeight: 700, fontSize: 13, color: accent, marginBottom: 4 }}>
-                🏘️ {lang === "ko" ? `${citySlug.toUpperCase()} 동네별 가이드` : `${citySlug.toUpperCase()} Neighborhood Guide`}
+              <div style={{ fontWeight: 700, fontSize: 17, color: accent, marginBottom: 4 }}>
+                {lang === "ko" ? `${citySlug.toUpperCase()} 동네별 가이드` : `${citySlug.toUpperCase()} Neighborhood Guide`}
               </div>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-primary)", lineHeight: 1.5 }}>
+              <div style={{ fontSize: 16, color: "var(--color-text-primary)", lineHeight: 1.5 }}>
                 {lang === "ko" ? "가족·학군·예산·통근 — 한 눈에 비교" : "Family · Schools · Budget · Commute — at a glance"}
               </div>
             </div>
             {areaItems.length === 0
               ? <ComingSoonCard lang={lang} accentColor={accent} />
               : areaItems.map((area, i) => (
-              <div key={i} style={{ background: "rgba(96,165,250,0.06)", border: "1px solid rgba(96,165,250,0.18)", borderRadius: 14, padding: "14px 16px", marginBottom: 10 }}>
+              <div key={i} style={{ background: "var(--sky)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sky-e)", borderRadius: 0, padding: "14px 16px", marginBottom: 10 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
                   <EmojiIcon emoji={area.emoji} size={18} />
-                  <div style={{ fontFamily: "'Pretendard Variable',sans-serif", fontWeight: 700, fontSize: 13, color: "var(--color-text-primary)" }}>{area.title}</div>
+                  <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)" }}>{area.title}</div>
                 </div>
-                <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, lineHeight: 1.7, color: "var(--color-text-secondary)" }}>{area.desc}</div>
+                <div style={{ fontSize: 16, lineHeight: 1.7, color: "var(--color-text-secondary)" }}>{area.desc}</div>
               </div>
             ))}
 
             {/* 부동산 검색 — 가정집·상업지 분류 */}
-            <div style={{ background: "rgba(37,99,235,0.08)", border: "1px solid rgba(37,99,235,0.25)", borderRadius: 14, padding: "14px 16px", marginTop: 4 }}>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: "#2563EB", marginBottom: 10 }}>
-                🔍 {lang === "ko" ? "전문 부동산 검색 — 가정집 · 상업지 · 지역별" : "Pro Real Estate Search — Residential · Commercial · By Area"}
+            <div style={{ background: "var(--sky)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sky-e)", borderRadius: 0, padding: "14px 16px", marginTop: 4 }}>
+              <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 10 }}>
+                {lang === "ko" ? "전문 부동산 검색 — 가정집 · 상업지 · 지역별" : "Pro Real Estate Search — Residential · Commercial · By Area"}
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
                 {getRealtyPortals(citySlug, lang).map((link, i) => (
                   <a key={i} href={link.href} target="_blank" rel="noopener noreferrer"
-                    style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none", background: "rgba(27,42,74,0.06)", borderRadius: 10, padding: "9px 12px", border: "1px solid rgba(37,99,235,0.18)" }}>
+                    style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none", background: "var(--color-surface-warm)", borderRadius: 12, padding: "9px 12px", border: "1px solid var(--color-border)" }}>
                     <EmojiIcon emoji={link.emoji} size={14} />
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: "var(--color-text-primary)" }}>{link.label}</div>
-                      <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginTop: 1 }}>{link.sub}</div>
+                      <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)" }}>{link.label}</div>
+                      <div style={{ fontSize: 16, color: "var(--color-text-secondary)", marginTop: 1 }}>{link.sub}</div>
                     </div>
-                    <span aria-hidden="true" style={{ color: "#2563EB", fontSize: 14 }}>→</span>
                   </a>
                 ))}
               </div>
             </div>
 
             {/* 한인 커뮤니티 부동산 (도시별) */}
-            <div style={{ background: "rgba(96,165,250,0.08)", border: "1px solid rgba(96,165,250,0.2)", borderRadius: 14, padding: "14px 16px", marginTop: 12 }}>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: accent, marginBottom: 10 }}>
-                💬 {lang === "ko" ? "한인 커뮤니티 — 룸메이트·렌탈 실시간" : "Korean Community — Roommates & Rentals"}
+            <div style={{ background: "var(--sky)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sky-e)", borderRadius: 0, padding: "14px 16px", marginTop: 12 }}>
+              <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 10 }}>
+                {lang === "ko" ? "한인 커뮤니티 — 룸메이트·렌탈 실시간" : "Korean Community — Roommates & Rentals"}
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
                 <a href={kakaoOpenChat(citySlug).url} target="_blank" rel="noopener noreferrer"
-                  style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none", background: "rgba(27,42,74,0.06)", borderRadius: 10, padding: "9px 12px", border: "1px solid rgba(96,165,250,0.2)" }}>
+                  style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none", background: "var(--color-surface-warm)", borderRadius: 12, padding: "9px 12px", border: "1px solid var(--color-border)" }}>
                   <MessageCircle size={14} strokeWidth={2} />
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: "var(--color-text-primary)" }}>
+                    <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)" }}>
                       {lang === "ko" ? kakaoOpenChat(citySlug).label : `KakaoTalk '${kakaoOpenChat(citySlug).term}'`}
                     </div>
-                    <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginTop: 1 }}>{lang === "ko" ? "룸메이트·렌탈 실시간 정보" : "Roommate & rental listings"}</div>
+                    <div style={{ fontSize: 16, color: "var(--color-text-secondary)", marginTop: 1 }}>{lang === "ko" ? "룸메이트·렌탈 실시간 정보" : "Roommate & rental listings"}</div>
                   </div>
-                  <span aria-hidden="true" style={{ color: accent, fontSize: 14 }}>→</span>
                 </a>
                 {citySlug === "seattle" && (
                   <a href="https://www.wowseattle.com/" target="_blank" rel="noopener noreferrer"
-                    style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none", background: "rgba(27,42,74,0.06)", borderRadius: 10, padding: "9px 12px", border: "1px solid rgba(96,165,250,0.2)" }}>
+                    style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none", background: "var(--color-surface-warm)", borderRadius: 12, padding: "9px 12px", border: "1px solid var(--color-border)" }}>
                     <Building2 size={14} strokeWidth={2} />
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: "var(--color-text-primary)" }}>WowSeattle</div>
-                      <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginTop: 1 }}>{lang === "ko" ? "시애틀 한인 부동산·렌탈" : "Seattle Korean realty & rentals"}</div>
+                      <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)" }}>WowSeattle</div>
+                      <div style={{ fontSize: 16, color: "var(--color-text-secondary)", marginTop: 1 }}>{lang === "ko" ? "시애틀 한인 부동산·렌탈" : "Seattle Korean realty & rentals"}</div>
                     </div>
-                    <span aria-hidden="true" style={{ color: accent, fontSize: 14 }}>→</span>
                   </a>
                 )}
                 {/* 미주중앙일보 = 북미 한인 디아스포라 부동산 보드 → US·CA만 노출 (한국·국제도시엔 부적절) */}
                 {(getCountryCode(citySlug) === "US" || getCountryCode(citySlug) === "CA") && (
                 <a href="https://www.koreadaily.com/" target="_blank" rel="noopener noreferrer"
-                  style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none", background: "rgba(27,42,74,0.06)", borderRadius: 10, padding: "9px 12px", border: "1px solid rgba(96,165,250,0.2)" }}>
+                  style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none", background: "var(--color-surface-warm)", borderRadius: 12, padding: "9px 12px", border: "1px solid var(--color-border)" }}>
                   <Newspaper size={14} strokeWidth={2} />
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: "var(--color-text-primary)" }}>{lang === "ko" ? "미주중앙일보 부동산" : "Korea Daily Real Estate"}</div>
-                    <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginTop: 1 }}>{lang === "ko" ? "전국 한인 부동산 매물·구인" : "National Korean realty listings"}</div>
+                    <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)" }}>{lang === "ko" ? "미주중앙일보 부동산" : "Korea Daily Real Estate"}</div>
+                    <div style={{ fontSize: 16, color: "var(--color-text-secondary)", marginTop: 1 }}>{lang === "ko" ? "전국 한인 부동산 매물·구인" : "National Korean realty listings"}</div>
                   </div>
-                  <span aria-hidden="true" style={{ color: accent, fontSize: 14 }}>→</span>
                 </a>
                 )}
               </div>
@@ -15519,7 +14959,7 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
 
             {/* 헤브론 스테이 — 단기 임시 거주 (정착 첫 1-3개월) */}
             <HebronServiceCard
-              icon="🛏️" color="#10B981" lang={lang}
+              icon="🛏️" color="var(--color-success)" lang={lang}
               titleKo="헤브론 스테이 — 단기 임시 거주 (1-3개월)"
               titleEn="Hebron Stay — Short-term Bridge Housing (1-3 mo)"
               descKo="정식 임대 전 한인 가정에서 시작. 방 + 정착 안내 + 자연스러운 이웃 소개."
@@ -15531,19 +14971,19 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
             {/* 프로그레스 바 */}
             <div style={{ marginBottom: 16 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, fontWeight: 600, color: "var(--color-text-primary)" }}>
+                <span style={{ fontSize: 16, fontWeight: 600, color: "var(--color-text-primary)" }}>
                   {lang === "ko" ? "완료" : "Progress"}
                 </span>
-                <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, fontWeight: 700, color: accent }}>
+                <span style={{ fontSize: 17, fontWeight: 700, color: accent }}>
                   {doneCount} / {items.length}
                 </span>
               </div>
-              <div style={{ height: 6, borderRadius: 4, background: "rgba(27,42,74,0.08)", overflow: "hidden" }}>
+              <div style={{ height: 6, borderRadius: 0, background: "var(--color-surface-warm)", overflow: "hidden" }}>
                 <div style={{
                   height: "100%",
                   width: `${items.length > 0 ? (doneCount / items.length) * 100 : 0}%`,
-                  background: `linear-gradient(90deg, ${accent}, rgba(110,231,183,0.6))`,
-                  borderRadius: 4,
+                  background: "var(--color-primary)",
+                  borderRadius: 0,
                   transition: "width 0.4s ease",
                 }} />
               </div>
@@ -15551,7 +14991,7 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
 
             {/* 스토리라인 1번: Week1(sub 0) — 공항 도착 직후 라이드 카드 */}
             {sub === 0 && <HebronServiceCard
-              icon="🚗" color="#3B82F6" lang={lang}
+              icon="🚗" color="var(--color-primary)" lang={lang}
               titleKo="헤브론 라이드 — 공항에서 내리는 순간부터"
               titleEn="Hebron Ride — From the Moment You Land"
               descKo="짐 가득, 아이 손 잡고, 낯선 공항. 한국어로 따뜻하게 맞이하는 한인 드라이버가 기다립니다."
@@ -15568,26 +15008,26 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
                   {starItems.length > 0 && (
                     <div style={{ marginBottom: 12 }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-                        <div style={{ height: 1, flex: 1, background: "rgba(201,162,39,0.25)" }} />
-                        <span style={{ fontSize: 12, fontWeight: 800, color: "#8A6A12", fontFamily: "Geist,Pretendard Variable,sans-serif", whiteSpace: "nowrap" }}>
-                          ⭐ {lang === "ko" ? "협력 전문가" : "Partner Specialists"}
+                        <div style={{ height: 1, flex: 1, background: "var(--sun)" }} />
+                        <span style={{ fontSize: 17, fontWeight: 800, color: "var(--color-text-primary)", whiteSpace: "nowrap" }}>
+                          {lang === "ko" ? "협력 전문가" : "Partner Specialists"}
                         </span>
-                        <div style={{ height: 1, flex: 1, background: "rgba(201,162,39,0.25)" }} />
+                        <div style={{ height: 1, flex: 1, background: "var(--sun)" }} />
                       </div>
                       {starItems.map((item: any, i: number) => (
                         <div key={`star-${i}`} style={{
-                          border: "1.5px solid rgba(201,162,39,0.5)",
-                          borderRadius: 14,
-                          background: "linear-gradient(135deg, rgba(201,162,39,0.08) 0%, rgba(201,162,39,0.03) 100%)",
+                          borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sun-e)",
+                          borderRadius: 0,
+                          background: "var(--sun)",
                           padding: "14px 16px",
                           marginBottom: 10,
                         }}>
                           <div style={{ marginBottom: 5 }}>
-                            <span style={{ fontFamily: "'Pretendard Variable',sans-serif", fontWeight: 800, fontSize: 13, color: "#8A6A12" }}>
+                            <span style={{ fontWeight: 800, fontSize: 17, color: "var(--color-text-primary)" }}>
                               {item.title}
                             </span>
                           </div>
-                          <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, lineHeight: 1.65, color: "var(--color-text-primary)" }}>
+                          <div style={{ fontSize: 16, lineHeight: 1.65, color: "var(--color-text-primary)" }}>
                             {item.desc}
                           </div>
                         </div>
@@ -15597,24 +15037,24 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
 
                   {/* 나머지 항목 — 접기/펼치기 */}
                   {regularItems.length > 0 && (
-                    <div style={{ border: "1px solid rgba(27,42,74,0.1)", borderRadius: 14, overflow: "hidden", marginBottom: 10 }}>
+                    <div style={{ border: "1px solid var(--color-border)", borderRadius: 0, overflow: "hidden", marginBottom: 10 }}>
                       <button
                         onClick={(e) => { e.stopPropagation(); setShowRegularItems(p => !p); }}
                         style={{
                           display: "flex", alignItems: "center", gap: 10, width: "100%",
-                          padding: "12px 16px", background: "rgba(27,42,74,0.03)",
+                          padding: "12px 16px", background: "var(--color-surface-warm)",
                           border: "none", cursor: "pointer",
                         }}
                       >
                         <StickyNote size={13} strokeWidth={2} />
-                        <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 13, color: "var(--color-text-secondary)", flex: 1, textAlign: "left" }}>
+                        <span style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-secondary)", flex: 1, textAlign: "left" }}>
                           {lang === "ko" ? "3개월 정착 체크리스트" : "Month 3 Checklist"}
-                          <span style={{ fontWeight: 500, color: "var(--color-text-muted)", fontSize: 12, marginLeft: 6 }}>
+                          <span style={{ fontWeight: 500, color: "var(--color-text-muted)", fontSize: 16, marginLeft: 6 }}>
                             ({regularItems.length}{lang === "ko" ? "개" : ""})
                           </span>
                         </span>
-                        <span style={{ color: "var(--color-text-muted)", fontSize: 12, fontFamily: "Geist,Pretendard Variable,sans-serif" }}>
-                          {showRegularItems ? (lang === "ko" ? "접기 ▲" : "Collapse ▲") : (lang === "ko" ? "펼치기 ▼" : "Show ▼")}
+                        <span style={{ color: "var(--color-text-muted)", fontSize: 16 }}>
+                          {showRegularItems ? (lang === "ko" ? "접기" : "Collapse") : (lang === "ko" ? "펼치기" : "Show")}
                         </span>
                       </button>
                       {showRegularItems && (
@@ -15651,30 +15091,28 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
             )}
 
             {/* 팁 배너 */}
-            <div style={{ background: "rgba(96,165,250,0.08)", border: "1px solid rgba(96,165,250,0.2)", borderRadius: 14, padding: "14px 16px", marginTop: 8 }}>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: accent, marginBottom: 10 }}><EmojiIcon emoji={"💡"} size={13} /> {lang === "ko" ? "한인 커뮤니티 연결" : "Korean Community"}</div>
+            <div style={{ background: "var(--sky)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sky-e)", borderRadius: 0, padding: "14px 16px", marginTop: 8 }}>
+              <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 10 }}><EmojiIcon emoji={"💡"} size={13} /> {lang === "ko" ? "한인 커뮤니티 연결" : "Korean Community"}</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
                 <a href={kakaoOpenChat(citySlug).url} target="_blank" rel="noopener noreferrer"
-                  style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none", background: "rgba(27,42,74,0.06)", borderRadius: 10, padding: "9px 12px", border: "1px solid rgba(96,165,250,0.2)" }}>
+                  style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none", background: "var(--color-surface-warm)", borderRadius: 12, padding: "9px 12px", border: "1px solid var(--color-border)" }}>
                   <MessageCircle size={14} strokeWidth={2} />
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: "var(--color-text-primary)" }}>
+                    <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)" }}>
                       {lang === "ko" ? kakaoOpenChat(citySlug).label : `KakaoTalk '${kakaoOpenChat(citySlug).term}'`}
                     </div>
-                    <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginTop: 1 }}>{lang === "ko" ? "정착정보·중고거래·룸메이트" : "Settlement tips, used goods, roommates"}</div>
+                    <div style={{ fontSize: 16, color: "var(--color-text-secondary)", marginTop: 1 }}>{lang === "ko" ? "정착정보·중고거래·룸메이트" : "Settlement tips, used goods, roommates"}</div>
                   </div>
-                  <span aria-hidden="true" style={{ color: accent, fontSize: 14 }}>→</span>
                 </a>
                 <a href="https://pf.kakao.com/_dxdxlbX" target="_blank" rel="noopener noreferrer"
-                  style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none", background: "rgba(254,229,0,0.07)", borderRadius: 10, padding: "9px 12px", border: "1px solid rgba(254,229,0,0.25)" }}>
+                  style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none", background: "var(--sun)", borderRadius: 12, padding: "9px 12px", border: "1px solid var(--sun-e)" }}>
                   <MessageCircle size={14} strokeWidth={2} />
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: "var(--color-text-primary)" }}>
+                    <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)" }}>
                       {lang === "ko" ? "HebronGuide 카카오 채널" : "HebronGuide KakaoTalk Channel"}
                     </div>
-                    <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginTop: 1 }}>{lang === "ko" ? "정착 Q&A · 정보 공유 · 커뮤니티" : "Settlement Q&A · Info · Community"}</div>
+                    <div style={{ fontSize: 16, color: "var(--color-text-secondary)", marginTop: 1 }}>{lang === "ko" ? "정착 Q&A · 정보 공유 · 커뮤니티" : "Settlement Q&A · Info · Community"}</div>
                   </div>
-                  <span aria-hidden="true" style={{ color: accent, fontSize: 14 }}>→</span>
                 </a>
               </div>
             </div>
@@ -15683,7 +15121,7 @@ function SettleScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initial
         </div>
       </div>
 
-      <div style={{ padding: "0 16px" }}>
+      <div className="px-5 min-[900px]:px-10">
         <CommunitySection category="settle" citySlug={citySlug} lang={lang} />
       </div>
     </div>
@@ -16357,7 +15795,7 @@ function NewMemberMiniForm({ churchName, churchEmail }: { churchName: string; ch
   const [err, setErr] = useState("");
   const [done, setDone] = useState(false);
   const font = "'Pretendard Variable',Geist,sans-serif";
-  const input: React.CSSProperties = { width: "100%", minHeight: 48, padding: "0 14px", borderRadius: 12, border: "1px solid var(--color-border)", fontFamily: font, fontSize: 16, color: "var(--color-text-primary)", background: "var(--color-surface)", boxSizing: "border-box" };
+  const input: React.CSSProperties = { width: "100%", minHeight: 48, padding: "0 14px", borderRadius: 0, border: "1px solid var(--color-border)", fontSize: 18, color: "var(--color-text-primary)", background: "var(--color-surface)", boxSizing: "border-box" };
 
   const send = async () => {
     if (!name.trim() || !cont.trim()) { setErr(ko ? "이름과 연락처, 둘만 적어 주시면 됩니다." : "Just a name and one way to reach you."); return; }
@@ -16394,30 +15832,30 @@ function NewMemberMiniForm({ churchName, churchEmail }: { churchName: string; ch
   };
 
   if (done) return (
-    <div role="status" style={{ margin: "12px 20px 0", padding: "14px 16px", borderRadius: 14, background: "rgba(5,150,105,0.08)", fontFamily: font, fontSize: 14, lineHeight: 1.6, color: "var(--color-text-primary)", textAlign: "center", wordBreak: "keep-all" }}>
+    <div role="status" style={{ margin: "12px 20px 0", padding: "14px 16px", borderRadius: 0, background: "var(--mint)", fontSize: 17, lineHeight: 1.6, color: "var(--color-text-primary)", textAlign: "center", wordBreak: "keep-all" }}>
       {ko ? <>잘 받았습니다. HebronGuide가 <b>{churchName}</b>에 전해 드리겠습니다.</> : <>Received. HebronGuide will pass it on to <b>{churchName}</b>.</>}
     </div>
   );
   if (!open) return (
     <div style={{ padding: "12px 20px 0" }}>
-      <button type="button" onClick={() => setOpen(true)} style={{ width: "100%", minHeight: 52, borderRadius: 13, border: "none", cursor: "pointer", background: "var(--color-primary)", color: "var(--color-text-inverse)", fontFamily: font, fontWeight: 700, fontSize: 15 }}>
+      <button type="button" onClick={() => setOpen(true)} style={{ width: "100%", minHeight: 52, borderRadius: 12, border: "none", cursor: "pointer", background: "var(--color-primary)", color: "var(--color-text-inverse)", fontWeight: 700, fontSize: 18 }}>
         {ko ? "여기서 새가족 신청 남기기" : "Leave a new-member note here"}
       </button>
     </div>
   );
   return (
     <div style={{ padding: "12px 20px 0", display: "flex", flexDirection: "column", gap: 8 }}>
-      <label htmlFor="hg-nm-name" style={{ fontFamily: font, fontSize: 14, fontWeight: 700, color: "var(--color-text-primary)" }}>{ko ? "이름" : "Name"}</label>
+      <label htmlFor="hg-nm-name" style={{ fontSize: 18, fontWeight: 700, color: "var(--color-text-primary)" }}>{ko ? "이름" : "Name"}</label>
       <input id="hg-nm-name" value={name} onChange={e => setName(e.target.value)} autoComplete="name" style={input} />
-      <label htmlFor="hg-nm-cont" style={{ fontFamily: font, fontSize: 14, fontWeight: 700, color: "var(--color-text-primary)" }}>{ko ? "연락처 — 하나만" : "One way to reach you"}</label>
+      <label htmlFor="hg-nm-cont" style={{ fontSize: 18, fontWeight: 700, color: "var(--color-text-primary)" }}>{ko ? "연락처 — 하나만" : "One way to reach you"}</label>
       <input id="hg-nm-cont" value={cont} onChange={e => setCont(e.target.value)} placeholder={ko ? "카카오톡 ID · 전화번호 · 이메일" : "KakaoTalk ID · phone · email"} style={input} />
-      <label htmlFor="hg-nm-msg" style={{ fontFamily: font, fontSize: 14, fontWeight: 700, color: "var(--color-text-primary)" }}>{ko ? "하고 싶은 말 (없어도 됩니다)" : "Anything to share (optional)"}</label>
+      <label htmlFor="hg-nm-msg" style={{ fontSize: 18, fontWeight: 700, color: "var(--color-text-primary)" }}>{ko ? "하고 싶은 말 (없어도 됩니다)" : "Anything to share (optional)"}</label>
       <input id="hg-nm-msg" value={msg} onChange={e => setMsg(e.target.value)} style={input} />
-      <p style={{ margin: 0, fontFamily: font, fontSize: 13, color: "var(--color-text-muted)", lineHeight: 1.6 }}>
+      <p style={{ margin: 0, fontSize: 16, color: "var(--color-text-muted)", lineHeight: 1.6 }}>
         {ko ? "HebronGuide가 받아 교회에 전해 드립니다." : "HebronGuide receives it and passes it on to the church."}
       </p>
-      {err && <p role="alert" style={{ margin: 0, fontFamily: font, fontSize: 13, color: "var(--color-error, #B91C1C)" }}>{err}</p>}
-      <button type="button" disabled={busy} onClick={send} style={{ width: "100%", minHeight: 52, borderRadius: 13, border: "none", cursor: busy ? "default" : "pointer", background: "var(--color-primary)", color: "var(--color-text-inverse)", fontFamily: font, fontWeight: 700, fontSize: 15, opacity: busy ? 0.5 : 1 }}>
+      {err && <p role="alert" style={{ margin: 0, fontSize: 16, color: "var(--color-error)" }}>{err}</p>}
+      <button type="button" disabled={busy} onClick={send} style={{ width: "100%", minHeight: 52, borderRadius: 12, border: "none", cursor: busy ? "default" : "pointer", background: "var(--color-primary)", color: "var(--color-text-inverse)", fontWeight: 700, fontSize: 18, opacity: busy ? 0.5 : 1 }}>
         {busy ? (ko ? "보내는 중…" : "Sending…") : (ko ? "보내기" : "Send")}
       </button>
     </div>
@@ -16436,7 +15874,7 @@ function ChurchScreen({ onHome }: { onHome?: () => void }) {
     ? { 1: "교회 찾기", 3: "처음 방문", 2: "영어·프로그램", 4: "교회 등록" }
     : { 1: "Find a church", 3: "First visit", 2: "English & programs", 4: "Register a church" };
   const tabs = tabOrder.map(i => tabLabels[i]);
-  const accent = "#7C3AED";
+  const accent = "var(--color-primary)";
   const city = useCityConfig();
   const citySlug = city.slug;
   const gatheringCount = useGatheringCount(citySlug);
@@ -16577,18 +16015,18 @@ function ChurchScreen({ onHome }: { onHome?: () => void }) {
   const ko = lang === "ko";
   return (
     <>
-    <div style={{ paddingBottom: 96 }}>
+    <div style={{ paddingBottom: 32 }}>
       <BackToHomeButton onHome={onHome} lang={lang} />
       <ScreenHeader emoji="⛪" titleKo="사람 · 교회" titleEn="People · Churches"
         descKo={`${useCityConfig().nameKo} — 처음 오신 분을 기다리는 사람과 교회`}
         descEn={`${useCityConfig().nameEn} — People and churches waiting to welcome you`}
         accentColor={accent} />
-      <div className="px-4 md:px-6 lg:px-8" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, padding: "4px 16px 12px" }}>
-        <HomeCard title={ko ? "한 사람 이어 받기" : "Get connected"} sub={ko ? "48시간 안에" : "Within 48 hours"}
+      <div className="px-5 min-[900px]:px-10" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", paddingTop: 4, paddingBottom: 24 }}>
+        <HomeCard tone="coral" title={ko ? "한 사람 이어 받기" : "Get connected"} sub={ko ? "48시간 안에" : "Within 48 hours"}
           onClick={() => setConnect({ open: true })} />
-        <HomeCard title={ko ? "돕고 싶어요" : "I'd like to help"} sub={ko ? "문 하나 열기" : "Open a door"}
+        <HomeCard tone="mint" title={ko ? "돕고 싶어요" : "I'd like to help"} sub={ko ? "문 하나 열기" : "Open a door"}
           onClick={() => { window.location.href = "/open.html"; }} />
-        <HomeCard title={ko ? "이번 주 식탁" : "Tables this week"}
+        <HomeCard tone="sun" title={ko ? "이번 주 식탁" : "Tables this week"}
           sub={gatheringCount > 0 ? (ko ? `${gatheringCount}곳 · 교인 아니어도` : `${gatheringCount} tables`) : (ko ? "알아봐 드려요" : "We'll look for one")}
           onClick={() => { if (gatheringCount > 0) window.location.href = "/gathering.html"; else setConnect({ open: true, need: "모이는 자리" }); }} />
       </div>
@@ -16596,19 +16034,19 @@ function ChurchScreen({ onHome }: { onHome?: () => void }) {
       <SubTabBar tabs={tabs} active={Math.max(0, tabOrder.indexOf(sub))} onChange={(i) => setSub(tabOrder[i])} accentColor={accent} />
       {/* 식탁 안내는 위 "이번 주 식탁" 카드로 옮겼다 (2026-11-02) */}
       {false && gatheringCount > 0 && (
-        <div className="px-4 md:px-6 lg:px-8" style={{ paddingTop: 16 }}>
+        <div className="px-5 min-[900px]:px-10" style={{ paddingTop: 16 }}>
           <a href="/gathering.html" style={{
             display: "block", textDecoration: "none",
-            background: "linear-gradient(135deg,rgba(201,162,39,0.14) 0%,rgba(110,231,183,0.05) 100%)",
-            border: "1px solid rgba(201,162,39,0.34)", borderRadius: 16, padding: "16px 18px",
+            background: "var(--sun)",
+            border: "1px solid var(--sun-e)", borderRadius: 12, padding: "16px 18px",
           }}>
-            <div style={{ fontSize: 12, fontWeight: 800, color: "#8A6A12", letterSpacing: "0.1em" }}>
+            <div style={{ fontSize: 17, fontWeight: 800, color: "var(--color-text-primary)" }}>
               {lang === "ko" ? "이번 주" : "THIS WEEK"}
             </div>
-            <div style={{ fontSize: 16, fontWeight: 800, color: "var(--color-text-primary)", marginTop: 6, lineHeight: 1.45 }}>
+            <div style={{ fontSize: 19, fontWeight: 800, color: "var(--color-text-primary)", marginTop: 6, lineHeight: 1.45 }}>
               {lang === "ko" ? "식탁의 자리가 있습니다" : "There is a place at the table"}
             </div>
-            <div style={{ fontSize: 13, color: "var(--color-text-secondary)", marginTop: 5, lineHeight: 1.7 }}>
+            <div style={{ fontSize: 16, color: "var(--color-text-secondary)", marginTop: 5, lineHeight: 1.7 }}>
               {lang === "ko"
                 ? `함께 저녁 먹는 모임 ${gatheringCount}곳 · 교인이 아니어도 괜찮습니다`
                 : `${gatheringCount} tables this week · You don't have to be a member`}
@@ -16616,7 +16054,7 @@ function ChurchScreen({ onHome }: { onHome?: () => void }) {
           </a>
         </div>
       )}
-      <div className="pt-5 px-4 md:px-6 lg:px-8">
+      <div className="pt-5 px-5 min-[900px]:px-10">
         {sub === 1 && (
           <>
             {/* ══════════════════════════════════════════════
@@ -16626,11 +16064,10 @@ function ChurchScreen({ onHome }: { onHome?: () => void }) {
               <div style={{ marginBottom: 20 }}>
                 {/* 섹션 헤더 */}
                 <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-                  <div style={{ width: 3, height: 20, background: "#6EE7B7", borderRadius: 2 }} />
-                  <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 12, color: "var(--color-success)", letterSpacing: "0.05em" }}>
+                  <h2 style={{ fontWeight: 800, fontSize: 24, letterSpacing: "-0.035em" }}>
                     {lang === "ko" ? "Hebron 협력교회" : "Hebron Partner Churches"}
-                  </span>
-                  <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-muted)", marginLeft: "auto" }}>
+                  </h2>
+                  <span style={{ fontSize: 16, color: "var(--color-text-muted)", marginLeft: "auto" }}>
                     {allPartner.length}{lang === "ko" ? "개" : " churches"}
                   </span>
                 </div>
@@ -16639,39 +16076,39 @@ function ChurchScreen({ onHome }: { onHome?: () => void }) {
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                   {allPartner.map((c: AnyChurch, i: number) => (
                     <div key={"p-" + i} style={{
-                      border: "1.5px solid rgba(110,231,183,0.45)",
-                      borderRadius: 20,
-                      background: "linear-gradient(135deg, rgba(110,231,183,0.07) 0%, rgba(0,0,0,0) 60%)",
+                      borderWidth: "0 6px 6px 0", borderStyle: "solid", borderColor: "var(--mint-e)",
+                      borderRadius: 0,
+                      background: "var(--mint)",
                       overflow: "hidden",
                     }}>
                       {/* 피처드 헤더 바 */}
-                      <div style={{ background: "rgba(110,231,183,0.1)", borderBottom: "1px solid rgba(110,231,183,0.2)", padding: "8px 16px", display: "flex", alignItems: "center", gap: 8 }}>
-                        <span style={{ fontSize: 12, fontWeight: 800, color: "var(--color-success)", fontFamily: "Geist,Pretendard Variable,sans-serif", letterSpacing: "0.04em" }}>
+                      <div style={{ padding: "16px 18px 0", display: "flex", alignItems: "center", gap: 8 }}>
+                        <span style={{ fontSize: 16, fontWeight: 700, background: "var(--color-surface)", padding: "3px 10px" }}>
                           {lang === "ko" ? "Hebron 협력교회" : "Hebron Partner Church"}
                         </span>
                         {isHome(c) && (
-                          <span style={{ fontSize: 12, fontWeight: 800, color: "#8A6A12", fontFamily: "Geist,Pretendard Variable,sans-serif" }}>{lang === "ko" ? "가정교회" : "House Church"}</span>
+                          <span style={{ fontSize: 17, fontWeight: 800, color: "var(--color-text-primary)" }}>{lang === "ko" ? "가정교회" : "House Church"}</span>
                         )}
                       </div>
                       {/* 카드 본문 */}
                       <div style={{ padding: "16px 18px" }}>
-                        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 16, color: "var(--color-text-primary)", marginBottom: 4 }}>
+                        <div style={{ fontWeight: 800, fontSize: 19, color: "var(--color-text-primary)", marginBottom: 4 }}>
                           {lang === "ko" ? (c.name || c.name_en) : (c.name_en || c.name)}
                         </div>
                         {c.name && c.name_en && c.name !== c.name_en && (
-                          <div style={{ fontSize: 12, color: "var(--color-text-muted)", fontFamily: "Geist,Pretendard Variable,sans-serif", marginBottom: 4 }}>
+                          <div style={{ fontSize: 16, color: "var(--color-text-muted)", marginBottom: 4 }}>
                             {lang === "ko" ? c.name_en : c.name}
                           </div>
                         )}
                         {/* 담임목사 — description에서 추출 또는 denomination */}
                         {(c.description || c.denomination) && (
-                          <div style={{ fontSize: 12, color: "var(--color-success)", fontWeight: 600, fontFamily: "Geist,Pretendard Variable,sans-serif", marginBottom: 4 }}>
+                          <div style={{ fontSize: 16, color: "var(--color-success)", fontWeight: 600, marginBottom: 4 }}>
                             {c.denomination ? `${c.denomination}` : ""}
                             {c.denomination && c.service_time ? " · " : ""}
                             {c.service_time ? `${c.service_time}` : ""}
                           </div>
                         )}
-                        <div style={{ fontSize: 12, color: "var(--color-text-primary)", lineHeight: 1.75, whiteSpace: "pre-line", marginBottom: 12, fontFamily: "Geist,Pretendard Variable,sans-serif" }}>
+                        <div style={{ fontSize: 16, color: "var(--color-text-primary)", lineHeight: 1.75, whiteSpace: "pre-line", marginBottom: 12 }}>
                           {stripEmoji(c.desc || c.description)}
                         </div>
                         {/* 액션 버튼 */}
@@ -16681,9 +16118,9 @@ function ChurchScreen({ onHome }: { onHome?: () => void }) {
                               onClick={() => setWelcomeChurch(c)}
                               style={{
                                 flex: 1, minWidth: 120,
-                                background: "linear-gradient(135deg, rgba(110,231,183,0.9), rgba(52,211,153,0.85))",
-                                color: "#0d1117", borderRadius: 12, padding: "11px 16px", minHeight: 44,
-                                fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 13,
+                                background: "var(--color-primary)",
+                                color: "var(--color-text-inverse)", borderRadius: 12, padding: "11px 16px", minHeight: 44,
+                                fontWeight: 800, fontSize: 17,
                                 border: "none", cursor: "pointer",
                               }}
                             >
@@ -16695,9 +16132,9 @@ function ChurchScreen({ onHome }: { onHome?: () => void }) {
                               target="_blank" rel="noopener"
                               style={{
                                 display: "flex", alignItems: "center", justifyContent: "center", gap: 5,
-                                background: "rgba(27,42,74,0.07)", border: "1px solid rgba(27,42,74,0.15)",
+                                background: "var(--color-surface-warm)", border: "1px solid var(--color-border)",
                                 color: "var(--color-text-primary)", borderRadius: 12, padding: "11px 16px", minHeight: 44,
-                                fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 600, fontSize: 13, textDecoration: "none",
+                                fontWeight: 600, fontSize: 16, textDecoration: "none",
                               }}>
                               {lang === "ko" ? "홈페이지" : "Website"}
                             </a>
@@ -16716,20 +16153,20 @@ function ChurchScreen({ onHome }: { onHome?: () => void }) {
             {homeChurches.length > 0 && (
               <div style={{ marginBottom: 16 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
-                  <div style={{ height: 1, flex: 1, background: "rgba(201,162,39,0.2)" }} />
-                  <span style={{ fontSize: 12, fontWeight: 800, color: "#8A6A12", fontFamily: "Geist,Pretendard Variable,sans-serif", whiteSpace: "nowrap" }}>
+                  <div style={{ height: 1, flex: 1, background: "var(--sun)" }} />
+                  <span style={{ fontSize: 17, fontWeight: 800, color: "var(--color-text-primary)", whiteSpace: "nowrap" }}>
                     {lang === "ko" ? "가정교회" : "Home Churches"}
                   </span>
-                  <div style={{ height: 1, flex: 1, background: "rgba(201,162,39,0.2)" }} />
+                  <div style={{ height: 1, flex: 1, background: "var(--sun)" }} />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {homeChurches.map((c: any, i: number) => (
                     <div key={"hc-" + i} style={{
-                      border: "1px solid rgba(201,162,39,0.45)",
-                      borderRadius: 16,
-                      background: "rgba(201,162,39,0.05)",
+                      border: "1px solid var(--sun-e)",
+                      borderRadius: 0,
+                      background: "var(--sun)",
                     }}>
-                      <PlaceCard {...c} accentColor="#C9A227" />
+                      <PlaceCard {...c} accentColor="var(--color-primary)" />
                     </div>
                   ))}
                 </div>
@@ -16740,26 +16177,26 @@ function ChurchScreen({ onHome }: { onHome?: () => void }) {
                 TIER 3+ — 기타 교회 (접히는 폴더)
             ══════════════════════════════════════════════ */}
             {allOther.length > 0 && (
-                <div style={{ border: "1px solid rgba(27,42,74,0.1)", borderRadius: 16, overflow: "hidden", marginBottom: 16 }}>
+                <div style={{ border: "1px solid var(--color-border)", borderRadius: 0, overflow: "hidden", marginBottom: 16 }}>
                   {/* 폴더 헤더 — 클릭해서 열기 */}
                   <button
                     onClick={() => setOpenOtherChurches(!openOtherChurches)}
                     style={{
                       display: "flex", alignItems: "center", gap: 10, width: "100%",
-                      padding: "13px 16px", background: "rgba(27,42,74,0.03)",
+                      padding: "13px 16px", background: "var(--color-surface-warm)",
                       border: "none", cursor: "pointer", transition: "background .2s",
                     }}
                   >
-                    <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 13, color: "var(--color-text-secondary)", flex: 1, textAlign: "left" }}>
+                    <span style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-secondary)", flex: 1, textAlign: "left" }}>
                       {lang === "ko" ? `다른 한인 교회` : `More Korean churches`}
-                      <span style={{ fontWeight: 500, color: "var(--color-text-muted)", fontSize: 12, marginLeft: 6 }}>
+                      <span style={{ fontWeight: 500, color: "var(--color-text-muted)", fontSize: 16, marginLeft: 6 }}>
                         ({allOther.length}{lang === "ko" ? "개" : ""})
                       </span>
                     </span>
-                    <span style={{ color: "var(--color-text-muted)", fontSize: 12, fontFamily: "Geist,Pretendard Variable,sans-serif", marginRight: 4 }}>
+                    <span style={{ color: "var(--color-text-muted)", fontSize: 16, marginRight: 4 }}>
                       {openOtherChurches
-                        ? (lang === "ko" ? "접기 ▲" : "Collapse ▲")
-                        : (lang === "ko" ? "펼치기 ▼" : "Show ▼")}
+                        ? (lang === "ko" ? "접기" : "Collapse")
+                        : (lang === "ko" ? "펼치기" : "Show")}
                     </span>
                   </button>
 
@@ -16784,20 +16221,20 @@ function ChurchScreen({ onHome }: { onHome?: () => void }) {
                             ...c,
                             tags: shownTags,
                             desc: shownDesc ||
-                              (lang === "ko" ? "목사님, 교회 정보를 업데이트해주세요 →" : "Pastor, please update your church info →"),
+                              (lang === "ko" ? "목사님, 교회 정보를 업데이트해주세요" : "Pastor, please update your church info"),
                           };
                           return (
                           <div key={"o-" + i} style={{
-                            border: c.tier === 1 ? "1px solid rgba(201,162,39,0.35)" : "1px solid rgba(27,42,74,0.08)",
-                            borderRadius: 14,
-                            background: c.tier === 1 ? "rgba(201,162,39,0.04)" : "rgba(27,42,74,0.02)",
+                            border: c.tier === 1 ? "1px solid var(--color-border)" : "1px solid var(--color-border)",
+                            borderRadius: 0,
+                            background: c.tier === 1 ? "var(--sun)" : "var(--color-surface-warm)",
                           }}>
                             {c.isCommunity && (
                               <div style={{ padding: "5px 12px 0" }}>
-                                <span style={{ fontSize: 12, fontWeight: 700, color: "var(--color-success)", fontFamily: "Geist,Pretendard Variable,sans-serif" }}><EmojiIcon emoji={"✅"} size={13} /> {ko ? "커뮤니티 등록" : "Community-added"}</span>
+                                <span style={{ fontSize: 17, fontWeight: 700, color: "var(--color-success)" }}><EmojiIcon emoji={"✅"} size={13} /> {ko ? "커뮤니티 등록" : "Community-added"}</span>
                               </div>
                             )}
-                            <PlaceCard {...enriched} accentColor={c.tier === 1 ? "#C9A227" : accent} />
+                            <PlaceCard {...enriched} accentColor={c.tier === 1 ? "var(--color-primary)" : accent} />
                           </div>
                           );
                         })}
@@ -16805,11 +16242,11 @@ function ChurchScreen({ onHome }: { onHome?: () => void }) {
                       {/* 파트너 신청 CTA */}
                       {/* 크기로 줄 세우지 않는다. 스스로 등록하고, 환대할 준비가 되면 연결한다. */}
                       <a href="/church-join.html" style={{ display: "block", textDecoration: "none", marginTop: 12 }}>
-                        <div style={{ background: "rgba(110,231,183,0.08)", border: "1px dashed rgba(110,231,183,0.3)", borderRadius: 12, padding: "13px 16px", textAlign: "center" }}>
-                          <span style={{ display: "block", fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12.5, color: "var(--color-success)", fontWeight: 700 }}>
-                            {lang === "ko" ? "우리 교회도 등록하기 →" : "Register your church →"}
+                        <div style={{ background: "var(--mint)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--mint-e)", borderRadius: 0, padding: "13px 16px", textAlign: "center" }}>
+                          <span style={{ display: "block", fontSize: 17, color: "var(--color-text-primary)", fontWeight: 700 }}>
+                            {lang === "ko" ? "우리 교회도 등록하기" : "Register your church"}
                           </span>
-                          <span style={{ display: "block", fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", fontWeight: 500, marginTop: 4, lineHeight: 1.6 }}>
+                          <span style={{ display: "block", fontSize: 16, color: "var(--color-text-secondary)", fontWeight: 500, marginTop: 4, lineHeight: 1.6 }}>
                             {lang === "ko"
                               ? "교회 크기는 보지 않습니다. 환대할 준비가 되었다면 연결합니다"
                               : "Size doesn\u2019t matter here. If you\u2019re ready to welcome someone, we\u2019ll connect you"}
@@ -16845,11 +16282,11 @@ function ChurchScreen({ onHome }: { onHome?: () => void }) {
           <div style={{ paddingBottom: 8 }}>
 
             {/* 환영 안내 — 공개 레이어 (비신자 친화) */}
-            <div style={{ background: "linear-gradient(160deg, rgba(110,231,183,0.08) 0%, rgba(0,0,0,0) 100%)", border: "1px solid rgba(110,231,183,0.2)", borderRadius: 18, padding: "18px 18px 16px", marginBottom: 14 }}>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: "var(--color-success)", marginBottom: 6 }}>
+            <div style={{ background: "var(--mint)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--mint-e)", borderRadius: 0, padding: "18px 18px 16px", marginBottom: 14 }}>
+              <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", marginBottom: 6 }}>
                 {lang === "ko" ? "이 도시에서 함께하는 교회들" : "Churches Welcoming You in This City"}
               </div>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.8 }}>
+              <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.8 }}>
                 {lang === "ko"
                   ? "처음 이 도시에 오신 분들을 따뜻하게 맞이하는 교회들입니다. 언어·문화·생활 적응까지 함께합니다."
                   : "These churches are ready to warmly welcome newcomers to this city — with language, culture, and life support."}
@@ -16868,24 +16305,24 @@ function ChurchScreen({ onHome }: { onHome?: () => void }) {
               return (
                 <>
                   {/* 협력교회 폴더 (항상 열림) */}
-                  <div style={{ border: "1.5px solid rgba(110,231,183,0.35)", borderRadius: 14, marginBottom: 10, overflow: "hidden" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "12px 16px", background: "rgba(110,231,183,0.08)" }}>
-                      <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 13, color: "var(--color-success)", flex: 1 }}>
+                  <div style={{ border: "1.5px solid var(--color-border)", borderRadius: 0, marginBottom: 10, overflow: "hidden" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "12px 16px", background: "var(--mint)" }}>
+                      <span style={{ fontWeight: 800, fontSize: 17, color: "var(--color-text-primary)", flex: 1 }}>
                         {lang === "ko" ? `Hebron 협력교회 (${partnerChurches.length}개)` : `Hebron Partner Churches (${partnerChurches.length})`}
                       </span>
-                      <span style={{ fontSize: 12, color: "var(--color-text-muted)", fontFamily: "Geist,Pretendard Variable,sans-serif" }}>
+                      <span style={{ fontSize: 16, color: "var(--color-text-muted)" }}>
                         {lang === "ko" ? "항상 표시" : "Always shown"}
                       </span>
                     </div>
                     {partnerChurches.length === 0 ? (
-                      <div style={{ padding: "16px", textAlign: "center", color: "var(--color-text-muted)", fontSize: 12, fontFamily: "Geist,Pretendard Variable,sans-serif" }}>
+                      <div style={{ padding: "16px", textAlign: "center", color: "var(--color-text-muted)", fontSize: 16 }}>
                         {lang === "ko" ? "이 도시의 파트너 교회가 아직 없습니다." : "No partner churches in this city yet."}
                       </div>
                     ) : (
                       <div style={{ padding: "10px 10px 4px" }}>
                         {partnerChurches.map((c: any, i: number) => (
-                          <div key={"p-" + i} style={{ border: "1px solid rgba(110,231,183,0.25)", borderRadius: 10, marginBottom: 8, background: "rgba(110,231,183,0.04)" }}>
-                            <PlaceCard {...c} accentColor="#6EE7B7" />
+                          <div key={"p-" + i} style={{ border: "1px solid var(--mint-e)", borderRadius: 0, marginBottom: 8, background: "var(--mint)" }}>
+                            <PlaceCard {...c} accentColor="var(--color-primary)" />
                           </div>
                         ))}
                       </div>
@@ -16894,17 +16331,17 @@ function ChurchScreen({ onHome }: { onHome?: () => void }) {
 
                   {/* 기타 교회 폴더 (접힘) */}
                   {otherChurches.length > 0 && (
-                    <div style={{ border: "1px solid rgba(27,42,74,0.1)", borderRadius: 14, marginBottom: 10, overflow: "hidden" }}>
+                    <div style={{ border: "1px solid var(--color-border)", borderRadius: 0, marginBottom: 10, overflow: "hidden" }}>
                       <button onClick={() => setOpenOther(p => !p)} style={{ display: "flex", alignItems: "center", gap: 8, padding: "12px 16px", background: "none", border: "none", width: "100%", cursor: "pointer" }}>
-                        <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 13, color: "var(--color-text-secondary)", flex: 1, textAlign: "left" }}>
+                        <span style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-secondary)", flex: 1, textAlign: "left" }}>
                           {lang === "ko" ? `기타 교회 (${otherChurches.length}개)` : `Other Churches (${otherChurches.length})`}
                         </span>
-                        <span style={{ color: "var(--color-text-muted)", fontSize: 12 }}>{openOther ? "▲" : "▼"}</span>
+                        <span style={{ color: "var(--color-text-muted)", fontSize: 16 }}>{openOther ? (lang === "ko" ? "접기" : "Hide") : (lang === "ko" ? "펼치기" : "Show")}</span>
                       </button>
                       {openOther && (
                         <div style={{ padding: "0 10px 8px" }}>
                           {otherChurches.map((c: any, i: number) => (
-                            <div key={"o-" + i} style={{ border: "1px solid rgba(27,42,74,0.08)", borderRadius: 10, marginBottom: 8 }}>
+                            <div key={"o-" + i} style={{ border: "1px solid var(--color-border)", borderRadius: 0, marginBottom: 8 }}>
                               <PlaceCard {...c} accentColor={accent} />
                             </div>
                           ))}
@@ -16918,11 +16355,11 @@ function ChurchScreen({ onHome }: { onHome?: () => void }) {
 
             {/* 파트너 신청 CTA */}
             <a href="/ad-request.html#church" style={{ display: "block", textDecoration: "none", marginBottom: 12 }}>
-              <div style={{ background: "linear-gradient(135deg, rgba(110,231,183,0.9), rgba(52,211,153,0.85))", borderRadius: 14, padding: "14px 20px", textAlign: "center", boxShadow: "0 4px 16px rgba(110,231,183,0.2)" }}>
-                <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: "#0d1117", marginBottom: 3 }}>
-                  {lang === "ko" ? "🤝 Hebron 파트너 교회 신청하기 →" : "🤝 Apply as Hebron Partner Church →"}
+              <div style={{ background: "var(--color-primary)", borderRadius: 0, padding: "14px 20px", textAlign: "center" }}>
+                <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-inverse)", marginBottom: 3 }}>
+                  {lang === "ko" ? "🤝 Hebron 파트너 교회 신청하기" : "🤝 Apply as Hebron Partner Church"}
                 </div>
-                <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "rgba(0,0,0,0.55)" }}>
+                <div style={{ fontSize: 16, color: "var(--color-text-inverse)" }}>
                   {lang === "ko" ? "이 도시에서 이웃을 환영하는 교회로 함께하세요" : "Join as a welcoming church in this city"}
                 </div>
               </div>
@@ -16930,17 +16367,16 @@ function ChurchScreen({ onHome }: { onHome?: () => void }) {
 
             {/* 파트너 목사 전용 Slack 채널 */}
             <a href="https://hebronguide.slack.com" target="_blank" rel="noopener" style={{ display: "block", textDecoration: "none", marginBottom: 12 }}>
-              <div style={{ background: "rgba(74,21,75,0.15)", border: "1px solid rgba(154,100,156,0.35)", borderRadius: 14, padding: "12px 18px", display: "flex", alignItems: "center", gap: 12 }}>
+              <div style={{ background: "var(--color-surface-warm)", border: "1px solid var(--color-border)", borderRadius: 0, padding: "12px 18px", display: "flex", alignItems: "center", gap: 12 }}>
                 <MessageCircle size={17} strokeWidth={2} />
                 <div>
-                  <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 12.5, color: "#86198F" }}>
+                  <div style={{ fontWeight: 800, fontSize: 17, color: "var(--color-text-primary)" }}>
                     {lang === "ko" ? "파트너 목사 전용 — Slack 채널" : "Partner Pastors — Slack Channel"}
                   </div>
-                  <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", marginTop: 2 }}>
+                  <div style={{ fontSize: 16, color: "var(--color-text-secondary)", marginTop: 2 }}>
                     {lang === "ko" ? "파트너 교회 목사님들의 소통 공간입니다" : "A private space for Hebron partner pastors"}
                   </div>
                 </div>
-                <span aria-hidden="true" style={{ marginLeft: "auto", color: "var(--color-text-muted)", fontSize: 12 }}>→</span>
               </div>
             </a>
 
@@ -16948,7 +16384,7 @@ function ChurchScreen({ onHome }: { onHome?: () => void }) {
             <CityRequestForm lang={lang} />
 
             {/* 브랜드 푸터 */}
-            <div style={{ textAlign: "center", padding: "12px 0 8px", fontFamily: "Geist,Pretendard Variable,sans-serif", color: "var(--color-text-muted)", fontSize: 12, letterSpacing: "0.04em" }}>
+            <div style={{ textAlign: "center", padding: "12px 0 8px", color: "var(--color-text-muted)", fontSize: 16 }}>
               <div style={{ marginBottom: 5 }}>
                 © 2026 Hebron Platform LLC · 무단 전재·복제 금지 ·{" "}
                 <a href="https://hebronguide.com/privacy.html" target="_blank" rel="noopener" style={{ color: "inherit", textDecoration: "none" }}>개인정보처리방침</a>
@@ -16965,7 +16401,7 @@ function ChurchScreen({ onHome }: { onHome?: () => void }) {
           </div>
         )}
       </div>
-      <div style={{ padding: "0 16px" }}>
+      <div className="px-5 min-[900px]:px-10">
         <CommunitySection category="church" citySlug={citySlug} lang={lang} />
       </div>
     </div>
@@ -16973,26 +16409,26 @@ function ChurchScreen({ onHome }: { onHome?: () => void }) {
     {/* ── 새가족 환영 모달 (인앱 바텀시트) ── */}
     {welcomeChurch && (
       <div
-        style={{ position: "fixed", inset: 0, zIndex: 500, background: "rgba(0,0,0,0.62)", backdropFilter: "blur(6px)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}
+        style={{ position: "fixed", inset: 0, zIndex: 500, background: "var(--color-scrim)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}
         onClick={() => setWelcomeChurch(null)}
       >
         <div
-          style={{ width: "100%", maxWidth: 430, maxHeight: "92dvh", overflowY: "auto", background: "var(--color-surface)", borderRadius: "24px 24px 0 0", paddingBottom: "env(safe-area-inset-bottom,20px)", boxShadow: "0 -8px 48px rgba(0,0,0,0.5)" }}
+          style={{ width: "100%", maxWidth: 430, maxHeight: "92dvh", overflowY: "auto", background: "var(--color-surface)", borderRadius: 0, paddingBottom: "env(safe-area-inset-bottom,20px)" }}
           onClick={e => e.stopPropagation()}
         >
           {/* 핸들 */}
-          <div style={{ width: 36, height: 4, borderRadius: 2, background: "rgba(27,42,74,0.15)", margin: "14px auto 0" }} />
+          <div style={{ width: 36, height: 4, borderRadius: 0, background: "var(--color-surface-warm)", margin: "14px auto 0" }} />
 
           {/* 환영 헤더 */}
           <div style={{ padding: "16px 22px 4px", textAlign: "center" }}>
             <div style={{ marginBottom: 6 }}><Leaf size={31} strokeWidth={2} /></div>
-            <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 12, letterSpacing: ".1em", color: "var(--color-success)", marginBottom: 5 }}>
+            <div style={{ fontWeight: 800, fontSize: 17, color: "var(--color-success)", marginBottom: 5 }}>
               {lang === "ko" ? "환영합니다" : "WELCOME"}
             </div>
-            <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 16, color: "var(--color-text-primary)", lineHeight: 1.3, marginBottom: 8 }}>
+            <div style={{ fontWeight: 800, fontSize: 19, color: "var(--color-text-primary)", lineHeight: 1.3, marginBottom: 8 }}>
               {welcomeChurch.name}
             </div>
-            <div style={{ fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif", fontSize: 12, color: "var(--color-text-muted)", fontStyle: "italic", lineHeight: 1.6 }}>
+            <div style={{ fontSize: 16, color: "var(--color-text-muted)", fontStyle: "italic", lineHeight: 1.6 }}>
               {lang === "ko"
                 ? '"내가 나그네 되었을 때 너희가 영접하였다" — 마태복음 25:35'
                 : '"I was a stranger and you welcomed me." — Matthew 25:35'}
@@ -17000,12 +16436,12 @@ function ChurchScreen({ onHome }: { onHome?: () => void }) {
           </div>
 
           {/* 교회 안내 정보 */}
-          <div style={{ margin: "14px 20px 4px", background: "rgba(27,42,74,0.04)", border: "1px solid rgba(27,42,74,0.08)", borderRadius: 14, padding: "14px 16px" }}>
+          <div style={{ margin: "14px 20px 4px", background: "var(--color-surface-warm)", border: "1px solid var(--color-border)", borderRadius: 0, padding: "14px 16px" }}>
             {(welcomeChurch.desc || welcomeChurch.description || "").split("\n")
               .filter((l: string) => l.trim() && !l.startsWith("🔗") && !l.startsWith("✅") && !/^\S+\.[a-z]{2,}(\/\S*)?$/i.test(l.trim()))
               .slice(0, 4)
               .map((line: string, i: number) => (
-                <div key={i} style={{ fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif", fontSize: 12, color: "var(--color-text-primary)", lineHeight: 1.8 }}>
+                <div key={i} style={{ fontSize: 16, color: "var(--color-text-primary)", lineHeight: 1.8 }}>
                   {line}
                 </div>
               ))}
@@ -17017,30 +16453,30 @@ function ChurchScreen({ onHome }: { onHome?: () => void }) {
           <div style={{ padding: "12px 20px 10px", display: "flex", flexDirection: "column", gap: 9 }}>
             {welcomeChurch.kakao && (
               <a href={welcomeChurch.kakao} target="_blank" rel="noopener noreferrer"
-                style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: "#FEE500", borderRadius: 13, padding: "14px 16px", fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: "#3A1D1D", textDecoration: "none" }}>
+                style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: "#FEE500", borderRadius: 12, padding: "14px 16px", fontWeight: 800, fontSize: 18, color: "#3A1D1D", textDecoration: "none" }}>
                 {lang === "ko" ? "카카오채널로 연락하기" : "Contact via KakaoTalk"}
               </a>
             )}
             {welcomeChurch.phone && (
               <a href={`tel:${welcomeChurch.phone}`}
-                style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: "rgba(110,231,183,0.22)", border: "1.5px solid rgba(110,231,183,0.55)", borderRadius: 13, padding: "15px 16px", fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 15, color: "var(--color-success)", textDecoration: "none" }}>
+                style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: "var(--mint)", border: "1.5px solid var(--mint-e)", borderRadius: 12, padding: "15px 16px", fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", textDecoration: "none" }}>
                 {lang === "ko" ? `전화 연결 · ${welcomeChurch.phone}` : `Call · ${welcomeChurch.phone}`}
               </a>
             )}
             {welcomeChurch.website && (
               <a href={welcomeChurch.website} target="_blank" rel="noopener noreferrer"
-                style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: "rgba(27,42,74,0.05)", border: "1px solid rgba(27,42,74,0.1)", borderRadius: 13, padding: "14px 16px", fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 14, color: "var(--color-text-primary)", textDecoration: "none" }}>
+                style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: "var(--color-surface-warm)", border: "1px solid var(--color-border)", borderRadius: 12, padding: "14px 16px", fontWeight: 700, fontSize: 18, color: "var(--color-text-primary)", textDecoration: "none" }}>
                 {lang === "ko" ? "홈페이지 방문" : "Visit Website"}
               </a>
             )}
             {welcomeChurch.email && (
               <a href={`mailto:${welcomeChurch.email}?subject=${encodeURIComponent(lang === "ko" ? `[HebronGuide] ${welcomeChurch.name} 새가족 문의` : `[HebronGuide] ${welcomeChurch.name} New Member Inquiry`)}`}
-                style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: "rgba(27,42,74,0.03)", border: "1px solid rgba(27,42,74,0.06)", borderRadius: 13, padding: "12px 16px", fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 600, fontSize: 13, color: "var(--color-text-muted)", textDecoration: "none" }}>
+                style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: "var(--color-surface-warm)", border: "1px solid var(--color-border)", borderRadius: 12, padding: "12px 16px", fontWeight: 600, fontSize: 16, color: "var(--color-text-muted)", textDecoration: "none" }}>
                 {lang === "ko" ? "이메일 문의" : "Email Inquiry"}
               </a>
             )}
             <button onClick={() => setWelcomeChurch(null)}
-              style={{ background: "transparent", border: "none", color: "var(--color-text-secondary)", fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 14, cursor: "pointer", minHeight: 44, padding: "6px", marginTop: 2 }}>
+              style={{ background: "transparent", border: "none", color: "var(--color-text-secondary)", fontSize: 17, cursor: "pointer", minHeight: 44, padding: "6px", marginTop: 2 }}>
               {lang === "ko" ? "닫기" : "Close"}
             </button>
           </div>
@@ -21947,25 +21383,25 @@ function GroceryMartContent({ lang, accent }: { lang: string; accent: string }) 
   const MCard = ({ emoji, name, nameEn, desc, tip, website }: {
     emoji: string; name: string; nameEn: string; desc: string; tip?: string; website?: string;
   }) => (
-    <div style={{ background: "rgba(27,42,74,0.06)", borderRadius: 14, padding: "14px", marginBottom: 10 }}>
+    <div style={{ background: "var(--color-surface-warm)", borderRadius: 0, padding: "14px", marginBottom: 10 }}>
       <div style={{ display: "flex", gap: 10, alignItems: "flex-start", marginBottom: 6 }}>
         <span style={{ flexShrink: 0, color: "var(--color-success)" }}><EmojiIcon emoji={emoji} size={20} /></span>
         <div>
-          <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: "var(--color-text-primary)", lineHeight: 1.3 }}>
+          <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", lineHeight: 1.3 }}>
             {ko ? name : nameEn}
           </div>
         </div>
       </div>
-      <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 13, color: "var(--color-text-primary)", lineHeight: 1.7, paddingLeft: 32 }}>{desc}</div>
+      <div style={{ fontSize: 16, color: "var(--color-text-primary)", lineHeight: 1.7, paddingLeft: 32 }}>{desc}</div>
       {tip && (
-        <div style={{ margin: "8px 0 0 32px", background: "rgba(56,189,248,0.08)", border: "1px solid rgba(56,189,248,0.2)", borderRadius: 10, padding: "8px 12px", display: "flex", gap: 6 }}>
+        <div style={{ margin: "8px 0 0 32px", background: "var(--sky)", border: "1px solid var(--sky-e)", borderRadius: 0, padding: "8px 12px", display: "flex", gap: 6 }}>
           <span style={{ flexShrink: 0 }}><Lightbulb size={12} strokeWidth={2} /></span>
-          <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-primary)", lineHeight: 1.6 }}>{tip}</div>
+          <div style={{ fontSize: 16, color: "var(--color-text-primary)", lineHeight: 1.6 }}>{tip}</div>
         </div>
       )}
       {website && (
         <div style={{ paddingLeft: 32, marginTop: 6 }}>
-          <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: accent }}>🔗 {website}</span>
+          <span style={{ fontSize: 16, color: accent }}>{website}</span>
         </div>
       )}
     </div>
@@ -21973,11 +21409,11 @@ function GroceryMartContent({ lang, accent }: { lang: string; accent: string }) 
 
   const renderKorean = () => (
     <div>
-      <div style={{ background: "rgba(201,162,39,0.1)", borderRadius: 14, padding: "13px 15px", marginBottom: 14 }}>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 13, color: "#8A6A12", marginBottom: 3 }}>
-          🇰🇷 {ko ? "한인 이민자의 첫 번째 집 — 한인 마트" : "Korean Immigrant's Home Base — Korean Marts"}
+      <div style={{ background: "var(--sun)", borderRadius: 0, padding: "13px 15px", marginBottom: 14 }}>
+        <div style={{ fontWeight: 800, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 3 }}>
+          {ko ? "한인 이민자의 첫 번째 집 — 한인 마트" : "Korean Immigrant's Home Base — Korean Marts"}
         </div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
+        <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
           {ko ? "한국 식재료부터 반찬·푸드코트까지. 이민 첫날부터 갈 수 있는 곳." : "Korean ingredients, banchan, food courts. Go on Day 1."}
         </div>
       </div>
@@ -21999,11 +21435,11 @@ function GroceryMartContent({ lang, accent }: { lang: string; accent: string }) 
 
   const renderAmerican = () => (
     <div>
-      <div style={{ background: "rgba(59,130,246,0.1)", borderRadius: 14, padding: "13px 15px", marginBottom: 14 }}>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 13, color: "#2563EB", marginBottom: 3 }}>
-          🇺🇸 {ko ? "미국 마트 완전 정복 — 종류별 특징" : "American Supermarkets — Know Before You Go"}
+      <div style={{ background: "var(--sky)", borderRadius: 0, padding: "13px 15px", marginBottom: 14 }}>
+        <div style={{ fontWeight: 800, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 3 }}>
+          {ko ? "미국 마트 완전 정복 — 종류별 특징" : "American Supermarkets — Know Before You Go"}
         </div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
+        <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
           {ko ? "미국 마트는 한국처럼 하나가 아닙니다. 목적에 따라 골라서 가야 합니다." : "American grocery stores each have a specialty — choose based on your goal."}
         </div>
       </div>
@@ -22029,11 +21465,11 @@ function GroceryMartContent({ lang, accent }: { lang: string; accent: string }) 
 
   const renderHispanic = () => (
     <div>
-      <div style={{ background: "rgba(16,185,129,0.1)", borderRadius: 14, padding: "13px 15px", marginBottom: 14 }}>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 13, color: "var(--color-success)", marginBottom: 3 }}>
-          🌮 {ko ? "히스패닉 마트 — 한인 이민자의 숨겨진 보물" : "Hispanic Markets — Korean Immigrants' Hidden Gem"}
+      <div style={{ background: "var(--mint)", borderRadius: 0, padding: "13px 15px", marginBottom: 14 }}>
+        <div style={{ fontWeight: 800, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 3 }}>
+          {ko ? "히스패닉 마트 — 한인 이민자의 숨겨진 보물" : "Hispanic Markets — Korean Immigrants' Hidden Gem"}
         </div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
+        <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
           {ko ? "신선 야채·과일이 H-Mart보다 훨씬 저렴. 고수·고추·아보카도 등 한국 요리 재료도 풍부합니다." : "Fresh produce is often cheaper than H-Mart. Great for cilantro, chiles & avocados used in Korean cooking."}
         </div>
       </div>
@@ -22057,11 +21493,11 @@ function GroceryMartContent({ lang, accent }: { lang: string; accent: string }) 
 
   const renderAsian = () => (
     <div>
-      <div style={{ background: "rgba(139,92,246,0.1)", borderRadius: 14, padding: "13px 15px", marginBottom: 14 }}>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 13, color: "#A78BFA", marginBottom: 3 }}>
-          🌏 {ko ? "아시안 마트 — 한인 마트 없는 지역의 대안" : "Asian Marts — The Alternative When No H-Mart"}
+      <div style={{ background: "var(--sky)", borderRadius: 0, padding: "13px 15px", marginBottom: 14 }}>
+        <div style={{ fontWeight: 800, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 3 }}>
+          {ko ? "아시안 마트 — 한인 마트 없는 지역의 대안" : "Asian Marts — The Alternative When No H-Mart"}
         </div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
+        <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
           {ko ? "H-Mart 미진출 지역에서 한국 식품 조달 가능. 중국계 마트가 한국 식품 취급 폭 넓음." : "For areas without H-Mart. Chinese-run Asian markets often stock Korean items."}
         </div>
       </div>
@@ -22088,10 +21524,10 @@ function GroceryMartContent({ lang, accent }: { lang: string; accent: string }) 
         className="[&::-webkit-scrollbar]:hidden">
         {SECTIONS.map((s, i) => (
           <button key={i} onClick={() => setSection(i)} style={{
-            flexShrink: 0, padding: "7px 14px", borderRadius: 20, border: "none", cursor: "pointer",
-            background: section === i ? accent : "rgba(251,146,60,0.1)",
-            color: section === i ? "#fff" : accent,
-            fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12,
+            flexShrink: 0, padding: "7px 14px", borderRadius: 24, border: "none", cursor: "pointer",
+            background: section === i ? accent : "var(--sun)",
+            color: section === i ? "var(--color-text-inverse)" : accent,
+            fontWeight: 700, fontSize: 17,
             transition: "all 0.15s ease",
           }}>
             <EmojiIcon emoji={s.emoji} size={15} /> {ko ? s.labelKo : s.labelEn}
@@ -22121,23 +21557,23 @@ function AmericaWorldContent({ lang, citySlug, accent }: { lang: string; citySlu
     emoji: string; title: string; desc: string;
     phrase?: string; phraseKo?: string; tip?: string;
   }) => (
-    <div style={{ background: "rgba(27,42,74,0.05)", borderRadius: 14, padding: "14px", marginBottom: 10 }}>
+    <div style={{ background: "var(--color-surface-warm)", borderRadius: 0, padding: "14px", marginBottom: 10 }}>
       <div style={{ display: "flex", gap: 10, alignItems: "flex-start", marginBottom: 8 }}>
-        <span style={{ fontSize: 22, flexShrink: 0, display: "inline-flex" }}><EmojiIcon emoji={emoji} size={22} /></span>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: "var(--color-text-primary)", lineHeight: 1.3 }}>{title}</div>
+        <span style={{ fontSize: 26, flexShrink: 0, display: "inline-flex" }}><EmojiIcon emoji={emoji} size={22} /></span>
+        <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", lineHeight: 1.3 }}>{title}</div>
       </div>
-      <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 13, color: "var(--color-text-primary)", lineHeight: 1.7, paddingLeft: 32 }}>{desc}</div>
+      <div style={{ fontSize: 16, color: "var(--color-text-primary)", lineHeight: 1.7, paddingLeft: 32 }}>{desc}</div>
       {phrase && (
-        <div style={{ margin: "10px 0 0 32px", background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.3)", borderRadius: 10, padding: "10px 12px" }}>
-          <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "#8A6A12", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: 5 }}><EmojiIcon emoji={"💬"} size={13} /> {ko ? "이렇게 말하세요" : "Say this"}</div>
-          <div style={{ fontFamily: "'Geist Mono',ui-monospace,monospace", fontSize: 13, color: "var(--color-text-primary)", fontWeight: 700, marginBottom: 3 }}>"{phrase}"</div>
-          {phraseKo && <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-primary)" }}>{phraseKo}</div>}
+        <div style={{ margin: "10px 0 0 32px", background: "var(--sun)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sun-e)", borderRadius: 0, padding: "10px 12px" }}>
+          <div style={{ fontSize: 17, color: "var(--color-text-primary)", fontWeight: 700, marginBottom: 5 }}><EmojiIcon emoji={"💬"} size={13} /> {ko ? "이렇게 말하세요" : "Say this"}</div>
+          <div style={{ fontSize: 17, color: "var(--color-text-primary)", fontWeight: 700, marginBottom: 3 }}>"{phrase}"</div>
+          {phraseKo && <div style={{ fontSize: 16, color: "var(--color-text-primary)" }}>{phraseKo}</div>}
         </div>
       )}
       {tip && (
-        <div style={{ margin: "8px 0 0 32px", background: "rgba(56,189,248,0.08)", border: "1px solid rgba(56,189,248,0.2)", borderRadius: 10, padding: "8px 12px", display: "flex", gap: 6 }}>
+        <div style={{ margin: "8px 0 0 32px", background: "var(--sky)", border: "1px solid var(--sky-e)", borderRadius: 0, padding: "8px 12px", display: "flex", gap: 6 }}>
           <span style={{ flexShrink: 0 }}><Lightbulb size={12} strokeWidth={2} /></span>
-          <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-primary)", lineHeight: 1.6 }}>{tip}</div>
+          <div style={{ fontSize: 16, color: "var(--color-text-primary)", lineHeight: 1.6 }}>{tip}</div>
         </div>
       )}
     </div>
@@ -22145,11 +21581,11 @@ function AmericaWorldContent({ lang, citySlug, accent }: { lang: string; citySlu
 
   const renderAmerican = () => (
     <div>
-      <div style={{ background: "rgba(251,146,60,0.08)", borderRadius: 14, padding: "14px 16px", marginBottom: 14 }}>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: accent, marginBottom: 4 }}>
-          🍔 {ko ? "미국 음식 문화 입문" : "American Food Culture 101"}
+      <div style={{ background: "var(--sun)", borderRadius: 0, padding: "14px 16px", marginBottom: 14 }}>
+        <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", marginBottom: 4 }}>
+          {ko ? "미국 음식 문화 입문" : "American Food Culture 101"}
         </div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
+        <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
           {ko ? "영어 메뉴가 두렵지 않아도 됩니다. 패턴을 알면 어디서든 당당하게 주문할 수 있습니다." : "Don't fear English menus. Once you know the patterns, you can order confidently anywhere."}
         </div>
       </div>
@@ -22190,11 +21626,11 @@ function AmericaWorldContent({ lang, citySlug, accent }: { lang: string; citySlu
 
   const renderCafe = () => (
     <div>
-      <div style={{ background: "rgba(251,146,60,0.08)", borderRadius: 14, padding: "14px 16px", marginBottom: 14 }}>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: accent, marginBottom: 4 }}>
-          ☕ {ko ? "미국 카페 완전 정복" : "Master the American Café"}
+      <div style={{ background: "var(--sun)", borderRadius: 0, padding: "14px 16px", marginBottom: 14 }}>
+        <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", marginBottom: 4 }}>
+          {ko ? "미국 카페 완전 정복" : "Master the American Café"}
         </div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
+        <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
           {ko ? "Starbucks 한 곳만 알아도 미국 어디서든 커피를 주문할 수 있습니다." : "Master Starbucks and you can order coffee anywhere in the US."}
         </div>
       </div>
@@ -22226,11 +21662,11 @@ function AmericaWorldContent({ lang, citySlug, accent }: { lang: string; citySlu
 
   const renderWorld = () => (
     <div>
-      <div style={{ background: "rgba(251,146,60,0.08)", borderRadius: 14, padding: "14px 16px", marginBottom: 14 }}>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: accent, marginBottom: 4 }}>
-          🌮 {ko ? "다민족 음식 탐방 — 미국의 진짜 맛" : "Multicultural Food Explorer — The Real Taste of America"}
+      <div style={{ background: "var(--sun)", borderRadius: 0, padding: "14px 16px", marginBottom: 14 }}>
+        <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", marginBottom: 4 }}>
+          {ko ? "다민족 음식 탐방 — 미국의 진짜 맛" : "Multicultural Food Explorer — The Real Taste of America"}
         </div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
+        <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
           {ko ? "미국은 세계 음식의 집합소입니다. 한국 음식에서 시작해 세계로 넓혀가는 것, 그게 진짜 미국 경험입니다." : "America is a world food hub. Starting with Korean comfort food and expanding outward — that's the real American experience."}
         </div>
       </div>
@@ -22271,11 +21707,11 @@ function AmericaWorldContent({ lang, citySlug, accent }: { lang: string; citySlu
 
   const renderChristian = () => (
     <div>
-      <div style={{ background: "rgba(124,58,237,0.08)", border: "1px solid rgba(124,58,237,0.2)", borderRadius: 14, padding: "14px 16px", marginBottom: 14 }}>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: "#A78BFA", marginBottom: 4 }}>
-          ✝️ {ko ? "미국의 크리스천 음식 문화" : "Christian Food Culture in America"}
+      <div style={{ background: "var(--sky)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sky-e)", borderRadius: 0, padding: "14px 16px", marginBottom: 14 }}>
+        <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", marginBottom: 4 }}>
+          {ko ? "미국의 크리스천 음식 문화" : "Christian Food Culture in America"}
         </div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
+        <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
           {ko ? "미국 음식 문화 깊은 곳에는 기독교 전통이 자연스럽게 녹아 있습니다. 음식을 통해 그 흔적을 발견할 수 있습니다." : "Deep in American food culture, Christian traditions flow naturally. You can discover those traces through food."}
         </div>
       </div>
@@ -22315,12 +21751,11 @@ function AmericaWorldContent({ lang, citySlug, accent }: { lang: string; citySlu
             return (
               <button key={i} onClick={() => setSection(i)} style={{
                 flexShrink: 0, display: "flex", alignItems: "center", gap: 5,
-                padding: "7px 14px", borderRadius: 20, border: "none", cursor: "pointer",
-                background: active ? accent : "rgba(251,146,60,0.1)",
-                color: active ? "#0d1117" : accent,
-                fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 12,
+                padding: "7px 14px", borderRadius: 24, border: "none", cursor: "pointer",
+                background: active ? accent : "var(--sun)",
+                color: active ? "var(--color-text-inverse)" : accent,
+                fontWeight: 800, fontSize: 17,
                 transition: "all 0.18s cubic-bezier(0.16,1,0.3,1)",
-                boxShadow: active ? `0 2px 10px ${accent}44` : "none",
               }}>
                 <EmojiIcon emoji={s.emoji} size={16} />
                 <span>{ko ? s.labelKo : s.labelEn}</span>
@@ -22348,7 +21783,7 @@ function DiningScreen({ onHome }: { onHome?: () => void }) {
   const tabs = lang === "ko"
     ? ["카페", "한식·맛집", "🍔 미국·세계", "한인상권", "🛒 마트"]
     : ["Café", "Korean Food", "🍔 America & World", "K-Business", "🛒 Market"];
-  const accent = "#C2410C";
+  const accent = "var(--color-primary)";
 
   // 맛집 카테고리 필터 (Yelp 인사이트 적용)
   const FOOD_FILTERS = lang === "ko"
@@ -22471,7 +21906,7 @@ function DiningScreen({ onHome }: { onHome?: () => void }) {
     : [];
 
   return (
-    <div style={{ paddingBottom: 96 }}>
+    <div style={{ paddingBottom: 32 }}>
       <BackToHomeButton onHome={onHome} lang={lang} />
       <ScreenHeader emoji="🍽️" titleKo="카페 · 맛집" titleEn="Café & Dining"
         descKo={`${useCityConfig().nameKo} — 맛집·카페·상권 가이드`}
@@ -22489,13 +21924,11 @@ function DiningScreen({ onHome }: { onHome?: () => void }) {
                 <button key={f.keyword} onClick={() => setFoodFilter(f.keyword)}
                   style={{
                     flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 4,
-                    padding: "6px 12px", borderRadius: 20, border: "none", cursor: "pointer",
-                    background: isActive ? accent : "rgba(251,146,60,0.12)",
-                    color: isActive ? "#fff" : accent,
-                    fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif",
-                    fontWeight: 700, fontSize: 12,
+                    padding: "6px 12px", borderRadius: 24, border: "none", cursor: "pointer",
+                    background: isActive ? accent : "var(--sun)",
+                    color: isActive ? "var(--color-text-inverse)" : accent,
+                    fontWeight: 700, fontSize: 17,
                     transition: "all 0.15s ease",
-                    boxShadow: isActive ? `0 2px 8px ${accent}44` : "none",
                   }}>
                   <EmojiIcon emoji={f.emoji} size={16} />
                   <span>{f.label}</span>
@@ -22504,7 +21937,7 @@ function DiningScreen({ onHome }: { onHome?: () => void }) {
             })}
           </div>
           {foodFilter !== "전체" && (
-            <div style={{ fontSize: 12, color: "var(--color-text-muted)", fontFamily: "Geist,Pretendard Variable,sans-serif", marginTop: 6, paddingLeft: 2 }}>
+            <div style={{ fontSize: 16, color: "var(--color-text-muted)", marginTop: 6, paddingLeft: 2 }}>
               {lang === "ko" ? `"${foodFilter}" 카테고리 필터 중` : `Filtering by "${foodFilter}"`}
             </div>
           )}
@@ -22514,7 +21947,7 @@ function DiningScreen({ onHome }: { onHome?: () => void }) {
       <div className="pt-3">
         {sub === 1 && (
           <Top5Banner items={CITY_RESTAURANT_TOP5_MAP[citySlug] ?? [] as Top5Item[]}
-            lang={lang} accentColor="#EF4444" />
+            lang={lang} accentColor="var(--color-primary)" />
         )}
 
         {/* ── 미국·세계 문화 탭 ─────────────────── */}
@@ -22523,9 +21956,9 @@ function DiningScreen({ onHome }: { onHome?: () => void }) {
         ) : sub === 4 ? (
           <GroceryMartContent lang={lang} accent={accent} />
         ) : (
-          <div className="px-4 md:px-6 lg:px-8">
+          <div className="px-5 min-[900px]:px-10">
             {content.length === 0 ? (
-              <div style={{ textAlign: "center", padding: "40px 20px", color: "var(--color-text-muted)", fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 14 }}>
+              <div style={{ textAlign: "center", padding: "40px 20px", color: "var(--color-text-muted)", fontSize: 17 }}>
                 {lang === "ko" ? "해당 카테고리 업소를 추가 중입니다 🙏" : "More places in this category coming soon 🙏"}
               </div>
             ) : (
@@ -22539,7 +21972,7 @@ function DiningScreen({ onHome }: { onHome?: () => void }) {
         )}
       </div>
 
-      <div style={{ padding: "0 16px" }}>
+      <div className="px-5 min-[900px]:px-10">
         <CommunitySection category="food" citySlug={citySlug} lang={lang} />
       </div>
     </div>
@@ -22671,7 +22104,7 @@ function ExploreScreen({ onHome }: { onHome?: () => void }) {
       : (lang === "ko"
           ? ["탐방 TOP10", "🧭 헤브론관광"]
           : ["Explore TOP10", "🧭 Hebron Tour"]);
-  const accent = "#047857";
+  const accent = "var(--color-primary)";
 
   const areas = [
     { emoji: "🌲", name: "린우드 (Lynnwood)", nameEn: "Lynnwood — Korean Town Hub", desc: lang === "ko" ? "시애틀 최대 한인타운. H-Mart·한식당·교회 밀집. 한인 정착 1순위 지역" : "Seattle's largest Koreatown. H-Mart, Korean restaurants & churches. Top choice for new settlers", tags: ["한인타운", "H-Mart", "추천"] },
@@ -22727,7 +22160,7 @@ function ExploreScreen({ onHome }: { onHome?: () => void }) {
   const hebronTourSub = isSeattle ? 4 : hasNature ? 2 : 1;
 
   return (
-    <div style={{ paddingBottom: 96 }}>
+    <div style={{ paddingBottom: 32 }}>
       <BackToHomeButton onHome={onHome} lang={lang} />
       <ScreenHeader emoji="🗺️" titleKo="탐방" titleEn="Explore"
         descKo={isSeattle
@@ -22822,9 +22255,9 @@ function ExploreScreen({ onHome }: { onHome?: () => void }) {
               [] as Top5Item[];  // 미등록 도시 — 시애틀 관광지 노출 방지
             // 월드컵 시즌(6/11~7/19): 시애틀 외 모든 WC 호스트 도시에 교통 정보 1순위 삽입
             return slug === "seattle" ? base : withWorldCupTransit(slug, base);
-          })()} lang={lang} accentColor="#0EA5E9" />
+          })()} lang={lang} accentColor="var(--color-primary)" />
         )}
-        <div className="px-4 md:px-6 lg:px-8">
+        <div className="px-5 min-[900px]:px-10">
           {/* 시애틀 전용: 지역·자연·문화·스포츠 서브탭 콘텐츠 */}
           {content && ((isSeattle && sub <= 3) || (!isSeattle && sub === 1)) && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -22838,11 +22271,11 @@ function ExploreScreen({ onHome }: { onHome?: () => void }) {
             <div style={{ paddingTop: 4 }}>
 
               {/* 헤더 — 경험 중심 (종교 언어 없음) */}
-              <div style={{ background: "linear-gradient(135deg, rgba(6,182,212,0.18), rgba(52,211,153,0.08))", border: "1px solid rgba(6,182,212,0.35)", borderRadius: 20, padding: "20px 18px", marginBottom: 14 }}>
-                <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", marginBottom: 6 }}>
-                  🧭 Hebron 관광
+              <div style={{ background: "var(--sky)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sky-e)", borderRadius: 0, padding: "20px 18px", marginBottom: 14 }}>
+                <div style={{ fontWeight: 800, fontSize: 21, color: "var(--color-text-primary)", marginBottom: 6 }}>
+                  Hebron 관광
                 </div>
-                <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 13, color: "var(--color-text-primary)", lineHeight: 1.7, marginBottom: 14 }}>
+                <div style={{ fontSize: 16, color: "var(--color-text-primary)", lineHeight: 1.7, marginBottom: 14 }}>
                   {lang === "ko"
                     ? "이 도시에서 오래 살아온 한인이 직접 안내합니다.\n관광안내소엔 없는 — 진짜 맛집, 숨은 명소, 한인 커뮤니티.\n한국어로, 따뜻하게, 진심으로."
                     : "Guided by Koreans who actually lived here for years.\nReal restaurants, hidden gems & Korean community — not in tourist guides.\nIn Korean. With warmth. From the heart."}
@@ -22853,18 +22286,18 @@ function ExploreScreen({ onHome }: { onHome?: () => void }) {
                     { n: lang === "ko" ? "한국어 안내" : "Korean Tour", d: lang === "ko" ? "81개+ 도시" : "62+ cities" },
                     { n: lang === "ko" ? "소규모 투어" : "Small Group", d: lang === "ko" ? "개인 맞춤" : "Personal touch" },
                   ].map((s, i) => (
-                    <div key={i} style={{ background: "rgba(0,0,0,0.2)", borderRadius: 10, padding: "10px 8px", textAlign: "center" }}>
-                      <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 12, color: "#06B6D4" }}>{s.n}</div>
-                      <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-primary)", marginTop: 2 }}>{s.d}</div>
+                    <div key={i} style={{ background: "var(--color-border)", borderRadius: 0, padding: "10px 8px", textAlign: "center" }}>
+                      <div style={{ fontWeight: 800, fontSize: 17, color: "var(--color-text-primary)" }}>{s.n}</div>
+                      <div style={{ fontSize: 16, color: "var(--color-text-primary)", marginTop: 2 }}>{s.d}</div>
                     </div>
                   ))}
                 </div>
               </div>
 
               {/* 가이드 특징 — 경험 중심 */}
-              <div style={{ background: "rgba(27,42,74,0.04)", border: "1px solid rgba(27,42,74,0.08)", borderRadius: 16, padding: "16px", marginBottom: 12 }}>
-                <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 12, color: "#06B6D4", marginBottom: 12 }}>
-                  ✨ {lang === "ko" ? "헤브론 가이드는 이런 분들입니다" : "What makes our guides special"}
+              <div style={{ background: "var(--color-surface-warm)", border: "1px solid var(--color-border)", borderRadius: 0, padding: "16px", marginBottom: 12 }}>
+                <div style={{ fontWeight: 800, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 12 }}>
+                  {lang === "ko" ? "헤브론 가이드는 이런 분들입니다" : "What makes our guides special"}
                 </div>
                 {[
                   { icon: "🏙️", ko: "이 도시에서 수년간 살며 직접 경험한 분", en: "Lived in this city for years — they know it firsthand" },
@@ -22873,9 +22306,9 @@ function ExploreScreen({ onHome }: { onHome?: () => void }) {
                   { icon: "🤝", ko: "도움이 되고 싶은 마음이 먼저인 분", en: "Motivated by genuinely wanting to help you" },
                   { icon: "🌆", ko: "도시의 역사·문화·한인 커뮤니티 이야기 풍부한 분", en: "Rich in local history, culture & Korean community stories" },
                 ].map((item, i) => (
-                  <div key={i} style={{ display: "flex", gap: 10, padding: "8px 0", borderBottom: i < 4 ? "1px solid rgba(27,42,74,0.05)" : "none" }}>
-                    <span style={{ fontSize: 16, flexShrink: 0 }}>{item.icon}</span>
-                    <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-primary)", lineHeight: 1.5 }}>
+                  <div key={i} style={{ display: "flex", gap: 10, padding: "8px 0", borderBottom: i < 4 ? "1px solid var(--color-border)" : "none" }}>
+                    <span style={{ fontSize: 18, flexShrink: 0 }}>{item.icon}</span>
+                    <div style={{ fontSize: 16, color: "var(--color-text-primary)", lineHeight: 1.5 }}>
                       {lang === "ko" ? item.ko : item.en}
                     </div>
                   </div>
@@ -22883,8 +22316,8 @@ function ExploreScreen({ onHome }: { onHome?: () => void }) {
               </div>
 
               {/* 투어 패키지 예시 */}
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 12, color: "#06B6D4", marginBottom: 10 }}>
-                🗺️ {lang === "ko" ? "투어 패키지 예시" : "Sample Tour Packages"}
+              <div style={{ fontWeight: 800, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 10 }}>
+                {lang === "ko" ? "투어 패키지 예시" : "Sample Tour Packages"}
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 14 }}>
                 {[
@@ -22893,19 +22326,19 @@ function ExploreScreen({ onHome }: { onHome?: () => void }) {
                   { emoji: "🏔️", nameKo: "당일치기 자연 투어 (8시간)", nameEn: "Day Trip Nature Tour (8hrs)", descKo: "국립공원·폭포·해변 등 당일 드라이브 투어. 한국어 설명 + 현지 맛집 포함", descEn: "National park, waterfall or beach day trip with Korean commentary & local lunch", priceKo: "$150/인 (2인 이상)", priceEn: "$150/person (2+ guests)" },
                   { emoji: "✝️", nameKo: "월드컵 응원 + 도시 투어 (2026)", nameEn: "World Cup Fan + City Tour (2026)", descKo: "경기 전날·당일 한인 응원 투어. 한식당 → 한인 팬 모임 → 경기장 도우미", descEn: "Pre/match day Korean fan tour. Korean restaurant → fan gathering → stadium guide", priceKo: "$120/인", priceEn: "$120/person" },
                 ].map((pkg, i) => (
-                  <div key={i} style={{ background: "rgba(6,182,212,0.08)", border: "1px solid rgba(6,182,212,0.2)", borderRadius: 14, padding: "14px 16px" }}>
+                  <div key={i} style={{ background: "var(--sky)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sky-e)", borderRadius: 0, padding: "14px 16px" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 6 }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                         <EmojiIcon emoji={pkg.emoji} size={16} />
-                        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 13, color: "var(--color-text-primary)" }}>
+                        <div style={{ fontWeight: 800, fontSize: 17, color: "var(--color-text-primary)" }}>
                           {lang === "ko" ? pkg.nameKo : pkg.nameEn}
                         </div>
                       </div>
-                      <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 13, color: "#06B6D4", flexShrink: 0, marginLeft: 8 }}>
+                      <span style={{ fontWeight: 800, fontSize: 17, color: "var(--color-text-primary)", flexShrink: 0, marginLeft: 8 }}>
                         {lang === "ko" ? pkg.priceKo : pkg.priceEn}
                       </span>
                     </div>
-                    <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.6, paddingLeft: 26 }}>
+                    <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.6, paddingLeft: 26 }}>
                       {lang === "ko" ? pkg.descKo : pkg.descEn}
                     </div>
                   </div>
@@ -22918,11 +22351,11 @@ function ExploreScreen({ onHome }: { onHome?: () => void }) {
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 <a href="mailto:hebronplatform@gmail.com?subject=Hebron 관광 투어 예약 문의"
                   style={{ display: "block", textDecoration: "none" }}>
-                  <div style={{ background: "linear-gradient(135deg, #06B6D4, #0891B2)", borderRadius: 14, padding: "14px 20px", textAlign: "center", boxShadow: "0 4px 20px rgba(6,182,212,0.35)" }}>
-                    <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: "var(--color-text-primary)", marginBottom: 3 }}>
-                      🧭 {lang === "ko" ? "투어 예약 문의하기" : "Book a Tour"}
+                  <div style={{ background: "var(--color-primary)", borderRadius: 0, padding: "14px 20px", textAlign: "center" }}>
+                    <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", marginBottom: 3 }}>
+                      {lang === "ko" ? "투어 예약 문의하기" : "Book a Tour"}
                     </div>
-                    <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "rgba(255,255,255,0.8)" }}>
+                    <div style={{ fontSize: 16, color: "var(--color-text-inverse)" }}>
                       hebronplatform@gmail.com
                     </div>
                   </div>
@@ -22930,8 +22363,8 @@ function ExploreScreen({ onHome }: { onHome?: () => void }) {
                 {/* 가이드 등록 — 작게, 파트너용 */}
                 <a href="mailto:hebronplatform@gmail.com?subject=Hebron 관광 가이드 참여 문의"
                   style={{ display: "block", textDecoration: "none" }}>
-                  <div style={{ background: "rgba(27,42,74,0.04)", border: "1px solid rgba(27,42,74,0.1)", borderRadius: 12, padding: "10px 16px", textAlign: "center" }}>
-                    <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-primary)" }}>
+                  <div style={{ background: "var(--color-surface-warm)", border: "1px solid var(--color-border)", borderRadius: 0, padding: "10px 16px", textAlign: "center" }}>
+                    <div style={{ fontSize: 16, color: "var(--color-text-primary)" }}>
                       {lang === "ko" ? "이 도시를 안내하고 싶으신 분 → 문의하기" : "Want to guide this city? → Contact us"}
                     </div>
                   </div>
@@ -22943,7 +22376,7 @@ function ExploreScreen({ onHome }: { onHome?: () => void }) {
         </div>
       </div>
 
-      <div style={{ padding: "0 16px" }}>
+      <div className="px-5 min-[900px]:px-10">
         <CommunitySection category="explore" citySlug={city.slug} lang={lang} />
       </div>
     </div>
@@ -23339,7 +22772,7 @@ function HelpScreen({ onHome, initialSub = 0, fromQuickMenu = false }: { onHome?
   const tabs = lang === "ko"
     ? ["긴급연락", "의료·병원", "커뮤니티", "유용한 링크", "📋 무료자원", "⚖️ 법률", `${diaspora.flag} ${diaspora.ko}`]
     : ["Emergency", "Medical", "Community", "Useful Links", "📋 Free Resources", "⚖️ Legal", `${diaspora.flag} ${diaspora.en}`];
-  const accent = "#DC2626";
+  const accent = "var(--color-primary)";
 
   // 시애틀 전용 의료 항목 (시애틀 이외 도시에 노출 금지)
   const medicalSeattle = lang === "ko" ? [
@@ -23626,7 +23059,7 @@ function HelpScreen({ onHome, initialSub = 0, fromQuickMenu = false }: { onHome?
   const h = helpHeaders[sub] ?? helpHeaders[0];
 
   return (
-    <div style={{ paddingBottom: 96 }}>
+    <div style={{ paddingBottom: 32 }}>
       <BackToHomeButton onHome={onHome} lang={lang} />
       <ScreenHeader emoji={h.emoji} titleKo={h.titleKo} titleEn={h.titleEn}
         descKo={h.descKo} descEn={h.descEn}
@@ -23637,12 +23070,12 @@ function HelpScreen({ onHome, initialSub = 0, fromQuickMenu = false }: { onHome?
       )}
 
       {sub === 0 && (
-        <div style={{ paddingBottom: 0 }}>
+        <div className="px-5 min-[900px]:px-10" style={{ paddingTop: 12 }}>
           {/* 긴급 SOS 배너 */}
-          <div style={{ margin: "16px 16px 0", background: "#FEF2F2", border: "1px solid rgba(248,113,113,0.3)", borderRadius: 16, overflow: "hidden" }}>
-            <div style={{ padding: "16px 18px", background: "rgba(239,68,68,0.12)", borderBottom: "1px solid rgba(248,113,113,0.15)" }}>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 13, color: "#B91C1C" }}>
-                {lang === "ko" ? `생명이 위험한 긴급 상황 → 즉시 ${emAll} 전화` : `Life-threatening emergency → Call ${emAll} immediately`}
+          <div>
+            <div style={{ padding: "18px 20px", background: "var(--rose)", borderWidth: "0 6px 6px 0", borderStyle: "solid", borderColor: "var(--rose-e)" }}>
+              <div style={{ fontWeight: 800, fontSize: 21, letterSpacing: "-0.03em" }}>
+                {lang === "ko" ? `생명이 위험하면 ${emAll}에 먼저 전화하세요` : `If a life is in danger, call ${emAll} first`}
               </div>
             </div>
             {/* 생명 긴급 — 그 나라 번호 */}
@@ -23662,9 +23095,9 @@ function HelpScreen({ onHome, initialSub = 0, fromQuickMenu = false }: { onHome?
             {isUS && <EmergencyRow emoji="🚗" title={lang === "ko" ? "도로 긴급 — AAA" : "Roadside Emergency — AAA"} number="800-222-4357" desc={lang === "ko" ? "차량 고장·견인·잠금. AAA 회원 $60/년 권장" : "Breakdown, towing, lockout. AAA membership $60/yr recommended"} />}
           </div>
           {/* 안전 팁 — 도시별 */}
-          <div style={{ margin: "16px 16px 0", background: "rgba(248,113,113,0.07)", border: "1px solid rgba(248,113,113,0.18)", borderRadius: 14, padding: "14px 16px" }}>
-            <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 13, color: "var(--color-error)", marginBottom: 6 }}><EmojiIcon emoji={"💡"} size={13} /> {lang === "ko" ? `${city.nameKo} 안전 팁` : `${city.nameEn} Safety Tips`}</div>
-            <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, lineHeight: 1.8, color: "var(--color-text-secondary)" }}>
+          <div style={{ marginTop: 32, background: "var(--rose)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--rose-e)", borderRadius: 0, padding: "14px 16px" }}>
+            <div style={{ fontWeight: 700, fontSize: 19, marginBottom: 6 }}> {lang === "ko" ? `${city.nameKo} 안전 팁` : `${city.nameEn} Safety Tips`}</div>
+            <div style={{ fontSize: 17, lineHeight: 1.7, whiteSpace: "pre-line", color: "var(--color-text-secondary)" }}>
               {lang === "ko" ? em.safetyTips : em.safetyTipsEn}
             </div>
           </div>
@@ -23672,21 +23105,21 @@ function HelpScreen({ onHome, initialSub = 0, fromQuickMenu = false }: { onHome?
       )}
 
       {sub === 1 && (
-        <div className="pt-5 px-4 md:px-6 lg:px-8">
+        <div className="pt-5 px-5 min-[900px]:px-10">
           <div style={{ marginBottom: 12 }}>
-            <div style={{ fontFamily: "'Pretendard Variable',sans-serif", fontWeight: 700, fontSize: 13, color: accent, marginBottom: 4 }}>
-              🏥 {lang === "ko" ? "한인 의료·병원 안내" : "Korean Medical & Hospital Guide"}
+            <div style={{ fontWeight: 700, fontSize: 17, color: accent, marginBottom: 4 }}>
+              {lang === "ko" ? "한인 의료·병원 안내" : "Korean Medical & Hospital Guide"}
             </div>
-            <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-primary)", lineHeight: 1.5 }}>
+            <div style={{ fontSize: 16, color: "var(--color-text-primary)", lineHeight: 1.5 }}>
               {lang === "ko" ? "한국어 가능 의료기관 · 정신건강 · 응급 연락" : "Korean-speaking clinics · Mental health · Emergency contacts"}
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {medicalItems.map((item, i) => <PlaceCard key={i} {...item} accentColor={accent} />)}
           </div>
-          <div style={{ background: "rgba(248,113,113,0.07)", border: "1px solid rgba(248,113,113,0.18)", borderRadius: 14, padding: "14px 16px", marginTop: 8 }}>
-            <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: accent, marginBottom: 4 }}><EmojiIcon emoji={"⚠"} size={13} /> {lang === "ko" ? "의료 정보 안내" : "Medical Info Note"}</div>
-            <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, lineHeight: 1.7, color: "var(--color-text-secondary)" }}>
+          <div style={{ background: "var(--rose)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--rose-e)", borderRadius: 0, padding: "14px 16px", marginTop: 8 }}>
+            <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 4 }}><EmojiIcon emoji={"⚠"} size={13} /> {lang === "ko" ? "의료 정보 안내" : "Medical Info Note"}</div>
+            <div style={{ fontSize: 16, lineHeight: 1.7, color: "var(--color-text-secondary)" }}>
               {lang === "ko"
                 ? `전화번호·주소는 변경될 수 있습니다. 방문 전 반드시 공식 웹사이트 또는 전화로 확인하세요. 응급 상황 → ${emAll}`
                 : `Phone numbers & addresses may change. Always verify via official website or phone before visiting. Emergency → ${emAll}`}
@@ -23696,14 +23129,14 @@ function HelpScreen({ onHome, initialSub = 0, fromQuickMenu = false }: { onHome?
       )}
 
       {sub === 2 && (
-        <div className="pt-5 px-4 md:px-6 lg:px-8">
+        <div className="pt-5 px-5 min-[900px]:px-10">
           {/* ── 도시 인구·언어·민족 통계 카드 ── */}
           {(() => {
             const demo = getCityDemographics(city.slug, lang);
             return (
-              <div style={{ background: "linear-gradient(135deg, rgba(248,113,113,0.10), rgba(201,162,39,0.08))", border: "1px solid rgba(201,162,39,0.25)", borderRadius: 16, padding: "14px 16px", marginBottom: 16 }}>
-                <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 13, color: "#8A6A12", marginBottom: 10 }}>
-                  📊 {lang === "ko" ? `${city.nameKo} 인구·언어·민족 현황` : `${city.nameEn} — Population & Diversity`}
+              <div style={{ background: "var(--rose)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--rose-e)", borderRadius: 0, padding: "14px 16px", marginBottom: 16 }}>
+                <div style={{ fontWeight: 800, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 10 }}>
+                  {lang === "ko" ? `${city.nameKo} 인구·언어·민족 현황` : `${city.nameEn} — Population & Diversity`}
                 </div>
                 {/* 핵심 지표 3칸 */}
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 8, marginBottom: 10 }}>
@@ -23712,20 +23145,20 @@ function HelpScreen({ onHome, initialSub = 0, fromQuickMenu = false }: { onHome?
                     { label: lang === "ko" ? "한인 인구" : "Korean Pop.", value: demo.koreanPopulation },
                     { label: lang === "ko" ? "한인 비율" : "Korean %", value: demo.koreanPercent },
                   ].map((s, i) => (
-                    <div key={i} style={{ background: "rgba(27,42,74,0.05)", borderRadius: 10, padding: "9px 8px", textAlign: "center" }}>
-                      <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: "var(--color-text-primary)" }}>{s.value}</div>
-                      <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", marginTop: 2 }}>{s.label}</div>
+                    <div key={i} style={{ background: "var(--color-surface-warm)", borderRadius: 0, padding: "9px 8px", textAlign: "center" }}>
+                      <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)" }}>{s.value}</div>
+                      <div style={{ fontSize: 16, color: "var(--color-text-secondary)", marginTop: 2 }}>{s.label}</div>
                     </div>
                   ))}
                 </div>
                 {/* 주요 언어 */}
                 <div style={{ marginBottom: 8 }}>
-                  <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: "var(--color-text-secondary)", marginBottom: 5 }}>
-                    🗣️ {lang === "ko" ? "주요 사용 언어 (순위)" : "Top Languages (by use)"}
+                  <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-secondary)", marginBottom: 5 }}>
+                    {lang === "ko" ? "주요 사용 언어 (순위)" : "Top Languages (by use)"}
                   </div>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
                     {demo.topLanguages.map((l, i) => (
-                      <span key={i} style={{ background: i === 0 ? "rgba(201,162,39,0.25)" : i <= 2 ? "rgba(110,231,183,0.15)" : "rgba(27,42,74,0.07)", border: `1px solid ${i === 0 ? "rgba(201,162,39,0.5)" : "rgba(27,42,74,0.1)"}`, borderRadius: 20, padding: "3px 9px", fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, fontWeight: i <= 2 ? 700 : 400, color: i === 0 ? "#C9A227" : "#1B2A4A" }}>
+                      <span key={i} style={{ background: i === 0 ? "var(--sun)" : i <= 2 ? "var(--mint)" : "var(--color-surface-warm)", border: `1px solid ${i === 0 ? "var(--color-border)" : "var(--color-border)"}`, borderRadius: 0, padding: "3px 9px", fontSize: 16, fontWeight: i <= 2 ? 700 : 400, color: i === 0 ? "var(--color-text-primary)" : "var(--color-text-primary)" }}>
                         {i + 1}. {l}
                       </span>
                     ))}
@@ -23734,12 +23167,12 @@ function HelpScreen({ onHome, initialSub = 0, fromQuickMenu = false }: { onHome?
                 {/* 민족 구성 */}
                 {demo.ethnicComposition.length > 0 && (
                   <div style={{ marginBottom: 8 }}>
-                    <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: "var(--color-text-secondary)", marginBottom: 5 }}>
-                      🌍 {lang === "ko" ? "민족 구성" : "Ethnic Composition"}
+                    <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-secondary)", marginBottom: 5 }}>
+                      {lang === "ko" ? "민족 구성" : "Ethnic Composition"}
                     </div>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
                       {demo.ethnicComposition.map((e, i) => (
-                        <span key={i} style={{ background: "rgba(27,42,74,0.06)", border: "1px solid rgba(27,42,74,0.1)", borderRadius: 6, padding: "3px 8px", fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-primary)" }}>
+                        <span key={i} style={{ background: "var(--color-surface-warm)", border: "1px solid var(--color-border)", borderRadius: 0, padding: "3px 8px", fontSize: 16, color: "var(--color-text-primary)" }}>
                           {e.group} <strong style={{ color: "var(--color-success)" }}>{e.pct}</strong>
                         </span>
                       ))}
@@ -23747,15 +23180,15 @@ function HelpScreen({ onHome, initialSub = 0, fromQuickMenu = false }: { onHome?
                   </div>
                 )}
                 {/* 전략 메모 */}
-                <div style={{ background: "rgba(0,0,0,0.2)", borderRadius: 8, padding: "8px 10px" }}>
-                  <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: "#8A6A12", marginBottom: 3, letterSpacing: "0.5px" }}>
-                    ⚡ {lang === "ko" ? "HebronGuide 전략 메모" : "HebronGuide Strategic Note"}
+                <div style={{ background: "var(--color-border)", borderRadius: 0, padding: "8px 10px" }}>
+                  <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 3 }}>
+                    {lang === "ko" ? "HebronGuide 전략 메모" : "HebronGuide Strategic Note"}
                   </div>
-                  <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, lineHeight: 1.7, color: "var(--color-text-secondary)" }}>
+                  <div style={{ fontSize: 16, lineHeight: 1.7, color: "var(--color-text-secondary)" }}>
                     {lang === "ko" ? demo.strategicNote : demo.strategicNoteEn}
                   </div>
                 </div>
-                <div style={{ marginTop: 6, fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-muted)" }}>
+                <div style={{ marginTop: 6, fontSize: 16, color: "var(--color-text-secondary)" }}>
                   {lang === "ko" ? "출처: US Census ACS 2023 / Stats Canada 2021 / INEGI 2020 (근사치)" : "Sources: US Census ACS 2023 / Stats Canada 2021 / INEGI 2020 (estimates)"}
                 </div>
               </div>
@@ -23766,7 +23199,7 @@ function HelpScreen({ onHome, initialSub = 0, fromQuickMenu = false }: { onHome?
           </div>
           {/* 커뮤니티 탭 — 헤브론 커뮤니티 매칭 서비스 카드 */}
           <HebronServiceCard
-            icon="🤝" color="#8B5CF6" lang={lang}
+            icon="🤝" color="var(--color-primary)" lang={lang}
             titleKo="헤브론 커넥트 — 친구·멘토·동행 파트너 매칭"
             titleEn="Hebron Connect — Friend, Mentor & Prayer Partner Matching"
             descKo="교인 검증 프로필로 81개 도시 한인 연결. 친구·멘토·기도·비즈니스 파트너 찾기."
@@ -23774,19 +23207,19 @@ function HelpScreen({ onHome, initialSub = 0, fromQuickMenu = false }: { onHome?
           />
           {/* 211 팁 박스 */}
           <a href="tel:211" style={{ display: "block", marginTop: 16, textDecoration: "none" }}>
-            <div style={{ background: "linear-gradient(135deg, rgba(248,113,113,0.15), rgba(251,146,60,0.1))", border: "1px solid rgba(248,113,113,0.35)", borderRadius: 14, padding: "14px 16px", cursor: "pointer", transition: "background 0.15s" }}
-              onMouseEnter={e => (e.currentTarget.style.background = "linear-gradient(135deg,rgba(248,113,113,0.22),rgba(251,146,60,0.16))")}
-              onMouseLeave={e => (e.currentTarget.style.background = "linear-gradient(135deg,rgba(248,113,113,0.15),rgba(251,146,60,0.1))")}>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 13, color: accent, marginBottom: 4 }}>
-                📞 {lang === "ko" ? "211 서비스 — 무료 생활 서비스 연결" : "211 Service — Free Resource Connection"}
+            <div style={{ background: "var(--rose)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--rose-e)", borderRadius: 0, padding: "14px 16px", cursor: "pointer", transition: "background 0.15s" }}
+              onMouseEnter={e => (e.currentTarget.style.background = "var(--rose)")}
+              onMouseLeave={e => (e.currentTarget.style.background = "var(--rose)")}>
+              <div style={{ fontWeight: 800, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 4 }}>
+                {lang === "ko" ? "211 서비스 — 무료 생활 서비스 연결" : "211 Service — Free Resource Connection"}
               </div>
-              <div style={{ fontFamily: "'Pretendard Variable',sans-serif", fontSize: 12, lineHeight: 1.7, color: "var(--color-text-primary)" }}>
+              <div style={{ fontSize: 16, lineHeight: 1.7, color: "var(--color-text-primary)" }}>
                 {lang === "ko"
                   ? "생활·의료·주거·법률 무료 서비스를 한 번에 연결해드립니다. 한국어 통역 가능. 지금 바로 전화하세요 → 211"
                   : "Connects to ALL free services — food, medical, housing, legal. Korean interpreter available. Call 211 now."}
               </div>
-              <div style={{ marginTop: 8, fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: accent }}>
-                📱 {lang === "ko" ? "탭하면 전화 연결 →" : "Tap to call →"} <span style={{ fontSize: 16 }}>211</span>
+              <div style={{ marginTop: 8, fontWeight: 700, fontSize: 17, textDecoration: "underline", textUnderlineOffset: 5 }}>
+                {lang === "ko" ? "탭하면 전화 연결" : "Tap to call"} <span style={{ fontSize: 18 }}>211</span>
               </div>
             </div>
           </a>
@@ -23794,13 +23227,13 @@ function HelpScreen({ onHome, initialSub = 0, fromQuickMenu = false }: { onHome?
       )}
 
       {sub === 3 && (
-        <div className="pt-5 px-4 md:px-6 lg:px-8">
+        <div className="pt-5 px-5 min-[900px]:px-10">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {usefulLinks.map((item, i) => <PlaceCard key={i} {...item} accentColor={accent} />)}
           </div>
-          <div style={{ background: "rgba(248,113,113,0.07)", border: "1px solid rgba(248,113,113,0.18)", borderRadius: 14, padding: "14px 16px", marginTop: 8 }}>
-            <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: accent, marginBottom: 4 }}>ℹ️ {lang === "ko" ? "안내" : "Note"}</div>
-            <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, lineHeight: 1.7, color: "var(--color-text-secondary)" }}>
+          <div style={{ background: "var(--rose)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--rose-e)", borderRadius: 0, padding: "14px 16px", marginTop: 8 }}>
+            <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 4 }}>ℹ️ {lang === "ko" ? "안내" : "Note"}</div>
+            <div style={{ fontSize: 16, lineHeight: 1.7, color: "var(--color-text-secondary)" }}>
               {lang === "ko"
                 ? "이 가이드의 정보는 참고용입니다. 중요한 결정 전 반드시 전문가(변호사·의사·회계사)와 상담하세요."
                 : "Information in this guide is for reference only. Always consult a professional (attorney, doctor, accountant) before important decisions."}
@@ -23810,18 +23243,18 @@ function HelpScreen({ onHome, initialSub = 0, fromQuickMenu = false }: { onHome?
       )}
 
       {sub === 4 && (
-        <div className="pt-5 px-4 md:px-6 lg:px-8">
+        <div className="pt-5 px-5 min-[900px]:px-10">
           <div style={{ marginBottom: 12 }}>
-            <div style={{ fontFamily: "'Pretendard Variable',sans-serif", fontWeight: 700, fontSize: 13, color: accent, marginBottom: 4 }}>
-              📋 {lang === "ko" ? "한인 이민자가 모르는 미국 무료 자원" : "Free American Resources Korean Immigrants Often Don't Know"}
+            <div style={{ fontWeight: 700, fontSize: 17, color: accent, marginBottom: 4 }}>
+              {lang === "ko" ? "한인 이민자가 모르는 미국 무료 자원" : "Free American Resources Korean Immigrants Often Don't Know"}
             </div>
-            <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-primary)", lineHeight: 1.5 }}>
+            <div style={{ fontSize: 16, color: "var(--color-text-primary)", lineHeight: 1.5 }}>
               {lang === "ko" ? "미국 주류 사회의 검증된 무료·저비용 서비스 모음. 한국어 통역 가능한 곳 우선 표시" : "Verified free & low-cost mainstream American services. Korean interpreter availability noted"}
             </div>
           </div>
 
-          <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: "var(--color-text-muted)", marginBottom: 8, marginTop: 4, letterSpacing: "0.05em" }}>
-            🍎 {lang === "ko" ? "식품 지원" : "FOOD ASSISTANCE"}
+          <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-muted)", marginBottom: 8, marginTop: 4 }}>
+            {lang === "ko" ? "식품 지원" : "FOOD ASSISTANCE"}
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3" style={{ marginBottom: 16 }}>
             <PlaceCard emoji="🌾" name={lang === "ko" ? "노스웨스트 하비스트 검증됨" : "Northwest Harvest Verified"} nameEn={lang === "ko" ? "무료 푸드뱅크 네트워크" : "Free Food Bank Network"} desc={lang === "ko" ? "워싱턴주 전역 무료 푸드뱅크 네트워크. 📞 1-800-722-6924 | 🔗 northwestharvest.org" : "Free food bank network across Washington State. 📞 1-800-722-6924 | 🔗 northwestharvest.org"} tags={lang === "ko" ? ["푸드뱅크", "무료", "식품"] : ["Food Bank", "Free", "Food"]} accentColor={accent} />
@@ -23829,30 +23262,30 @@ function HelpScreen({ onHome, initialSub = 0, fromQuickMenu = false }: { onHome?
             <PlaceCard emoji="📞" name={lang === "ko" ? "킹카운티 2-1-1 검증됨" : "King County 2-1-1 Verified"} nameEn={lang === "ko" ? "무료 서비스 연결 핫라인" : "Free Services Hotline"} desc={lang === "ko" ? "전화 211 — 식품·의료·주거·법률 무료 서비스 즉시 연결. 한국어 통역 가능" : "Dial 211 — connects to all free services (food, medical, housing, legal). Korean interpreter available"} tags={lang === "ko" ? ["211", "무료연결", "한국어"] : ["211", "Free", "Korean"]} accentColor={accent} />
           </div>
 
-          <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: "var(--color-text-muted)", marginBottom: 8, letterSpacing: "0.05em" }}>
-            ⚖️ {lang === "ko" ? "법률 지원" : "LEGAL AID"}
+          <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-muted)", marginBottom: 8 }}>
+            {lang === "ko" ? "법률 지원" : "LEGAL AID"}
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3" style={{ marginBottom: 16 }}>
             <PlaceCard emoji="⚖️" name={lang === "ko" ? "노스웨스트 저스티스 프로젝트 검증됨" : "Northwest Justice Project Verified"} nameEn={lang === "ko" ? "무료 법률 지원" : "Free Legal Help"} desc={lang === "ko" ? "이민·고용·주거 무료 법률 지원. 📞 1-888-201-1014 | 🔗 nwjustice.org" : "Free immigration, employment & housing legal help. 📞 1-888-201-1014 | 🔗 nwjustice.org"} tags={lang === "ko" ? ["이민법률", "무료", "주거"] : ["Immigration", "Free", "Housing"]} accentColor={accent} />
             <PlaceCard emoji="🏛️" name={lang === "ko" ? "KCBA 프로보노 검증됨" : "KCBA Pro Bono Verified"} nameEn={lang === "ko" ? "무료 법률 상담" : "Free Legal Consultations"} desc={lang === "ko" ? "킹카운티 변호사협회 무료 법률 상담. 📞 206-267-7100" : "King County Bar Association free legal consultations. 📞 206-267-7100"} tags={lang === "ko" ? ["변호사", "무료", "상담"] : ["Attorney", "Free", "Consult"]} accentColor={accent} />
           </div>
 
-          <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: "var(--color-text-muted)", marginBottom: 8, letterSpacing: "0.05em" }}>
-            💰 {lang === "ko" ? "세금·재정 지원" : "TAX & FINANCIAL ASSISTANCE"}
+          <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-muted)", marginBottom: 8 }}>
+            {lang === "ko" ? "세금·재정 지원" : "TAX & FINANCIAL ASSISTANCE"}
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3" style={{ marginBottom: 16 }}>
             <PlaceCard emoji="🧾" name={lang === "ko" ? "VITA 무료 세금 신고 검증됨" : "VITA Free Tax Filing Verified"} nameEn={lang === "ko" ? "자원봉사 세금 지원 프로그램" : "Volunteer Income Tax Assistance"} desc={lang === "ko" ? "1월~4월 무료 세금 신고 서비스. 한인 이민자 대부분 모름! 🔗 vitataxhelp.org" : "Free tax filing Jan–April. Most Korean immigrants don't know about this! 🔗 vitataxhelp.org"} tags={lang === "ko" ? ["무료세금", "1~4월", "중요"] : ["Free Tax", "Jan-Apr", "Important"]} accentColor={accent} />
           </div>
 
-          <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: "var(--color-text-muted)", marginBottom: 8, letterSpacing: "0.05em" }}>
-            🏠 {lang === "ko" ? "주거 지원" : "HOUSING ASSISTANCE"}
+          <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-muted)", marginBottom: 8 }}>
+            {lang === "ko" ? "주거 지원" : "HOUSING ASSISTANCE"}
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3" style={{ marginBottom: 16 }}>
             <PlaceCard emoji="🏠" name={lang === "ko" ? "킹카운티 주거청 검증됨" : "King County Housing Authority Verified"} nameEn={lang === "ko" ? "저렴한 공공주거" : "Affordable Public Housing"} desc={lang === "ko" ? "저렴한 주거 대기자 명단 신청. 📞 206-574-1100 | 🔗 kcha.org" : "Affordable housing waiting list applications. 📞 206-574-1100 | 🔗 kcha.org"} tags={lang === "ko" ? ["공공주거", "대기자", "저렴"] : ["Public Housing", "Waitlist", "Affordable"]} accentColor={accent} />
           </div>
 
-          <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: "var(--color-text-muted)", marginBottom: 8, letterSpacing: "0.05em" }}>
-            🚌 {lang === "ko" ? "대중교통" : "TRANSPORTATION"}
+          <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-muted)", marginBottom: 8 }}>
+            {lang === "ko" ? "대중교통" : "TRANSPORTATION"}
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3" style={{ marginBottom: 16 }}>
             <PlaceCard emoji="🚌" name={lang === "ko" ? "킹카운티 메트로 검증됨" : "King County Metro Verified"} nameEn={lang === "ko" ? "시애틀 버스 시스템" : "Seattle Bus System"} desc={lang === "ko" ? "시애틀 광역 버스 시스템. 📞 206-553-3000 | 🔗 kingcounty.gov/metro" : "Seattle regional bus system. 📞 206-553-3000 | 🔗 kingcounty.gov/metro"} tags={lang === "ko" ? ["버스", "대중교통", "시애틀"] : ["Bus", "Transit", "Seattle"]} accentColor={accent} />
@@ -23860,31 +23293,31 @@ function HelpScreen({ onHome, initialSub = 0, fromQuickMenu = false }: { onHome?
           </div>
 
           <a href="tel:211" style={{ display: "block", marginTop: 8, textDecoration: "none" }}>
-            <div style={{ background: "linear-gradient(135deg, rgba(248,113,113,0.15), rgba(251,146,60,0.1))", border: "2px solid rgba(248,113,113,0.4)", borderRadius: 14, padding: "16px 18px", cursor: "pointer", transition: "background 0.15s" }}
-              onMouseEnter={e => (e.currentTarget.style.background = "linear-gradient(135deg,rgba(248,113,113,0.22),rgba(251,146,60,0.16))")}
-              onMouseLeave={e => (e.currentTarget.style.background = "linear-gradient(135deg,rgba(248,113,113,0.15),rgba(251,146,60,0.1))")}>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: accent, marginBottom: 6 }}>
-                📞 {lang === "ko" ? "211 — 모든 무료 서비스를 한 번에" : "211 — Connect to All Free Services"}
+            <div style={{ background: "var(--rose)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--rose-e)", borderRadius: 0, padding: "16px 18px", cursor: "pointer", transition: "background 0.15s" }}
+              onMouseEnter={e => (e.currentTarget.style.background = "var(--rose)")}
+              onMouseLeave={e => (e.currentTarget.style.background = "var(--rose)")}>
+              <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", marginBottom: 6 }}>
+                {lang === "ko" ? "211 — 모든 무료 서비스를 한 번에" : "211 — Connect to All Free Services"}
               </div>
-              <div style={{ fontFamily: "'Pretendard Variable',sans-serif", fontSize: 12, lineHeight: 1.7, color: "var(--color-text-primary)" }}>
+              <div style={{ fontSize: 16, lineHeight: 1.7, color: "var(--color-text-primary)" }}>
                 {lang === "ko"
                   ? "생활·의료·주거·법률 무료 연결 서비스. 한국어 통역 가능. 지금 바로 전화하세요"
                   : "Connects to free food, medical, housing & legal services. Korean interpreter available. Call now."}
               </div>
               <div style={{ marginTop: 10, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                <div style={{ background: accent, borderRadius: 8, padding: "5px 14px", fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 13, color: "#0d1117" }}>
+                <div style={{ background: accent, borderRadius: 0, padding: "5px 14px", fontWeight: 800, fontSize: 17, color: "var(--color-text-inverse)" }}>
                   {lang === "ko" ? "📱 211 전화하기" : "📱 Call 211"}
                 </div>
-                <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-primary)" }}>
+                <span style={{ fontSize: 16, color: "var(--color-text-primary)" }}>
                   {lang === "ko" ? "검증됨 · 한국어 통역 가능" : "Verified · Korean interpreter available"}
                 </span>
               </div>
             </div>
           </a>
 
-          <div style={{ background: "rgba(248,113,113,0.07)", border: "1px solid rgba(248,113,113,0.18)", borderRadius: 14, padding: "14px 16px", marginTop: 12 }}>
-            <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: accent, marginBottom: 4 }}><EmojiIcon emoji={"💡"} size={13} /> {lang === "ko" ? "이 자원들을 모르셨나요?" : "Did You Know These Resources Existed?"}</div>
-            <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, lineHeight: 1.8, color: "var(--color-text-secondary)" }}>
+          <div style={{ background: "var(--rose)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--rose-e)", borderRadius: 0, padding: "14px 16px", marginTop: 12 }}>
+            <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 4 }}><EmojiIcon emoji={"💡"} size={13} /> {lang === "ko" ? "이 자원들을 모르셨나요?" : "Did You Know These Resources Existed?"}</div>
+            <div style={{ fontSize: 16, lineHeight: 1.8, color: "var(--color-text-secondary)" }}>
               {lang === "ko"
                 ? "• VITA 무료 세금 신고 — 매년 수백 달러 절약 가능\n• 211 서비스 — 한 번의 전화로 모든 지원 연결\n• 무료 클리닉 — 보험 없어도 의료 서비스 이용 가능\n• NW 저스티스 — 이민 법률 무료 상담 가능"
                 : "• VITA free tax filing — save hundreds of dollars each year\n• 211 service — one call connects to all free resources\n• Free Clinic — medical care even without insurance\n• NW Justice — free immigration legal consultations"}
@@ -23895,7 +23328,7 @@ function HelpScreen({ onHome, initialSub = 0, fromQuickMenu = false }: { onHome?
 
       {/* ── ⚖️ 법률 탭 (index 5) — 도시별 분리 ── */}
       {sub === 5 && (
-        <div className="pt-5 px-4 md:px-6 lg:px-8">
+        <div className="pt-5 px-5 min-[900px]:px-10">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {((): Array<{emoji:string;name:string;desc:string;tags:string[]}> => {
               const ko = lang === "ko";
@@ -24116,9 +23549,9 @@ function HelpScreen({ onHome, initialSub = 0, fromQuickMenu = false }: { onHome?
               return universal;
             })().map((item, i) => <PlaceCard key={i} {...item} accentColor={accent} />)}
           </div>
-          <div style={{ background: "rgba(248,113,113,0.07)", border: "1px solid rgba(248,113,113,0.2)", borderRadius: 14, padding: "14px 16px", marginTop: 12 }}>
-            <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: accent, marginBottom: 4 }}><EmojiIcon emoji={"⚖"} size={13} /> {lang === "ko" ? "법률 도움 받는 첫 단계" : "First Step to Get Legal Help"}</div>
-            <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, lineHeight: 1.8, color: "var(--color-text-secondary)" }}>
+          <div style={{ background: "var(--rose)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--rose-e)", borderRadius: 0, padding: "14px 16px", marginTop: 12 }}>
+            <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 4 }}><EmojiIcon emoji={"⚖"} size={13} /> {lang === "ko" ? "법률 도움 받는 첫 단계" : "First Step to Get Legal Help"}</div>
+            <div style={{ fontSize: 16, lineHeight: 1.8, color: "var(--color-text-secondary)" }}>
               {lang === "ko"
                 ? `1. 이민 긴급 → 위 무료 법률 기관 전화\n2. 한국어 통역 필요 → Language Line: 800-752-6096\n3. 이민 사기 신고 → FTC: reportfraud.ftc.gov\n4. 멕시코 거주 → 한국 대사관: 55-5202-9866\n5. 캐나다 거주 → Legal Aid 해당 주 연락`
                 : `1. Immigration emergency → call free legal org above\n2. Korean interpreter needed → Language Line: 800-752-6096\n3. Report immigration fraud → FTC: reportfraud.ftc.gov\n4. Mexico residents → Korean Embassy: 55-5202-9866\n5. Canada residents → contact provincial Legal Aid`}
@@ -24129,12 +23562,12 @@ function HelpScreen({ onHome, initialSub = 0, fromQuickMenu = false }: { onHome?
 
       {/* ── 🇺🇸 Korean American / Korean Diaspora 탭 (index 6) — 도시별 분리 ── */}
       {sub === 6 && (
-        <div className="pt-5 px-4 md:px-6 lg:px-8">
-          <div style={{ background: "linear-gradient(135deg, rgba(59,130,246,0.12), rgba(239,68,68,0.08))", border: "1px solid rgba(59,130,246,0.2)", borderRadius: 16, padding: "16px 18px", marginBottom: 16 }}>
-            <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 15, color: "var(--color-text-primary)", marginBottom: 6 }}>
+        <div className="pt-5 px-5 min-[900px]:px-10">
+          <div style={{ background: "var(--sky)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sky-e)", borderRadius: 0, padding: "16px 18px", marginBottom: 16 }}>
+            <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", marginBottom: 6 }}>
               {city.slug === "toronto" || city.slug === "vancouver" ? "🍁" : city.slug === "mexicocity" || city.slug === "guadalajara" || city.slug === "monterrey" ? "🇲🇽" : "🇺🇸"} {lang === "ko" ? `${city.nameKo} 한인으로 살기` : `Living as a Korean in ${city.nameEn}`}
             </div>
-            <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, lineHeight: 1.7, color: "var(--color-text-secondary)" }}>
+            <div style={{ fontSize: 16, lineHeight: 1.7, color: "var(--color-text-secondary)" }}>
               {lang === "ko" ? `이민자를 넘어 ${city.nameKo} 사회의 당당한 구성원으로. 투표권·공공자원·지역사회 참여로 더 강한 한인 커뮤니티를 만들어 갑니다.` : `Beyond being immigrants — becoming full participants in ${city.nameEn} society. Civic engagement, public resources & community build a stronger Korean diaspora.`}
             </div>
           </div>
@@ -24238,36 +23671,34 @@ function HelpScreen({ onHome, initialSub = 0, fromQuickMenu = false }: { onHome?
             onClick={() => setShowAllTabs(true)}
             style={{
               width: "100%",
-              background: "rgba(248,113,113,0.07)",
-              border: "1px solid rgba(248,113,113,0.22)",
-              borderRadius: 14,
+              background: "var(--rose)",
+              border: "1px solid var(--rose-e)",
+              borderRadius: 12,
               padding: "13px 18px",
               cursor: "pointer",
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              fontFamily: "Geist,Pretendard Variable,sans-serif",
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <Search size={17} strokeWidth={2} />
               <div style={{ textAlign: "left" }}>
-                <div style={{ fontWeight: 800, fontSize: 13, color: "#B91C1C" }}>
+                <div style={{ fontWeight: 800, fontSize: 19 }}>
                   {lang === "ko" ? "다른 도움도 필요하세요?" : "Need other help?"}
                 </div>
-                <div style={{ fontSize: 12, color: "rgba(248,113,113,0.6)", marginTop: 1 }}>
+                <div style={{ fontSize: 16, marginTop: 1 }}>
                   {lang === "ko"
                     ? `긴급연락 · 커뮤니티 · 무료자원 · 법률 · ${DIASPORA_IDENTITY[city.slug]?.ko ?? "동포 여정"}`
                     : `Emergency · Community · Free Resources · Legal · ${DIASPORA_IDENTITY[city.slug]?.en ?? "Journey"}`}
                 </div>
               </div>
             </div>
-            <span aria-hidden="true" style={{ fontSize: 16, color: "#B91C1C", fontWeight: 700 }}>→</span>
           </button>
         </div>
       )}
 
-      <div style={{ padding: "0 16px" }}>
+      <div className="px-5 min-[900px]:px-10">
         <CommunitySection category="help" citySlug={city.slug} lang={lang} />
       </div>
     </div>
@@ -24849,7 +24280,7 @@ function JobsScreen({ onHome }: { onHome?: () => void }) {
   const tabs = lang === "ko"
     ? ["빅테크", "의료·항공", "자영업", "비자·네트워크"]
     : ["Big Tech", "Healthcare & Aerospace", "Small Biz", "Visa & Network"];
-  const accent = "#B45309";
+  const accent = "var(--color-primary)";
 
   const defaultJobs = [
     { emoji: "☁️", name: "Amazon", nameEn: "Amazon — Largest Seattle Employer",
@@ -24912,62 +24343,59 @@ function JobsScreen({ onHome }: { onHome?: () => void }) {
   const content = subData[sub];
 
   return (
-    <div style={{ paddingBottom: 96 }}>
+    <div style={{ paddingBottom: 32 }}>
       <BackToHomeButton onHome={onHome} lang={lang} />
       <ScreenHeader emoji="💼" titleKo="취업 가이드" titleEn="Jobs & Career"
         descKo={`${useCityConfig().nameKo} — 취업·창업·비자 가이드`}
         descEn={`Complete guide to jobs, business & visas for Koreans in ${useCityConfig().nameEn}`}
         accentColor={accent} />
       <SubTabBar tabs={tabs} active={sub} onChange={setSub} accentColor={accent} />
-      <div className="pt-5 px-4 md:px-6 lg:px-8">
+      <div className="pt-5 px-5 min-[900px]:px-10">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {content.map((item, i) => <PlaceCard key={i} {...item}
                 name={lang === "ko" ? item.name : (item.nameEn || item.name)}
                 nameEn={lang === "ko" ? item.nameEn : undefined} accentColor={accent} />)}
         </div>
-        <div style={{ background: "rgba(251,191,36,0.08)", border: "1px solid rgba(251,191,36,0.2)", borderRadius: 14, padding: "14px 16px", marginTop: 8 }}>
-          <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: accent, marginBottom: 10 }}>
-            💼 {lang === "ko" ? "취업 바로 연결" : "Job Resources"}
+        <div style={{ background: "var(--sun)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sun-e)", borderRadius: 0, padding: "14px 16px", marginTop: 8 }}>
+          <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 10 }}>
+            {lang === "ko" ? "취업 바로 연결" : "Job Resources"}
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
             {/* 시애틀 전용: 카카오챗 + WorkSource WA */}
             {city.slug === "seattle" && (<>
             <a href="https://open.kakao.com/o/search/%EC%8B%9C%EC%95%A0%ED%8B%80%ED%95%9C%EC%9D%B8" target="_blank" rel="noopener noreferrer"
-              style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none", background: "rgba(27,42,74,0.06)", borderRadius: 10, padding: "9px 12px", border: "1px solid rgba(251,191,36,0.2)" }}>
+              style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none", background: "var(--color-surface-warm)", borderRadius: 12, padding: "9px 12px", border: "1px solid var(--color-border)" }}>
               <MessageCircle size={14} strokeWidth={2} />
               <div style={{ flex: 1 }}>
-                <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: "var(--color-text-primary)" }}>
+                <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)" }}>
                   {lang === "ko" ? "카카오오픈채팅 '시애틀한인'" : "KakaoTalk '시애틀한인'"}
                 </div>
-                <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginTop: 1 }}>{lang === "ko" ? "취업 정보·추천 실시간 공유" : "Live job info & referrals"}</div>
+                <div style={{ fontSize: 16, color: "var(--color-text-secondary)", marginTop: 1 }}>{lang === "ko" ? "취업 정보·추천 실시간 공유" : "Live job info & referrals"}</div>
               </div>
-              <span aria-hidden="true" style={{ color: accent, fontSize: 14 }}>→</span>
             </a>
             <a href="https://worksourcewa.com/" target="_blank" rel="noopener noreferrer"
-              style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none", background: "rgba(27,42,74,0.06)", borderRadius: 10, padding: "9px 12px", border: "1px solid rgba(251,191,36,0.2)" }}>
+              style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none", background: "var(--color-surface-warm)", borderRadius: 12, padding: "9px 12px", border: "1px solid var(--color-border)" }}>
               <EmojiIcon emoji={"🏢"} size={14} />
               <div style={{ flex: 1 }}>
-                <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: "var(--color-text-primary)" }}>WorkSource WA</div>
-                <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginTop: 1 }}>{lang === "ko" ? "무료 이력서·면접 코칭" : "Free resume & interview coaching"}</div>
+                <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)" }}>WorkSource WA</div>
+                <div style={{ fontSize: 16, color: "var(--color-text-secondary)", marginTop: 1 }}>{lang === "ko" ? "무료 이력서·면접 코칭" : "Free resume & interview coaching"}</div>
               </div>
-              <span aria-hidden="true" style={{ color: accent, fontSize: 14 }}>→</span>
             </a>
             </>)}
             {/* 전 도시 공통: LinkedIn + Indeed */}
             <a href={`https://www.linkedin.com/jobs/search/?keywords=Korean&location=${encodeURIComponent(city.nameEn)}`} target="_blank" rel="noopener noreferrer"
-              style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none", background: "rgba(27,42,74,0.06)", borderRadius: 10, padding: "9px 12px", border: "1px solid rgba(251,191,36,0.2)" }}>
+              style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none", background: "var(--color-surface-warm)", borderRadius: 12, padding: "9px 12px", border: "1px solid var(--color-border)" }}>
               <Briefcase size={14} strokeWidth={2} />
               <div style={{ flex: 1 }}>
-                <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: "var(--color-text-primary)" }}>LinkedIn Jobs — {city.nameEn}</div>
-                <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginTop: 1 }}>{lang === "ko" ? `${city.nameKo} 한인 취업 공고` : `${city.nameEn} Korean job listings`}</div>
+                <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)" }}>LinkedIn Jobs — {city.nameEn}</div>
+                <div style={{ fontSize: 16, color: "var(--color-text-secondary)", marginTop: 1 }}>{lang === "ko" ? `${city.nameKo} 한인 취업 공고` : `${city.nameEn} Korean job listings`}</div>
               </div>
-              <span aria-hidden="true" style={{ color: accent, fontSize: 14 }}>→</span>
             </a>
           </div>
         </div>
       </div>
 
-      <div style={{ padding: "0 16px" }}>
+      <div className="px-5 min-[900px]:px-10">
         <CommunitySection category="job" citySlug={city.slug} lang={lang} />
       </div>
     </div>
@@ -26058,7 +25486,7 @@ function EducationScreen({ onHome, initialSub = 0 }: { onHome?: () => void; init
   const tabs = lang === "ko"
     ? ["🏫 학군 순위", "🏛️ 지역 CC", "🎓 4년제 대학", "📝 대입 준비", "📚 학원·ESL", "🇰🇷 한국학교"]
     : ["🏫 School Districts", "🏛️ Community Colleges", "🎓 Universities", "📝 Admissions", "📚 Tutoring & ESL", "🇰🇷 Korean School"];
-  const accent = "#7C3AED";
+  const accent = "var(--color-primary)";
 
   /* ── Tab 0: 학군 순위 — 도시별 자동 적용 ── */
   const cityDistricts = getCityDistrictData(city.slug, lang);
@@ -26263,31 +25691,31 @@ function EducationScreen({ onHome, initialSub = 0 }: { onHome?: () => void; init
   const tip = tips[sub];
 
   return (
-    <div style={{ paddingBottom: 96 }}>
+    <div style={{ paddingBottom: 32 }}>
       <BackToHomeButton onHome={onHome} lang={lang} />
       <ScreenHeader emoji="🎓" titleKo="교육 가이드" titleEn="Education Guide"
         descKo={`${useCityConfig().nameKo} 광역권 — 학군·CC·대학·대입 완전 가이드`}
         descEn={`Greater ${useCityConfig().nameEn} — School districts, CC, universities & admissions`}
         accentColor={accent} />
       <SubTabBar tabs={tabs} active={sub} onChange={setSub} accentColor={accent} />
-      <div className="pt-5 px-4 md:px-6 lg:px-8">
+      <div className="pt-5 px-5 min-[900px]:px-10">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {content.map((item, i) => <PlaceCard key={i} {...item}
                 name={lang === "ko" ? item.name : (item.nameEn || item.name)}
                 nameEn={lang === "ko" ? item.nameEn : undefined} accentColor={accent} />)}
         </div>
-        <div style={{ background: "rgba(167,139,250,0.08)", border: "1px solid rgba(167,139,250,0.2)", borderRadius: 14, padding: "14px 16px", marginTop: 8 }}>
-          <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: accent, marginBottom: 4 }}>
+        <div style={{ background: "var(--sky)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sky-e)", borderRadius: 0, padding: "14px 16px", marginTop: 8 }}>
+          <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 4 }}>
             {tip.icon} {lang === "ko" ? "꼭 알아야 할 팁" : "Key Tip"}
           </div>
-          <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, lineHeight: 1.7, color: "var(--color-text-secondary)", whiteSpace: "pre-line" }}>
+          <div style={{ fontSize: 16, lineHeight: 1.7, color: "var(--color-text-secondary)", whiteSpace: "pre-line" }}>
             {lang === "ko" ? tip.ko : tip.en}
           </div>
         </div>
         {/* 교육 탭 — 헤브론 튜터 서비스 카드 */}
         <div style={{ padding: "0 16px 8px" }}>
           <HebronServiceCard
-            icon="📚" color="#8B5CF6" lang={lang}
+            icon="📚" color="var(--color-primary)" lang={lang}
             titleKo="헤브론 튜터 — 한인 선배가 직접 가르칩니다"
             titleEn="Hebron Tutor — Learn from Korean Community Mentors"
             descKo="수학·SAT·AP·한국어 과외. 꼼꼼히 확인된 한인 튜터. 온라인으로 81개+ 도시 가능."
@@ -26296,7 +25724,7 @@ function EducationScreen({ onHome, initialSub = 0 }: { onHome?: () => void; init
         </div>
       </div>
 
-      <div style={{ padding: "0 16px" }}>
+      <div className="px-5 min-[900px]:px-10">
         <CommunitySection category="edu" citySlug={city.slug} lang={lang} />
       </div>
     </div>
@@ -26974,7 +26402,7 @@ function CostScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initialSu
   const tabs = lang === "ko"
     ? ["렌트·주거", "생활비", "교통·통신", "💡 알뜰생활", "📋 세금신고"]
     : ["Rent & Housing", "Monthly Costs", "Transport & Phone", "💡 Smart Living", "📋 Tax Filing"];
-  const accent = "#047857";
+  const accent = "var(--color-primary)";
 
   const { rentHousing, taxLiving, transportPhone } = getCityCostData(city.slug, lang);
 
@@ -27063,13 +26491,13 @@ function CostScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initialSu
   const h = costHeaders[sub] ?? costHeaders[0];
 
   return (
-    <div style={{ paddingBottom: 96 }}>
+    <div style={{ paddingBottom: 32 }}>
       <BackToHomeButton onHome={onHome} lang={lang} />
       <ScreenHeader emoji={h.emoji} titleKo={h.titleKo} titleEn={h.titleEn}
         descKo={h.descKo} descEn={h.descEn}
         accentColor={accent} />
       <SubTabBar tabs={tabs} active={sub} onChange={setSub} accentColor={accent} />
-      <div className="pt-5 px-4 md:px-6 lg:px-8">
+      <div className="pt-5 px-5 min-[900px]:px-10">
         {sub !== 3 && sub !== 4 ? (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -27077,11 +26505,11 @@ function CostScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initialSu
                 name={lang === "ko" ? item.name : (item.nameEn || item.name)}
                 nameEn={lang === "ko" ? item.nameEn : undefined} accentColor={accent} />)}
             </div>
-            <div style={{ background: "rgba(52,211,153,0.08)", border: "1px solid rgba(52,211,153,0.2)", borderRadius: 14, padding: "14px 16px", marginTop: 8 }}>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: accent, marginBottom: 4 }}>
-                💰 {lang === "ko" ? "비용 절약 팁" : "Cost-saving Tip"}
+            <div style={{ background: "var(--mint)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--mint-e)", borderRadius: 0, padding: "14px 16px", marginTop: 8 }}>
+              <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 4 }}>
+                {lang === "ko" ? "비용 절약 팁" : "Cost-saving Tip"}
               </div>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, lineHeight: 1.7, color: "var(--color-text-secondary)" }}>
+              <div style={{ fontSize: 16, lineHeight: 1.7, color: "var(--color-text-secondary)" }}>
                 {lang === "ko"
                   ? isSeattle
                     ? "워싱턴주는 소득세가 없어서 같은 연봉이라도 캘리포니아(13.3%)나 오리건(9.9%)보다 실수령액이 훨씬 높습니다. 린우드 거주 시 Link Light Rail로 시애틀 통근이 가능해 교통비도 절약됩니다."
@@ -27107,28 +26535,28 @@ function CostScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initialSu
         ) : sub === 3 ? (
           <>
             {/* ── 섹션 1: 알뜰 쇼핑 마트 ── */}
-            <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 12, color: accent, letterSpacing: "0.5px", marginBottom: 10, display: "flex", alignItems: "center", gap: 6 }}>
-              🛒 {lang === "ko" ? "알뜰 쇼핑 마트" : "Smart Shopping Markets"}
+            <div style={{ fontWeight: 800, fontSize: 17, color: accent, marginBottom: 10, display: "flex", alignItems: "center", gap: 6 }}>
+              {lang === "ko" ? "알뜰 쇼핑 마트" : "Smart Shopping Markets"}
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3" style={{ marginBottom: 20 }}>
               {smartShoppingMarkets.map((item, i) => <PlaceCard key={i} {...item} accentColor={accent} />)}
             </div>
 
             {/* ── 섹션 2: 타민족 인기 맛집 ── */}
-            <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 12, color: accent, letterSpacing: "0.5px", marginBottom: 10, display: "flex", alignItems: "center", gap: 6 }}>
-              🌍 {lang === "ko" ? "타민족 인기 맛집" : "Popular Ethnic Eateries"}
+            <div style={{ fontWeight: 800, fontSize: 17, color: accent, marginBottom: 10, display: "flex", alignItems: "center", gap: 6 }}>
+              {lang === "ko" ? "타민족 인기 맛집" : "Popular Ethnic Eateries"}
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3" style={{ marginBottom: 20 }}>
               {ethnicEateries.map((item, i) => <PlaceCard key={i} {...item} accentColor={accent} />)}
             </div>
 
             {/* ── 섹션 3: 절약 앱 & 무료자원 ── */}
-            <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 12, color: accent, letterSpacing: "0.5px", marginBottom: 10, display: "flex", alignItems: "center", gap: 6 }}>
-              📱 {lang === "ko" ? "절약 앱 & 무료자원" : "Money-Saving Apps & Free Resources"}
+            <div style={{ fontWeight: 800, fontSize: 17, color: accent, marginBottom: 10, display: "flex", alignItems: "center", gap: 6 }}>
+              {lang === "ko" ? "절약 앱 & 무료자원" : "Money-Saving Apps & Free Resources"}
             </div>
-            <div style={{ background: "rgba(52,211,153,0.08)", border: "1px solid rgba(52,211,153,0.2)", borderRadius: 14, padding: "14px 16px", marginBottom: 12 }}>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: accent, marginBottom: 8 }}>
-                📱 {lang === "ko" ? "돈 절약 앱" : "Apps to Save Money"}
+            <div style={{ background: "var(--mint)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--mint-e)", borderRadius: 0, padding: "14px 16px", marginBottom: 12 }}>
+              <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 8 }}>
+                {lang === "ko" ? "돈 절약 앱" : "Apps to Save Money"}
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
                 {[
@@ -27138,20 +26566,19 @@ function CostScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initialSu
                   { href: "https://www.offerup.com", emoji: "🔄", label: "OfferUp / Facebook Marketplace", sub: lang === "ko" ? "중고 사고팔기 — 무료 아이템도 많음" : "Buy/sell local — many free items" },
                 ].map((link, i) => (
                   <a key={i} href={link.href} target="_blank" rel="noopener noreferrer"
-                    style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none", background: "rgba(27,42,74,0.06)", borderRadius: 10, padding: "9px 12px", border: "1px solid rgba(52,211,153,0.15)" }}>
+                    style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none", background: "var(--color-surface-warm)", borderRadius: 12, padding: "9px 12px", border: "1px solid var(--color-border)" }}>
                     <EmojiIcon emoji={link.emoji} size={14} />
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: "var(--color-text-primary)" }}>{link.label}</div>
-                      <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginTop: 1 }}>{link.sub}</div>
+                      <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)" }}>{link.label}</div>
+                      <div style={{ fontSize: 16, color: "var(--color-text-secondary)", marginTop: 1 }}>{link.sub}</div>
                     </div>
-                    <span aria-hidden="true" style={{ color: accent, fontSize: 14 }}>→</span>
                   </a>
                 ))}
               </div>
             </div>
-            <div style={{ background: "rgba(52,211,153,0.08)", border: "1px solid rgba(52,211,153,0.2)", borderRadius: 14, padding: "14px 16px", marginBottom: 8 }}>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: accent, marginBottom: 8 }}>
-                🆓 {lang === "ko" ? "무료자원 — 꼭 활용하세요!" : "FREE Resources — Don't Miss These!"}
+            <div style={{ background: "var(--mint)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--mint-e)", borderRadius: 0, padding: "14px 16px", marginBottom: 8 }}>
+              <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 8 }}>
+                {lang === "ko" ? "무료자원 — 꼭 활용하세요!" : "FREE Resources — Don't Miss These!"}
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
                 {[
@@ -27172,22 +26599,21 @@ function CostScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initialSu
                   { href: "https://www.gutenberg.org", emoji: "📕", label: lang === "ko" ? "무료 고전 eBook (Project Gutenberg)" : "Free Classic eBooks (Project Gutenberg)", sub: lang === "ko" ? "저작권 만료 고전 7만권+ 100% 무료·합법" : "70,000+ public-domain classics — 100% free & legal" },
                 ].map((link, i) => (
                   <a key={i} href={link.href} target="_blank" rel="noopener noreferrer"
-                    style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none", background: "rgba(27,42,74,0.06)", borderRadius: 10, padding: "9px 12px", border: "1px solid rgba(52,211,153,0.15)" }}>
+                    style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none", background: "var(--color-surface-warm)", borderRadius: 12, padding: "9px 12px", border: "1px solid var(--color-border)" }}>
                     <EmojiIcon emoji={link.emoji} size={14} />
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: "var(--color-text-primary)" }}>{link.label}</div>
-                      <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginTop: 1 }}>{link.sub}</div>
+                      <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)" }}>{link.label}</div>
+                      <div style={{ fontSize: 16, color: "var(--color-text-secondary)", marginTop: 1 }}>{link.sub}</div>
                     </div>
-                    <span aria-hidden="true" style={{ color: accent, fontSize: 14 }}>→</span>
                   </a>
                 ))}
               </div>
             </div>
-            <div style={{ background: "rgba(52,211,153,0.08)", border: "1px solid rgba(52,211,153,0.2)", borderRadius: 14, padding: "14px 16px", marginTop: 8 }}>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: accent, marginBottom: 4 }}>
-                💡 {lang === "ko" ? "알뜰생활 철학" : "Smart Living Philosophy"}
+            <div style={{ background: "var(--mint)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--mint-e)", borderRadius: 0, padding: "14px 16px", marginTop: 8 }}>
+              <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 4 }}>
+                {lang === "ko" ? "알뜰생활 철학" : "Smart Living Philosophy"}
               </div>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, lineHeight: 1.7, color: "var(--color-text-secondary)" }}>
+              <div style={{ fontSize: 16, lineHeight: 1.7, color: "var(--color-text-secondary)" }}>
                 {lang === "ko"
                   ? "HebronGuide는 한인 커뮤니티를 넘어 다문화 미국 생활 전체를 가르칩니다. 베트남 쌀국수, 멕시칸 타코, 인도 뷔페 — 이민자들이 만든 음식이 이민자에게 가장 가성비가 좋습니다. 돈을 아끼면서 지혜로운 생활 🌎"
                   : "HebronGuide teaches you to thrive in ALL of multicultural America, not just the Korean community. Vietnamese pho, Mexican tacos, Indian buffets — food made by immigrants offers the best value for immigrants. Smart frugal living 🌎"}
@@ -27197,11 +26623,11 @@ function CostScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initialSu
         ) : (
           /* ── 세금신고 탭 (index 4) ── */
           <>
-            <div style={{ background: "linear-gradient(135deg, rgba(249,115,22,0.12), rgba(52,211,153,0.08))", border: "1px solid rgba(249,115,22,0.2)", borderRadius: 16, padding: "16px 18px", marginBottom: 16 }}>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 15, color: "var(--color-text-primary)", marginBottom: 6 }}>
-                📋 {lang === "ko" ? "세금신고 완전 가이드" : "Complete Tax Filing Guide"}
+            <div style={{ background: "var(--sun)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sun-e)", borderRadius: 0, padding: "16px 18px", marginBottom: 16 }}>
+              <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", marginBottom: 6 }}>
+                {lang === "ko" ? "세금신고 완전 가이드" : "Complete Tax Filing Guide"}
               </div>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, lineHeight: 1.7, color: "var(--color-text-secondary)" }}>
+              <div style={{ fontSize: 16, lineHeight: 1.7, color: "var(--color-text-secondary)" }}>
                 {lang === "ko"
                   ? isSeattle
                     ? "WA주는 소득세 없음! 하지만 연방 세금(IRS)은 신고 필수. 한인 이민자들이 모르는 세금 혜택과 무료 신고 방법을 알려드립니다."
@@ -27249,9 +26675,9 @@ function CostScreen({ onHome, initialSub = 0 }: { onHome?: () => void; initialSu
                   tags: lang === "ko" ? ["세금일정", "4월15일", "연장신청"] : ["Tax Calendar", "April 15", "Extension"] },
               ].map((item, i) => <PlaceCard key={i} {...item} accentColor={accent} />)}
             </div>
-            <div style={{ background: "rgba(249,115,22,0.07)", border: "1px solid rgba(249,115,22,0.2)", borderRadius: 14, padding: "14px 16px", marginTop: 12 }}>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: "#FB923C", marginBottom: 4 }}><EmojiIcon emoji={"💡"} size={13} /> {lang === "ko" ? "세금신고 핵심 원칙" : "Key Tax Filing Principles"}</div>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, lineHeight: 1.8, color: "var(--color-text-secondary)" }}>
+            <div style={{ background: "var(--sun)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sun-e)", borderRadius: 0, padding: "14px 16px", marginTop: 12 }}>
+              <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)", marginBottom: 4 }}><EmojiIcon emoji={"💡"} size={13} /> {lang === "ko" ? "세금신고 핵심 원칙" : "Key Tax Filing Principles"}</div>
+              <div style={{ fontSize: 16, lineHeight: 1.8, color: "var(--color-text-secondary)" }}>
                 {lang === "ko"
                   ? "1. 소득이 있으면 신고 — 금액 작아도 의무\n2. VITA 무료 신고 먼저 확인 ($67K 이하)\n3. 해외 계좌 $10K+ → FBAR 별도 신고 필수\n4. 연장 신청은 납부 연장 아님 — 세금은 4/15까지 납부\n5. 복잡한 상황 → 반드시 한인 CPA 상담"
                   : "1. File if you have income — even small amounts are required\n2. Check VITA free filing first (under $67K)\n3. Foreign accounts $10K+ → FBAR filing required separately\n4. Extension ≠ payment extension — taxes still due by 4/15\n5. Complex situation → consult Korean CPA"}
@@ -27278,7 +26704,7 @@ function ArrivalSimulationScreen({ onHome }: { onHome?: () => void }) {
   const city = useCityConfig();
   const ko = lang === "ko";
   const isKR = getCountryCode(city.slug) === "KR";
-  const accent = "#0369A1";
+  const accent = "var(--color-primary)";
 
   const PHASES = [
     { icon: "🇰🇷", labelKo: "출발 전",   labelEn: "Pre-Flight"  },
@@ -27931,57 +27357,57 @@ function ArrivalSimulationScreen({ onHome }: { onHome?: () => void }) {
 
   // ── 공통 UI 헬퍼 ─────────────────────────────────────────
   const PhraseCard = ({ situation, english, korean }: { situation: string; english: string; korean: string }) => (
-    <div style={{ background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.35)", borderRadius: 12, padding: "12px 14px", marginTop: 10 }}>
-      <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "#8A6A12", fontWeight: 700, marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.5px" }}>
-        💬 {situation}
+    <div style={{ background: "var(--sun)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sun-e)", borderRadius: 0, padding: "12px 14px", marginTop: 10 }}>
+      <div style={{ fontSize: 17, color: "var(--color-text-primary)", fontWeight: 700, marginBottom: 6 }}>
+        {situation}
       </div>
-      <div style={{ fontFamily: "'Geist Mono',ui-monospace,monospace", fontSize: 14, color: "var(--color-text-primary)", fontWeight: 700, marginBottom: 4 }}>
+      <div style={{ fontSize: 18, color: "var(--color-text-primary)", fontWeight: 700, marginBottom: 4 }}>
         "{english}"
       </div>
-      <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)" }}>
+      <div style={{ fontSize: 16, color: "var(--color-text-secondary)" }}>
         {korean}
       </div>
     </div>
   );
 
   const WarnBox = ({ text }: { text: string }) => (
-    <div style={{ background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.35)", borderRadius: 10, padding: "10px 12px", marginTop: 8, display: "flex", gap: 8, alignItems: "flex-start" }}>
+    <div style={{ background: "var(--rose)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--rose-e)", borderRadius: 0, padding: "10px 12px", marginTop: 8, display: "flex", gap: 8, alignItems: "flex-start" }}>
       <span style={{ flexShrink: 0 }}><EmojiIcon emoji={"⚠"} size={14} /></span>
-      <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-primary)", lineHeight: 1.6 }}>{text}</div>
+      <div style={{ fontSize: 16, color: "var(--color-text-primary)", lineHeight: 1.6 }}>{text}</div>
     </div>
   );
 
   const TipBox = ({ text }: { text: string }) => (
-    <div style={{ background: "rgba(56,189,248,0.1)", border: "1px solid rgba(56,189,248,0.25)", borderRadius: 10, padding: "10px 12px", marginTop: 8, display: "flex", gap: 8, alignItems: "flex-start" }}>
+    <div style={{ background: "var(--sky)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sky-e)", borderRadius: 0, padding: "10px 12px", marginTop: 8, display: "flex", gap: 8, alignItems: "flex-start" }}>
       <span style={{ flexShrink: 0 }}><Lightbulb size={14} strokeWidth={2} /></span>
-      <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-primary)", lineHeight: 1.6 }}>{text}</div>
+      <div style={{ fontSize: 16, color: "var(--color-text-primary)", lineHeight: 1.6 }}>{text}</div>
     </div>
   );
 
   const StepCard = ({ num, title, children, critical }: { num: number; title: string; children: ReactNode; critical?: boolean }) => (
-    <div style={{ background: "rgba(27,42,74,0.05)", borderRadius: 14, padding: "14px 14px 16px", marginBottom: 10, borderLeft: `3px solid ${critical ? "#EF4444" : accent}` }}>
+    <div style={{ padding: "20px 0", borderBottom: "1px solid var(--color-border)" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
-        <div style={{ width: 28, height: 28, borderRadius: "50%", background: critical ? "#EF4444" : accent, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-          <span style={{ fontFamily: "'Geist Mono',ui-monospace,monospace", fontSize: 12, color: "#0d1117", fontWeight: 800 }}>{num}</span>
+        <div style={{ width: 36, height: 36, background: critical ? "var(--rose)" : "var(--mint)", borderWidth: "0 4px 4px 0", borderStyle: "solid", borderColor: critical ? "var(--rose-e)" : "var(--mint-e)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+          <span style={{ fontSize: 18, lineHeight: 1, fontWeight: 800 }}>{num}</span>
         </div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: "var(--color-text-primary)", lineHeight: 1.3 }}>{title}</div>
-        {critical && <span style={{ background: "var(--color-error)", color: "#fff", fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, fontWeight: 800, padding: "2px 6px", borderRadius: 6, letterSpacing: "0.5px", flexShrink: 0 }}>{ko ? "필수" : "Required"}</span>}
+        <h2 style={{ fontWeight: 700, fontSize: 19, lineHeight: 1.4, letterSpacing: "-0.02em" }}>{title}</h2>
+        {critical && <span style={{ background: "var(--color-error)", color: "var(--color-text-inverse)", fontSize: 17, fontWeight: 800, padding: "2px 6px", borderRadius: 0, flexShrink: 0 }}>{ko ? "필수" : "Required"}</span>}
       </div>
-      <div style={{ paddingLeft: 38 }}>{children}</div>
+      <div style={{ paddingLeft: 46 }}>{children}</div>
     </div>
   );
 
   const BodyText = ({ children }: { children: ReactNode }) => (
-    <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 13, color: "var(--color-text-primary)", lineHeight: 1.7 }}>{children}</div>
+    <div style={{ fontSize: 16, color: "var(--color-text-primary)", lineHeight: 1.7 }}>{children}</div>
   );
 
   // ── 단계별 컨텐츠 ─────────────────────────────────────────
 
   const renderPhase0 = () => isKR ? (
     <div>
-      <div style={{ background: "rgba(56,189,248,0.08)", borderRadius: 14, padding: "14px 16px", marginBottom: 14 }}>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: accent, marginBottom: 4 }}>🇰🇷 한국 입국 준비 체크리스트</div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
+      <div style={{ background: "var(--sky)", borderRadius: 0, padding: "14px 16px", marginBottom: 14 }}>
+        <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", marginBottom: 4 }}>한국 입국 준비 체크리스트</div>
+        <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
           {ko ? "비행기 타기 최소 2주 전에 확인하세요. 인천·김해·제주 도착 시 필요한 준비입니다." : "Check at least 2 weeks before your flight to Korea. Prepare for arrival at ICN, PUS, or CJU."}
         </div>
       </div>
@@ -28012,9 +27438,9 @@ function ArrivalSimulationScreen({ onHome }: { onHome?: () => void }) {
     </div>
   ) : (
     <div>
-      <div style={{ background: "rgba(56,189,248,0.08)", borderRadius: 14, padding: "14px 16px", marginBottom: 14 }}>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: accent, marginBottom: 4 }}>{ko ? "한국 출발 전 체크리스트" : "Before you leave Korea"}</div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
+      <div style={{ background: "var(--sky)", borderRadius: 0, padding: "14px 16px", marginBottom: 14 }}>
+        <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", marginBottom: 4 }}>{ko ? "한국 출발 전 체크리스트" : "Before you leave Korea"}</div>
+        <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
           {ko ? "비행기 타기 최소 2주 전에 확인하세요. 공항에서 당황하지 않으려면 여기서 시작합니다." : "Check at least 2 weeks before your flight. Preparation here prevents airport panic."}
         </div>
       </div>
@@ -28059,9 +27485,9 @@ function ArrivalSimulationScreen({ onHome }: { onHome?: () => void }) {
 
   const renderPhase1 = () => (
     <div>
-      <div style={{ background: "rgba(56,189,248,0.08)", borderRadius: 14, padding: "14px 16px", marginBottom: 14 }}>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: accent, marginBottom: 4 }}><EmojiIcon emoji={"✈"} size={13} /> {ko ? "비행기 안에서" : "On the Plane"}</div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
+      <div style={{ background: "var(--sky)", borderRadius: 0, padding: "14px 16px", marginBottom: 14 }}>
+        <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", marginBottom: 4 }}><EmojiIcon emoji={"✈"} size={13} /> {ko ? "비행기 안에서" : "On the Plane"}</div>
+        <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
           {ko ? "착석 후 확인할 것들. 기내에서 미리 준비하면 공항에서 30분이 아낍니다." : "Things to check after boarding. Preparing in-flight saves 30 minutes at the airport."}
         </div>
       </div>
@@ -28098,9 +27524,9 @@ function ArrivalSimulationScreen({ onHome }: { onHome?: () => void }) {
 
   const renderPhase2 = () => isKR ? (
     <div>
-      <div style={{ background: "rgba(239,68,68,0.1)", borderRadius: 14, padding: "14px 16px", marginBottom: 14, border: "1px solid rgba(239,68,68,0.3)" }}>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: "#EF4444", marginBottom: 4 }}><EmojiIcon emoji={"🔄"} size={13} /> {ko ? "경유 / 국내선 연결 — 인천 도착 후" : "Transit / Domestic Connection — After ICN Arrival"}</div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
+      <div style={{ background: "var(--rose)", borderRadius: 0, padding: "14px 16px", marginBottom: 14, borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--rose-e)" }}>
+        <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", marginBottom: 4 }}><EmojiIcon emoji={"🔄"} size={13} /> {ko ? "경유 / 국내선 연결 — 인천 도착 후" : "Transit / Domestic Connection — After ICN Arrival"}</div>
+        <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
           {ko ? "인천국제공항이 한국의 관문. 부산·대구·광주 등 지방 도시는 국내선 연결이 필요합니다." : "ICN is Korea's main gateway. For Busan, Daegu, Gwangju etc., you may need a domestic connection."}
         </div>
       </div>
@@ -28123,9 +27549,9 @@ function ArrivalSimulationScreen({ onHome }: { onHome?: () => void }) {
     </div>
   ) : (
     <div>
-      <div style={{ background: "rgba(239,68,68,0.1)", borderRadius: 14, padding: "14px 16px", marginBottom: 14, border: "1px solid rgba(239,68,68,0.3)" }}>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: "#EF4444", marginBottom: 4 }}><EmojiIcon emoji={"🔄"} size={13} /> {ko ? "경유 — 이게 가장 당황스럽습니다" : "Transit — This Is the Most Confusing Part"}</div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
+      <div style={{ background: "var(--rose)", borderRadius: 0, padding: "14px 16px", marginBottom: 14, borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--rose-e)" }}>
+        <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", marginBottom: 4 }}><EmojiIcon emoji={"🔄"} size={13} /> {ko ? "경유 — 이게 가장 당황스럽습니다" : "Transit — This Is the Most Confusing Part"}</div>
+        <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
           {ko ? "미국에서 경유하면 경유 공항이 첫 입국지입니다. 입국 심사 + 짐 재수속을 경유지에서 해야 합니다." : "When transiting through the US, your transit airport is your point of entry. You clear immigration AND re-check luggage there."}
         </div>
       </div>
@@ -28153,9 +27579,9 @@ function ArrivalSimulationScreen({ onHome }: { onHome?: () => void }) {
 
   const renderPhase3 = () => isKR ? (
     <div>
-      <div style={{ background: "rgba(56,189,248,0.08)", borderRadius: 14, padding: "14px 16px", marginBottom: 14 }}>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: accent, marginBottom: 4 }}><EmojiIcon emoji={"🛂"} size={13} /> {ko ? "한국 입국 심사 — 단계별 안내" : "Korean Immigration — Step by Step"}</div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
+      <div style={{ background: "var(--sky)", borderRadius: 0, padding: "14px 16px", marginBottom: 14 }}>
+        <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", marginBottom: 4 }}><EmojiIcon emoji={"🛂"} size={13} /> {ko ? "한국 입국 심사 — 단계별 안내" : "Korean Immigration — Step by Step"}</div>
+        <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
           {ko ? "인천·김해·제주 공항 기준. 미리 알면 긴장되지 않습니다." : "Based on ICN, PUS, CJU airports. Knowing what to expect makes it easy."}
         </div>
       </div>
@@ -28185,9 +27611,9 @@ function ArrivalSimulationScreen({ onHome }: { onHome?: () => void }) {
     </div>
   ) : (
     <div>
-      <div style={{ background: "rgba(56,189,248,0.08)", borderRadius: 14, padding: "14px 16px", marginBottom: 14 }}>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: accent, marginBottom: 4 }}><EmojiIcon emoji={"🛂"} size={13} /> {ko ? "입국 심사 — Q&A 시뮬레이션" : "Immigration — Q&A Simulation"}</div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
+      <div style={{ background: "var(--sky)", borderRadius: 0, padding: "14px 16px", marginBottom: 14 }}>
+        <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", marginBottom: 4 }}><EmojiIcon emoji={"🛂"} size={13} /> {ko ? "입국 심사 — Q&A 시뮬레이션" : "Immigration — Q&A Simulation"}</div>
+        <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
           {ko ? "미리 연습하면 떨리지 않습니다. 심사관은 대부분 짧고 간단한 대답을 원합니다." : "Practice ahead and you won't be nervous. Officers usually want short, simple answers."}
         </div>
       </div>
@@ -28218,9 +27644,9 @@ function ArrivalSimulationScreen({ onHome }: { onHome?: () => void }) {
 
   const renderPhase4 = () => isKR ? (
     <div>
-      <div style={{ background: "rgba(56,189,248,0.08)", borderRadius: 14, padding: "14px 16px", marginBottom: 14 }}>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: accent, marginBottom: 4 }}><EmojiIcon emoji={"🧳"} size={13} /> {ko ? "짐 찾기 + 한국 세관" : "Baggage Claim + Korean Customs"}</div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
+      <div style={{ background: "var(--sky)", borderRadius: 0, padding: "14px 16px", marginBottom: 14 }}>
+        <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", marginBottom: 4 }}><EmojiIcon emoji={"🧳"} size={13} /> {ko ? "짐 찾기 + 한국 세관" : "Baggage Claim + Korean Customs"}</div>
+        <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
           {ko ? "입국 심사 통과 후 수하물 수취대(Baggage Claim)로 이동합니다." : "After clearing immigration, head to Baggage Claim."}
         </div>
       </div>
@@ -28245,9 +27671,9 @@ function ArrivalSimulationScreen({ onHome }: { onHome?: () => void }) {
     </div>
   ) : (
     <div>
-      <div style={{ background: "rgba(56,189,248,0.08)", borderRadius: 14, padding: "14px 16px", marginBottom: 14 }}>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: accent, marginBottom: 4 }}><EmojiIcon emoji={"🧳"} size={13} /> {ko ? "짐 찾기 + 세관" : "Baggage Claim + Customs"}</div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
+      <div style={{ background: "var(--sky)", borderRadius: 0, padding: "14px 16px", marginBottom: 14 }}>
+        <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", marginBottom: 4 }}><EmojiIcon emoji={"🧳"} size={13} /> {ko ? "짐 찾기 + 세관" : "Baggage Claim + Customs"}</div>
+        <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
           {ko ? "입국 심사 통과 후 수하물 수취대(Baggage Claim)로 이동합니다." : "After clearing immigration, head to Baggage Claim."}
         </div>
       </div>
@@ -28274,9 +27700,9 @@ function ArrivalSimulationScreen({ onHome }: { onHome?: () => void }) {
 
   const renderPhase5 = () => isKR ? (
     <div>
-      <div style={{ background: "rgba(56,189,248,0.08)", borderRadius: 14, padding: "14px 16px", marginBottom: 14 }}>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: accent, marginBottom: 4 }}><EmojiIcon emoji={"🚪"} size={13} /> {ko ? "공항 출구 — 드디어 한국 땅!" : "Airport Exit — You Made It to Korea!"}</div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
+      <div style={{ background: "var(--sky)", borderRadius: 0, padding: "14px 16px", marginBottom: 14 }}>
+        <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", marginBottom: 4 }}><EmojiIcon emoji={"🚪"} size={13} /> {ko ? "공항 출구 — 드디어 한국 땅!" : "Airport Exit — You Made It to Korea!"}</div>
+        <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
           {ko ? "세관 통과 후 공항 밖으로 나옵니다. 한국에서의 새 삶이 시작됩니다." : "After customs, you exit the airport. Your new life in Korea begins here."}
         </div>
       </div>
@@ -28300,9 +27726,9 @@ function ArrivalSimulationScreen({ onHome }: { onHome?: () => void }) {
     </div>
   ) : (
     <div>
-      <div style={{ background: "rgba(56,189,248,0.08)", borderRadius: 14, padding: "14px 16px", marginBottom: 14 }}>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: accent, marginBottom: 4 }}><EmojiIcon emoji={"🚪"} size={13} /> {ko ? "공항 출구 — 드디어 미국 땅!" : "Airport Exit — You Made It to the USA!"}</div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
+      <div style={{ background: "var(--sky)", borderRadius: 0, padding: "14px 16px", marginBottom: 14 }}>
+        <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", marginBottom: 4 }}><EmojiIcon emoji={"🚪"} size={13} /> {ko ? "공항 출구 — 드디어 미국 땅!" : "Airport Exit — You Made It to the USA!"}</div>
+        <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
           {ko ? "세관 통과 후 공항 밖으로 나옵니다. 여기서부터가 진짜 시작입니다." : "After customs, you exit the airport. This is where your new journey really begins."}
         </div>
       </div>
@@ -28329,11 +27755,11 @@ function ArrivalSimulationScreen({ onHome }: { onHome?: () => void }) {
 
   const renderPhase6 = () => (
     <div>
-      <div style={{ background: "rgba(56,189,248,0.08)", borderRadius: 14, padding: "14px 16px", marginBottom: 14 }}>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: accent, marginBottom: 4 }}>
-          🚗 {city.nameKo} — {cityAirport.airport} ({cityAirport.airportCode})
+      <div style={{ background: "var(--sky)", borderRadius: 0, padding: "14px 16px", marginBottom: 14 }}>
+        <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", marginBottom: 4 }}>
+          {city.nameKo} — {cityAirport.airport} ({cityAirport.airportCode})
         </div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
+        <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
           {ko ? `${city.nameKo} 도착 후 한인타운까지 이동하는 방법입니다.` : `Transportation options from ${city.nameEn} airport to the Korean community.`}
         </div>
       </div>
@@ -28341,10 +27767,10 @@ function ArrivalSimulationScreen({ onHome }: { onHome?: () => void }) {
         <StepCard key={i} num={i + 1} title={`${t.icon} ${t.name}`}>
           <BodyText>{t.desc}</BodyText>
           <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-            <div style={{ background: "rgba(201,162,39,0.15)", borderRadius: 8, padding: "6px 10px", fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "#8A6A12", fontWeight: 700 }}>
-              💰 {t.price}
+            <div style={{ background: "var(--sun)", borderRadius: 0, padding: "6px 10px", fontSize: 17, color: "var(--color-text-primary)", fontWeight: 700 }}>
+              {t.price}
             </div>
-            <div style={{ background: "rgba(56,189,248,0.1)", borderRadius: 8, padding: "6px 10px", fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: accent, fontWeight: 700 }}>
+            <div style={{ background: "var(--sky)", borderRadius: 0, padding: "6px 10px", fontSize: 17, color: "var(--color-text-primary)", fontWeight: 700 }}>
               ⏱ {t.time}
             </div>
           </div>
@@ -28392,14 +27818,14 @@ function ArrivalSimulationScreen({ onHome }: { onHome?: () => void }) {
               price:ko?"$1,200-2,500/월":"$1,200-2,500/month"
             },
           ].map((item,i)=>(
-            <div key={i} style={{background:"rgba(27,42,74,0.04)",borderRadius:12,padding:"12px 13px",display:"flex",gap:10,alignItems:"flex-start"}}>
-              <span style={{fontSize:18,flexShrink:0,marginTop:2}}>{item.icon}</span>
+            <div key={i} style={{background:"var(--color-surface-warm)",borderRadius:0,padding:"12px 13px",display:"flex",gap:10,alignItems:"flex-start"}}>
+              <span style={{fontSize:21,flexShrink:0,marginTop:2}}>{item.icon}</span>
               <div style={{flex:1}}>
-                <div style={{fontFamily:"Geist,Pretendard Variable,sans-serif",fontWeight:800,fontSize:12.5,color: "var(--color-text-primary)",marginBottom:4}}>
+                <div style={{fontWeight:800,fontSize:17,color: "var(--color-text-primary)",marginBottom:4}}>
                   {ko?item.titleKo:item.titleEn}
-                  <span style={{marginLeft:8,background:"rgba(201,162,39,0.18)",borderRadius:6,padding:"1px 7px",fontSize:12,color: "#8A6A12",fontWeight:700}}>{item.price}</span>
+                  <span style={{marginLeft:8,background:"var(--sun)",borderRadius:0,padding:"1px 7px",fontSize:17,color: "var(--color-text-primary)",fontWeight:700}}>{item.price}</span>
                 </div>
-                <div style={{fontFamily:"Geist,Pretendard Variable,sans-serif",fontSize:12,color: "var(--color-text-secondary)",lineHeight:1.6}}>
+                <div style={{fontSize:16,color: "var(--color-text-secondary)",lineHeight:1.6}}>
                   {ko?item.descKo:item.descEn}
                 </div>
               </div>
@@ -28426,68 +27852,55 @@ function ArrivalSimulationScreen({ onHome }: { onHome?: () => void }) {
   const PHASE_RENDERERS = [renderPhase0, renderPhase1, renderPhase2, renderPhase3, renderPhase4, renderPhase5, renderPhase6];
 
   return (
-    <div style={{ paddingBottom: 96, background: "var(--color-surface)", minHeight: "100vh" }}>
+    <div style={{ paddingBottom: 32 }}>
       <BackToHomeButton onHome={onHome} lang={lang} />
       <ScreenHeader emoji="✈️" titleKo="공항·도착 시뮬레이션" titleEn="Airport Arrival Guide"
         descKo={isKR ? `출발 전부터 ${city.nameKo} 도착까지 — 한국 입국 단계별 완전 가이드` : `한국 출발 전부터 ${city.nameKo} 도착까지 — 단계별 완전 가이드`}
         descEn={isKR ? `From departure to ${city.nameEn} — complete Korea arrival step-by-step guide` : `From Korea departure to ${city.nameEn} arrival — complete step-by-step guide`}
         accentColor={accent} />
 
-      {/* 단계 탭 (가로 스크롤) */}
-      <div style={{ overflowX: "auto", paddingBottom: 2 }}>
-        <div style={{ display: "flex", padding: "0 12px", gap: 6, minWidth: "max-content" }}>
-          {PHASES.map((p, i) => {
-            const isActive = phase === i;
-            return (
-              <button key={i} onClick={() => setPhase(i)} style={{
-                flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
-                padding: "10px 14px", borderRadius: 12, border: "none", cursor: "pointer",
-                background: isActive ? accent : "rgba(56,189,248,0.08)",
-                transition: "all 0.18s cubic-bezier(0.16,1,0.3,1)",
-                boxShadow: isActive ? `0 2px 12px ${accent}44` : "none",
-              }}>
-                <span style={{ fontSize: 18 }}>{p.icon}</span>
-                <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 12, color: isActive ? "#0d1117" : "rgba(56,189,248,0.8)", whiteSpace: "nowrap" }}>
-                  {ko ? p.labelKo : p.labelEn}
-                </span>
-              </button>
-            );
-          })}
+      {/* 단계 탭 — 줄을 바꿔 모두 보인다 */}
+      <div className="jg">
+        <div className="flex flex-wrap px-5 min-[900px]:px-10" style={{ gap: 8, paddingTop: 4 }}>
+          {PHASES.map((p, i) => (
+            <button key={i} type="button" onClick={() => setPhase(i)} aria-pressed={phase === i} className={phase === i ? "tab on" : "tab"}>
+              {ko ? p.labelKo : p.labelEn}
+            </button>
+          ))}
         </div>
       </div>
 
       {/* 단계 진행 바 */}
-      <div style={{ padding: "8px 16px 0" }}>
-        <div style={{ height: 3, background: "rgba(56,189,248,0.1)", borderRadius: 2, overflow: "hidden" }}>
-          <div style={{ height: "100%", width: `${((phase + 1) / PHASES.length) * 100}%`, background: accent, borderRadius: 2, transition: "width 0.3s ease" }} />
+      <div className="px-5 min-[900px]:px-10" style={{ paddingTop: 20 }}>
+        <div style={{ height: 8, background: "var(--sky)", borderRadius: 0, overflow: "hidden" }}>
+          <div style={{ height: "100%", width: `${((phase + 1) / PHASES.length) * 100}%`, background: accent, borderRadius: 0, transition: "width 0.3s ease" }} />
         </div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "rgba(56,189,248,0.5)", marginTop: 4, textAlign: "right" }}>
+        <div style={{ fontSize: 16, color: "var(--color-text-primary)", marginTop: 4, textAlign: "right" }}>
           {phase + 1} / {PHASES.length}
         </div>
       </div>
 
       {/* 단계 콘텐츠 */}
-      <div style={{ padding: "12px 14px 0" }}>
+      <div className="px-5 min-[900px]:px-10" style={{ paddingTop: 12 }}>
         {PHASE_RENDERERS[phase]?.()}
       </div>
 
       {/* 이전/다음 네비게이션 */}
-      <div style={{ display: "flex", gap: 10, padding: "16px 14px 0" }}>
+      <div className="px-5 min-[900px]:px-10" style={{ display: "flex", gap: 10, paddingTop: 24 }}>
         {phase > 0 && (
           <button onClick={() => setPhase(p => p - 1)} style={{
-            flex: 1, padding: "12px 0", borderRadius: 12, border: `1px solid ${accent}44`,
-            background: "transparent", color: accent, fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 13, cursor: "pointer",
+            flex: 1, padding: "14px 12px", minHeight: 56, borderRadius: 12, border: "1px solid var(--color-border)",
+            background: "transparent", color: accent, fontWeight: 700, fontSize: 17, cursor: "pointer",
           }}>
-            ← {ko ? PHASES[phase - 1].labelKo : PHASES[phase - 1].labelEn}
+            {ko ? `앞 단계: ${PHASES[phase - 1].labelKo}` : `Back: ${PHASES[phase - 1].labelEn}`}
           </button>
         )}
         {phase < PHASES.length - 1 && (
           <button onClick={() => setPhase(p => p + 1)} style={{
-            flex: 1, padding: "12px 0", borderRadius: 12, border: "none",
-            background: accent, color: "#0d1117", fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 13, cursor: "pointer",
-            boxShadow: `0 4px 16px ${accent}44`,
+            flex: 1, padding: "14px 12px", minHeight: 56, borderRadius: 12, border: "none",
+            background: accent, color: "var(--color-text-inverse)", fontWeight: 800, fontSize: 17, cursor: "pointer",
           }}>
-            {ko ? PHASES[phase + 1].labelKo : PHASES[phase + 1].labelEn} →
+            {ko ? `다음 단계: ${PHASES[phase + 1].labelKo}` : `Next: ${PHASES[phase + 1].labelEn}`}
           </button>
         )}
       </div>
@@ -28499,7 +27912,7 @@ function ArrivalSimulationScreen({ onHome }: { onHome?: () => void }) {
    ── HEBRON STORE — 생태계 상품 플랫폼 ────
    ═══════════════════════════════════════════ */
 /* ─────────────────────────────────────────
-   🏢 한인 업소 디렉토리 (Business Directory)
+   한인 업소 디렉토리 (Business Directory)
    Supabase restaurants + cafes 테이블 → 카테고리 필터 + 검색
 ───────────────────────────────────────── */
 function SupportScreen({ onHome }: { onHome?: () => void }) {
@@ -28529,59 +27942,58 @@ function SupportScreen({ onHome }: { onHome?: () => void }) {
   }, [city.slug]);
 
   return (
-    <div style={{ paddingBottom: 96, background: "#F2F2F7", minHeight: "100vh" }}>
+    <div style={{ paddingBottom: 32 }}>
       <BackToHomeButton onHome={onHome} lang={lang} />
       <ScreenHeader emoji="🤝"
         titleKo="지원기관" titleEn="Support Organizations"
         descKo={`${city.nameKo} 정착 지원 기관·서비스`}
         descEn={`Settlement support resources in ${city.nameEn}`}
-        accentColor="#10B981" light />
+        accentColor="var(--color-primary)" light />
 
-      <div style={{ padding: "0 16px" }}>
+      <div className="px-5 min-[900px]:px-10">
         {loading ? (
-          <div style={{ textAlign: "center", padding: "40px 0", color: "var(--color-text-muted)", fontSize: 14 }}>
+          <div style={{ textAlign: "center", padding: "40px 0", color: "var(--color-text-muted)", fontSize: 17 }}>
             {ko ? "불러오는 중..." : "Loading..."}
           </div>
         ) : orgs.length === 0 ? (
           <div style={{ textAlign: "center", padding: "40px 0" }}>
-            <LifeBuoy size={40} color="#10B981" style={{ margin: "0 auto 12px" }} />
-            <div style={{ color: "#64748B", fontSize: 14, lineHeight: 1.8 }}>
+            <LifeBuoy size={40} color="var(--color-success)" style={{ margin: "0 auto 12px" }} />
+            <div style={{ color: "var(--color-text-primary)", fontSize: 17, lineHeight: 1.8 }}>
               {ko ? "준비 중입니다." : "Coming soon."}
             </div>
           </div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            <div style={{ fontSize: 12, color: "var(--color-text-muted)", paddingBottom: 4, paddingTop: 12 }}>
+            <div style={{ fontSize: 16, color: "var(--color-text-muted)", paddingBottom: 4, paddingTop: 12 }}>
               {ko ? `${orgs.length}개 기관` : `${orgs.length} organizations`}
             </div>
             {orgs.map((org, i) => (
-              <div key={i} style={{ background: "#fff", borderRadius: 16,
-                border: "1px solid #D1FAE5", padding: "16px",
-                boxShadow: "0 1px 4px rgba(16,185,129,0.08)" }}>
+              <div key={i} style={{ background: "var(--color-surface)", borderRadius: 0,
+                border: "1px solid var(--color-border)", padding: "16px" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 6 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                     {org.emoji && <EmojiIcon emoji={org.emoji} size={18} />}
                     <div>
-                      <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 15, color: "#1E293B" }}>
+                      <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)" }}>
                         {ko ? org.name : (org.name_en || org.name)}
                       </div>
                       {org.name_en && org.name !== org.name_en && (
-                        <div style={{ fontSize: 12, color: "var(--color-text-muted)", marginTop: 1 }}>
+                        <div style={{ fontSize: 16, color: "var(--color-text-muted)", marginTop: 1 }}>
                           {ko ? org.name_en : org.name}
                         </div>
                       )}
                     </div>
                   </div>
                   {Array.isArray(org.tags) && org.tags.length > 0 && (
-                    <span style={{ background: "rgba(15,118,110,0.08)", color: "var(--color-success)", fontSize: 12,
-                      fontWeight: 700, padding: "3px 10px", borderRadius: 99,
+                    <span style={{ background: "var(--mint)", color: "var(--color-text-primary)", fontSize: 17,
+                      fontWeight: 700, padding: "3px 10px", borderRadius: 0,
                       whiteSpace: "nowrap" as const, marginLeft: 8 }}>
                       {org.tags[0]}
                     </span>
                   )}
                 </div>
                 {(org.description || org.description_en) && (
-                  <div style={{ fontSize: 13, color: "#475569", lineHeight: 1.7, marginBottom: 10 }}>
+                  <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.7, marginBottom: 10 }}>
                     {(ko
                       ? (org.description || "")
                       : (org.description_en || org.description || "")
@@ -28596,8 +28008,8 @@ function SupportScreen({ onHome }: { onHome?: () => void }) {
                   {org.phone && (
                     <a href={`tel:${org.phone}`}
                       style={{ display: "flex", alignItems: "center", gap: 5, padding: "7px 14px", minHeight: 44,
-                        background: "#F0FDF4", border: "1px solid #BBF7D0", borderRadius: 10,
-                        textDecoration: "none", fontSize: 13, color: "var(--color-success)", fontWeight: 700 }}>
+                        background: "var(--color-surface)", border: "1px solid var(--color-border)", borderRadius: 12,
+                        textDecoration: "none", fontSize: 17, color: "var(--color-success)", fontWeight: 700 }}>
                       {org.phone}
                     </a>
                   )}
@@ -28605,8 +28017,8 @@ function SupportScreen({ onHome }: { onHome?: () => void }) {
                     <a href={org.website.startsWith("http") ? org.website : `https://${org.website}`}
                       target="_blank" rel="noopener noreferrer"
                       style={{ display: "flex", alignItems: "center", gap: 5, padding: "7px 14px", minHeight: 44,
-                        background: "var(--color-surface)", border: "1px solid var(--color-border)", borderRadius: 10,
-                        textDecoration: "none", fontSize: 13, color: "var(--color-success)", fontWeight: 700 }}>
+                        background: "var(--color-surface)", border: "1px solid var(--color-border)", borderRadius: 12,
+                        textDecoration: "none", fontSize: 17, color: "var(--color-success)", fontWeight: 700 }}>
                       {ko ? "웹사이트" : "Website"}
                     </a>
                   )}
@@ -28688,55 +28100,47 @@ function BusinessDirectoryScreen({ onHome }: { onHome?: () => void }) {
   });
 
   return (
-    <div style={{ paddingBottom: 96, background: "#F2F2F7", minHeight: "100vh" }}>
+    <div style={{ paddingBottom: 32 }}>
       <BackToHomeButton onHome={onHome} lang={lang} />
       <ScreenHeader emoji="🏢"
         titleKo="한인 업소" titleEn="Korean Business Directory"
         descKo={`${city.nameKo} 한인 업소·서비스 디렉토리`}
         descEn={`Korean business listings in ${city.nameEn}`}
-        accentColor="#6366F1" light />
+        accentColor="var(--color-primary)" light />
 
       {/* 검색 */}
-      <div style={{ padding: "0 16px 12px" }}>
+      <div className="px-5 min-[900px]:px-10" style={{ paddingBottom: 16 }}>
         <input
+          aria-label={ko ? "업소 찾기" : "Find a business"}
           value={query} onChange={e => setQuery(e.target.value)}
           placeholder={ko ? "업소명·업종·전화 검색..." : "Search by name, type, phone..."}
-          style={{ width: "100%", background: "#fff", border: "1.5px solid #E2E8F0",
-            borderRadius: 12, padding: "10px 14px", fontSize: 14, 
-            fontFamily: "'Pretendard Variable',sans-serif" }}
+          style={{ width: "100%", background: "var(--color-surface)", border: "2px solid var(--ink)",
+            borderRadius: 12, minHeight: 56, padding: "14px 18px", fontSize: 18 }}
         />
       </div>
 
       {/* 카테고리 필터 */}
-      <div style={{ padding: "0 16px 16px", display: "flex", gap: 8, overflowX: "auto", scrollbarWidth: "none" }}>
-        {CATEGORIES.map(c => {
-          const active = activeCat === c.ko;
-          return (
-            <button key={c.ko} onClick={() => setActiveCat(c.ko)}
-              style={{ display: "flex", alignItems: "center", gap: 5, padding: "7px 14px", minHeight: 44,
-                borderRadius: 99, border: `1.5px solid ${active ? "#6366F1" : "#E2E8F0"}`,
-                background: active ? "#EEF2FF" : "#fff", cursor: "pointer",
-                whiteSpace: "nowrap", fontFamily: "'Pretendard Variable',sans-serif",
-                fontSize: 12, fontWeight: active ? 800 : 500,
-                color: active ? "#4F46E5" : "#64748B", transition: "all .15s" }}>
-              <span>{c.icon}</span>
-              <span>{ko ? c.ko : c.en}</span>
+      <div className="jg">
+        <div className="flex flex-wrap px-5 min-[900px]:px-10" style={{ gap: 8, paddingBottom: 24 }}>
+          {CATEGORIES.map(c => (
+            <button key={c.ko} type="button" onClick={() => setActiveCat(c.ko)} aria-pressed={activeCat === c.ko} className={activeCat === c.ko ? "tab on" : "tab"}>
+              {ko ? c.ko : c.en}
             </button>
-          );
-        })}
+          ))}
+        </div>
       </div>
 
       {/* 리스트 */}
-      <div style={{ padding: "0 16px" }}>
+      <div className="px-5 min-[900px]:px-10">
         {loading ? (
-          <div style={{ textAlign: "center", padding: "40px 0", color: "var(--color-text-muted)", fontSize: 14 }}>
+          <div style={{ textAlign: "center", padding: "40px 0", color: "var(--color-text-muted)", fontSize: 17 }}>
             {ko ? "불러오는 중..." : "Loading..."}
           </div>
         ) : filtered.length === 0 ? (
           <div style={{ textAlign: "center", padding: "40px 0" }}>
-            <div style={{ marginBottom: 12 }}><Search size={28} strokeWidth={2} /></div>
+            
             {/* 빈 자리도 환대한다 — 재촉 대신 부탁 (DESIGN_DIRECTION 습관 6·8) */}
-            <div style={{ color: "var(--color-text-secondary)", fontSize: 14, lineHeight: 1.8, whiteSpace: "pre-line" }}>
+            <div style={{ color: "var(--color-text-secondary)", fontSize: 17, lineHeight: 1.8, whiteSpace: "pre-line" }}>
               {ko ? `아직 ${city.nameKo}에 올라온 업소가 없어요.\n아는 한인 업소가 있으면 알려 주세요.`
                    : `No listings in ${city.nameEn} yet.\nKnow a Korean-owned business? Let us know.`}
             </div>
@@ -28745,7 +28149,7 @@ function BusinessDirectoryScreen({ onHome }: { onHome?: () => void }) {
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {/* 결과 수 */}
-            <div style={{ fontSize: 12, color: "var(--color-text-muted)", paddingBottom: 4 }}>
+            <div style={{ fontSize: 16, color: "var(--color-text-muted)", paddingBottom: 4 }}>
               {ko ? `${filtered.length}개 업소` : `${filtered.length} listings`}
             </div>
             {filtered.map((b, i) => {
@@ -28757,53 +28161,52 @@ function BusinessDirectoryScreen({ onHome }: { onHome?: () => void }) {
                 {/* 섹션 구분선: 파트너 → 일반 전환 시 */}
                 {i === 0 && isPartner && (
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-                    <div style={{ height: 1, flex: 1, background: "rgba(99,102,241,0.2)" }} />
-                    <span style={{ fontSize: 12, fontWeight: 800, color: "#6366F1", whiteSpace: "nowrap" }}>
-                      ⭐ {ko ? "Hebron 협력 사업체" : "Hebron Partner Businesses"}
+                    <div style={{ height: 1, flex: 1, background: "var(--sky)" }} />
+                    <span style={{ fontSize: 17, fontWeight: 800, color: "var(--color-text-primary)", whiteSpace: "nowrap" }}>
+                      {ko ? "Hebron 협력 사업체" : "Hebron Partner Businesses"}
                     </span>
-                    <div style={{ height: 1, flex: 1, background: "rgba(99,102,241,0.2)" }} />
+                    <div style={{ height: 1, flex: 1, background: "var(--sky)" }} />
                   </div>
                 )}
                 {!isPartner && prevIsPartner && (
                   <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "4px 0" }}>
-                    <div style={{ height: 1, flex: 1, background: "#F1F5F9" }} />
-                    <span style={{ fontSize: 12, color: "var(--color-text-muted)", whiteSpace: "nowrap" }}>
+                    <div style={{ height: 1, flex: 1, background: "var(--color-surface)" }} />
+                    <span style={{ fontSize: 16, color: "var(--color-text-muted)", whiteSpace: "nowrap" }}>
                       {ko ? "기타 업소" : "Other Businesses"}
                     </span>
-                    <div style={{ height: 1, flex: 1, background: "#F1F5F9" }} />
+                    <div style={{ height: 1, flex: 1, background: "var(--color-surface)" }} />
                   </div>
                 )}
-              <div style={{ background: "#fff", borderRadius: 16,
-                border: isPartner ? "1.5px solid rgba(99,102,241,0.4)" : "1px solid #F1F5F9",
-                padding: "16px 16px",
-                boxShadow: isPartner ? "0 2px 12px rgba(99,102,241,0.1)" : "0 1px 4px rgba(0,0,0,0.05)" }}>
+              <div style={{ background: "var(--color-surface)", borderRadius: 0,
+                border: isPartner ? "1.5px solid var(--color-border)" : "1px solid var(--color-border)",
+                padding: "16px 16px" }}>
                 {isPartner && (
                   <div style={{ marginBottom: 8 }}>
-                    <span style={{ background: "rgba(99,102,241,0.1)", border: "1px solid rgba(99,102,241,0.3)",
-                      color: "#4F46E5", borderRadius: 8, padding: "2px 8px", fontSize: 12,
-                      fontWeight: 700, fontFamily: "Geist,Pretendard Variable,sans-serif" }}>
-                      ⭐ Hebron 협력 사업체
+                    <span style={{ background: "var(--sky)", border: "1px solid var(--sky-e)",
+                      color: "var(--color-text-primary)", borderRadius: 0, padding: "2px 8px", fontSize: 17,
+                      fontWeight: 700 }}>
+                      Hebron 협력 사업체
                     </span>
                   </div>
                 )}
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 6 }}>
                   <div>
-                    <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 15, color: "#1E293B" }}>
+                    <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)" }}>
                       {b.name}
                     </div>
                     {b.name_en && b.name_en !== b.name && (
-                      <div style={{ fontSize: 12, color: "var(--color-text-muted)", marginTop: 1 }}>{b.name_en}</div>
+                      <div style={{ fontSize: 16, color: "var(--color-text-muted)", marginTop: 1 }}>{b.name_en}</div>
                     )}
                   </div>
                   {(b.category || b.type) && (
-                    <span style={{ background: "#EEF2FF", color: "#4F46E5", fontSize: 12,
-                      fontWeight: 700, padding: "3px 10px", borderRadius: 99, whiteSpace: "nowrap", marginLeft: 8 }}>
+                    <span style={{ background: "var(--color-surface-warm)", color: "var(--color-text-primary)", fontSize: 17,
+                      fontWeight: 700, padding: "3px 10px", borderRadius: 0, whiteSpace: "nowrap", marginLeft: 8 }}>
                       {b.category || b.type}
                     </span>
                   )}
                 </div>
                 {(b.desc || b.description) && (
-                  <div style={{ fontSize: 13, color: "#475569", lineHeight: 1.7, marginBottom: 10 }}>
+                  <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.7, marginBottom: 10 }}>
                     {(b.desc || b.description || "").replace(/🤝Hebron파트너✅\s*/g, "").slice(0, 120)}
                     {(b.desc || b.description || "").replace(/🤝Hebron파트너✅\s*/g, "").length > 120 ? "..." : ""}
                   </div>
@@ -28812,31 +28215,31 @@ function BusinessDirectoryScreen({ onHome }: { onHome?: () => void }) {
                   {b.phone && (
                     <a href={`tel:${b.phone}`}
                       style={{ display: "flex", alignItems: "center", gap: 5, padding: "7px 14px", minHeight: 44,
-                        background: "#F0FDF4", border: "1px solid #BBF7D0", borderRadius: 10,
-                        textDecoration: "none", fontSize: 13, color: "var(--color-success)", fontWeight: 700 }}>
-                      📞 {b.phone}
+                        background: "var(--color-surface)", border: "1px solid var(--color-border)", borderRadius: 12,
+                        textDecoration: "none", fontSize: 17, color: "var(--color-success)", fontWeight: 700 }}>
+                      {b.phone}
                     </a>
                   )}
                   {b.website && b.website !== "없음" && (
                     <a href={b.website.startsWith("http") ? b.website : `https://${b.website}`}
                       target="_blank" rel="noopener noreferrer"
                       style={{ display: "flex", alignItems: "center", gap: 5, padding: "7px 14px", minHeight: 44,
-                        background: "#EFF6FF", border: "1px solid #BFDBFE", borderRadius: 10,
-                        textDecoration: "none", fontSize: 12, color: "#2563EB", fontWeight: 700 }}>
-                      🔗 {ko ? "웹사이트" : "Website"}
+                        background: "var(--color-surface-warm)", border: "1px solid var(--color-border)", borderRadius: 12,
+                        textDecoration: "none", fontSize: 17, color: "var(--color-primary)", fontWeight: 700 }}>
+                      {ko ? "웹사이트" : "Website"}
                     </a>
                   )}
                   {b.email && (
                     <a href={`mailto:${b.email}`}
                       style={{ display: "flex", alignItems: "center", gap: 5, padding: "7px 14px", minHeight: 44,
-                        background: "#FFF7ED", border: "1px solid #FED7AA", borderRadius: 10,
-                        textDecoration: "none", fontSize: 12, color: "#C2410C", fontWeight: 700 }}>
-                      ✉️ {b.email}
+                        background: "var(--color-surface-warm)", border: "1px solid var(--color-border)", borderRadius: 12,
+                        textDecoration: "none", fontSize: 17, color: "var(--color-primary)", fontWeight: 700 }}>
+                      {b.email}
                     </a>
                   )}
                 </div>
                 {b.address && (
-                  <div style={{ marginTop: 8, fontSize: 12, color: "var(--color-text-muted)" }}>📍 {b.address}</div>
+                  <div style={{ marginTop: 8, fontSize: 16, color: "var(--color-text-muted)" }}>{b.address}</div>
                 )}
               </div>
               </div>
@@ -28847,20 +28250,20 @@ function BusinessDirectoryScreen({ onHome }: { onHome?: () => void }) {
 
         {/* 등재 CTA */}
         <div style={{ marginTop: 24, background: "var(--color-surface)",
-          border: "1px solid var(--color-border)", borderRadius: 16, padding: "20px 18px", textAlign: "center" }}>
-          <div style={{ marginBottom: 8 }}><Store size={17} strokeWidth={2} /></div>
-          <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14,
+          border: "1px solid var(--color-border)", borderRadius: 0, padding: "20px 18px", textAlign: "center" }}>
+          
+          <div style={{ fontWeight: 800, fontSize: 18,
             color: "var(--color-text-primary)", marginBottom: 6 }}>
             {ko ? "업소가 없나요?" : "Not listed yet?"}
           </div>
-          <div style={{ fontSize: 13, color: "var(--color-text-secondary)", marginBottom: 14, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 16, color: "var(--color-text-secondary)", marginBottom: 14, lineHeight: 1.7 }}>
             {ko ? "한인 업소는 무료로 올릴 수 있어요. 아는 곳을 알려 주셔도 좋아요." : "Korean-owned businesses are listed for free. You can also tell us about one you know."}
           </div>
           <a href="/ad-request.html#business"
             style={{ display: "inline-flex", alignItems: "center", minHeight: 44, background: "var(--color-primary)", color: "var(--color-text-inverse)",
-              padding: "0 24px", borderRadius: 10, textDecoration: "none",
-              fontSize: 13, fontWeight: 800, fontFamily: "Geist,Pretendard Variable,sans-serif" }}>
-            {ko ? "무료 등재 신청 →" : "Register Free →"}
+              padding: "0 24px", borderRadius: 12, textDecoration: "none",
+              fontSize: 17, fontWeight: 800 }}>
+            {ko ? "무료 등재 신청" : "Register Free"}
           </a>
         </div>
       </div>
@@ -28873,21 +28276,21 @@ function StoreScreen({ onHome }: { onHome?: () => void }) {
   const ko = lang === "ko";
 
   return (
-    <div style={{ paddingBottom: 96, background: "#F2F2F7", minHeight: "100vh" }}>
+    <div style={{ paddingBottom: 32 }}>
       <BackToHomeButton onHome={onHome} lang={lang} />
       <div style={{ padding: "28px 20px 0", textAlign: "center" }}>
         <div style={{ marginBottom: 12 }}><ShoppingCart size={45} strokeWidth={2} /></div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 22, color: "#1B2A4A", marginBottom: 6 }}>
+        <div style={{ fontWeight: 800, fontSize: 26, color: "var(--color-text-primary)", marginBottom: 6 }}>
           {ko ? "헤브론 스토어" : "Hebron Store"}
         </div>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 14, color: "#64748B", lineHeight: 1.6 }}>
+        <div style={{ fontSize: 17, color: "var(--color-text-primary)", lineHeight: 1.6 }}>
           {ko ? "새로 정착하는 모든 이를 위한 도구·서비스를 곧 선보입니다." : "Settlement tools & services for every newcomer — coming soon."}
         </div>
       </div>
-      <div style={{ margin: "28px 20px 0", background: "#fff", borderRadius: 20, boxShadow: "0 4px 20px rgba(0,0,0,0.07)", overflow: "hidden" }}>
-        <div style={{ height: 5, background: "linear-gradient(90deg,#F2994A,#C9A227)" }} />
+      <div style={{ margin: "28px 20px 0", background: "var(--color-surface)", borderRadius: 0, overflow: "hidden" }}>
+        <div style={{ height: 5, background: "var(--color-primary)" }} />
         <div style={{ padding: "24px 20px" }}>
-          <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 15, color: "#1B2A4A", marginBottom: 16 }}>
+          <div style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-primary)", marginBottom: 16 }}>
             {ko ? "🔜 준비 중인 상품" : "🔜 Coming Soon"}
           </div>
           {([
@@ -28896,36 +28299,36 @@ function StoreScreen({ onHome }: { onHome?: () => void }) {
             { emoji: "🤝", name: ko ? "Hebron Gig 서비스" : "Hebron Gig Services", desc: ko ? "한인 커뮤니티 전문가 매칭" : "Korean community service matching" },
             { emoji: "🏙️", name: ko ? "도시별 정착 키트" : "City Settlement Kit", desc: ko ? "내가 이사할 도시 맞춤 패키지" : "Personalized city moving package" },
           ] as { emoji: string; name: string; desc: string }[]).map((item, i) => (
-            <div key={i} style={{ display: "flex", alignItems: "center", gap: 14, padding: "12px 0", borderBottom: i < 3 ? "1px solid #F1F5F9" : "none" }}>
-              <span style={{ fontSize: 24, flexShrink: 0 }}>{item.emoji}</span>
+            <div key={i} style={{ display: "flex", alignItems: "center", gap: 14, padding: "12px 0", borderBottom: i < 3 ? "1px solid var(--color-border)" : "none" }}>
+              <span style={{ fontSize: 26, flexShrink: 0 }}>{item.emoji}</span>
               <div style={{ flex: 1 }}>
-                <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 13, color: "#1B2A4A" }}>{item.name}</div>
-                <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "#64748B", marginTop: 2 }}>{item.desc}</div>
+                <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)" }}>{item.name}</div>
+                <div style={{ fontSize: 16, color: "var(--color-text-primary)", marginTop: 2 }}>{item.desc}</div>
               </div>
-              <div style={{ background: "#FEF3C7", border: "1px solid #F59E0B", borderRadius: 99, padding: "2px 8px", fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: "#D97706", whiteSpace: "nowrap" as const }}>
+              <div style={{ background: "var(--sun)", border: "1px solid var(--sun-e)", borderRadius: 0, padding: "2px 8px", fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)", whiteSpace: "nowrap" as const }}>
                 {ko ? "준비중" : "SOON"}
               </div>
             </div>
           ))}
         </div>
       </div>
-      <div style={{ margin: "16px 20px 0", background: "#fff", borderRadius: 16, boxShadow: "0 2px 12px rgba(0,0,0,0.06)", overflow: "hidden" }}>
-        <div style={{ height: 4, background: "linear-gradient(90deg,#6EE7B7,#34d399)" }} />
+      <div style={{ margin: "16px 20px 0", background: "var(--color-surface)", borderRadius: 0, overflow: "hidden" }}>
+        <div style={{ height: 4, background: "var(--color-primary)" }} />
         <div style={{ padding: "18px 20px" }}>
-          <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 13, color: "#065f46", marginBottom: 4 }}>
-            💌 {ko ? "오픈 소식을 먼저 받아보세요" : "Be the first to know"}
+          <div style={{ fontWeight: 800, fontSize: 17, color: "var(--color-success)", marginBottom: 4 }}>
+            {ko ? "오픈 소식을 먼저 받아보세요" : "Be the first to know"}
           </div>
-          <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "#475569", marginBottom: 14, lineHeight: 1.5 }}>
+          <div style={{ fontSize: 16, color: "var(--color-text-secondary)", marginBottom: 14, lineHeight: 1.5 }}>
             {ko ? "스토어 오픈 시 이메일로 먼저 알려드립니다." : "We will notify you by email when the store opens."}
           </div>
           <a href="mailto:hebronplatform@gmail.com?subject=헤브론 스토어 오픈 알림 신청&body=이름:%0A이메일:%0A관심 상품:"
-            style={{ display: "block", background: "linear-gradient(135deg,#065f46,#047857)", color: "#fff", textAlign: "center" as const, padding: "12px", borderRadius: 12, fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 13, textDecoration: "none" }}>
+            style={{ display: "block", background: "var(--color-primary)", color: "var(--color-text-inverse)", textAlign: "center" as const, padding: "12px", borderRadius: 12, fontWeight: 800, fontSize: 17, textDecoration: "none" }}>
             {ko ? "📧 알림 신청하기" : "📧 Notify Me"}
           </a>
         </div>
       </div>
       <div style={{ padding: "20px", textAlign: "center" as const }}>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-muted)" }}>
+        <div style={{ fontSize: 16, color: "var(--color-text-muted)" }}>
           {ko ? "곧 찾아옵니다. 기대해 주세요 🙏" : "Coming soon. Thank you for your patience 🙏"}
         </div>
       </div>
@@ -28936,103 +28339,74 @@ function StoreScreen({ onHome }: { onHome?: () => void }) {
 /* ─────────────────────────────────────────
    데스크탑 사이드바 — lg 이상 화면에서 좌측 고정 네비게이션
 ───────────────────────────────────────── */
+/* 조각보 표지 — 정적 페이지의 위 메뉴와 같은 그림, 같은 글자 */
+function Brand() {
+  return (
+    <span className="brand" style={{ textAlign: "left" }}>
+      <svg className="mark" viewBox="0 0 30 30" width="30" height="30" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: BRAND_MARK }} />
+      <span>HebronGuide<sup className="tm-mark">™</sup></span>
+    </span>
+  );
+}
+
 function DesktopSidebar({ activeTab, onNavigate, onSearch }: { activeTab: number; onNavigate: (tab: number, subTab?: number) => void; onSearch?: () => void }) {
   const { lang } = useI18n();
   const city = useCityConfig();
   const ko = lang === "ko";
   const SIDEBAR_ITEMS = [
     /* 위 넷은 폰 아래 탭과 같은 이름·순서 (2026-11-02) */
-    { tab: 0,  icon: Home,          color: "#FBBF24", labelKo: "홈",    labelEn: "Home" },
-    { tab: 1,  icon: ClipboardList, color: "#F2994A", labelKo: "첫 주", labelEn: "Week 1" },
-    { tab: 2,  icon: Users,         color: "#7C3AED", labelKo: "사람",  labelEn: "People" },
-    { tab: 5,  icon: HeartPulse,    color: "#DC2626", labelKo: "도움",  labelEn: "Help" },
-    { tab: 3,  icon: Utensils,      color: "#EF4444", labelKo: "맛집",  labelEn: "Food" },
-    { tab: 4,  icon: Map,           color: "#06B6D4", labelKo: "탐방",  labelEn: "Explore" },
-    { tab: 6,  icon: Briefcase,     color: "#059669", labelKo: "취업",  labelEn: "Jobs" },
-    { tab: 7,  icon: GraduationCap, color: "#8B5CF6", labelKo: "교육",  labelEn: "Schools" },
-    { tab: 8,  icon: DollarSign,    color: "#0EA5E9", labelKo: "생활비", labelEn: "Costs" },
-    { tab: 12, icon: Building2,     color: "#4F46E5", labelKo: "한인 업소", labelEn: "Business" },
-    { tab: 13, icon: LifeBuoy,      color: "#14B8A6", labelKo: "지원기관",    labelEn: "Support Orgs" },
+    { tab: 0,  labelKo: "홈",    labelEn: "Home" },
+    { tab: 1,  labelKo: "첫 주", labelEn: "Week 1" },
+    { tab: 2,  labelKo: "사람",  labelEn: "People" },
+    { tab: 5,  labelKo: "도움",  labelEn: "Help" },
+    { tab: 3,  labelKo: "맛집",  labelEn: "Food" },
+    { tab: 4,  labelKo: "탐방",  labelEn: "Explore" },
+    { tab: 6,  labelKo: "취업",  labelEn: "Jobs" },
+    { tab: 7,  labelKo: "교육",  labelEn: "Schools" },
+    { tab: 8,  labelKo: "생활비", labelEn: "Costs" },
+    { tab: 12, labelKo: "한인 업소", labelEn: "Business" },
+    { tab: 13, labelKo: "지원기관",    labelEn: "Support Orgs" },
   ];
   return (
-    <aside className="hidden lg:flex flex-col fixed left-0 top-0 h-screen w-64 z-40"
-      style={{ background: "var(--color-surface)", borderRight: "1px solid var(--color-border)" }}>{/* 밝게 (2026-11-02, 설계도 ⑦-7) */}
-      {/* 로고 — 모바일 헤더와 동일한 아이콘+워드마크 */}
-      <div style={{ padding: "20px 16px 16px", borderBottom: "1px solid var(--color-border)" }}>
-        <a href="https://hebronguide.com" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}>
-          <div className="flex items-center justify-center overflow-hidden"
-            style={{ width: 34, height: 34, borderRadius: 10, border: "1px solid rgba(242,153,74,0.25)", background: "rgba(242,153,74,0.08)", flexShrink: 0 }}>
-            <img src={logoImg} alt="HebronGuide Logo" style={{ width: 28, height: 28, objectFit: "contain" }}
-              onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; const fb = e.currentTarget.nextElementSibling as HTMLElement; if (fb) fb.style.display = "flex"; }} />
-            <span style={{ display: "none", alignItems: "center", justifyContent: "center", width: 28, height: 28, fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 13, color: "#F2994A" }}>HG</span>
-          </div>
-          <div>
-            <div style={{ lineHeight: 1 }}>
-              <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 15, letterSpacing: "1px", color: "var(--color-text-primary)" }}>HEBRON</span>
-              <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 500, fontStyle: "italic", fontSize: 15, letterSpacing: "1px", color: "#B8901C" }}>GUIDE</span>
-            </div>
-            <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 600, fontSize: 12, color: "var(--color-text-secondary)", marginTop: 2 }}>
-              {city.nameEn.toUpperCase()}
-            </div>
-          </div>
+    <aside className="hidden lg:block fixed left-0 top-0 h-screen w-64 z-40 overflow-y-auto" style={{ background: "var(--color-surface)", borderRight: "1px solid var(--color-border)" }}>
+      <div className="jg" style={{ padding: "20px 0 24px" }}>
+        <a href="https://hebronguide.com" style={{ display: "block", padding: "0 24px" }}>
+          <Brand />
+          <span style={{ display: "block", fontSize: 16, lineHeight: "22px", color: "var(--color-text-secondary)" }}>{ko ? "글로벌 환대 플랫폼" : "Global Hospitality Platform"}</span>
         </a>
-      </div>
-      {/* 🔍 검색 버튼 */}
-      {onSearch && (
-        <div style={{ padding: "8px 8px 4px" }}>
-          <button onClick={onSearch}
-            style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "10px 12px",
-              borderRadius: 12, border: "1px solid var(--color-border)", cursor: "pointer",
-              background: "var(--color-background)", transition: "all 0.15s ease" }}
-            onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "rgba(242,153,74,0.12)"; (e.currentTarget as HTMLElement).style.borderColor = "rgba(242,153,74,0.35)"; }}
-            onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "var(--color-background)"; (e.currentTarget as HTMLElement).style.borderColor = "var(--color-border)"; }}>
-            <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
-              <circle cx="9" cy="9" r="6" stroke="#64748B" strokeWidth="2"/>
-              <path d="M13.5 13.5L17 17" stroke="#64748B" strokeWidth="2" strokeLinecap="round"/>
-            </svg>
-            <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 500, fontSize: 13,
-              color: "var(--color-text-muted)" }}>
-              {ko ? "검색..." : "Search..."}
-            </span>
-            <span style={{ marginLeft: "auto", fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12,
-              color: "var(--color-text-muted)", background: "var(--color-surface)",
-              padding: "2px 6px", borderRadius: 5 }}>⌘K</span>
-          </button>
-        </div>
-      )}
-      {/* 네비게이션 */}
-      <nav style={{ flex: 1, padding: "8px 8px", overflowY: "auto" }}>
-        {SIDEBAR_ITEMS.map(item => {
-          const isActive = activeTab === item.tab;
-          const IconComp = item.icon;
-          return (
-            <button key={item.tab} onClick={() => onNavigate(item.tab)}
-              style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, padding: "10px 12px",
-                borderRadius: 12, border: "none", cursor: "pointer", marginBottom: 2,
-                background: isActive ? "var(--color-background)" : "transparent",
-                outline: isActive ? "1.5px solid rgba(242,153,74,0.4)" : undefined,
-                transition: "all 0.15s ease" }}>
-              <div style={{
-                width: 30, height: 30, borderRadius: 9, flexShrink: 0,
-                background: isActive ? item.color : `${item.color}18`,
-                display: "flex", alignItems: "center", justifyContent: "center",
-              }}>
-                <IconComp size={16} color={isActive ? "#fff" : item.color} strokeWidth={1.8} />
-              </div>
-              <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: isActive ? 800 : 500,
-                fontSize: 14, color: isActive ? "var(--color-text-primary)" : "var(--color-text-secondary)" }}>
-                {ko ? item.labelKo : item.labelEn}
-              </span>
+        <p style={{ padding: "0 24px", marginTop: 18, fontSize: 21, fontWeight: 800, letterSpacing: "-0.03em" }}>{ko ? city.nameKo : city.nameEn}</p>
+        {onSearch && (
+          <div style={{ padding: "10px 20px 6px" }}>
+            <button type="button" className="inp" onClick={onSearch}
+              style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 52, padding: "0 14px", cursor: "pointer", textAlign: "left" }}>
+              <Search size={18} strokeWidth={2.2} aria-hidden="true" style={{ flexShrink: 0 }} />
+              <span style={{ color: "var(--color-text-muted)" }}>{ko ? "검색" : "Search"}</span>
+              <span style={{ marginLeft: "auto", fontSize: 16, color: "var(--color-text-muted)" }}>⌘K</span>
             </button>
-          );
-        })}
-      </nav>
+          </div>
+        )}
+        <nav aria-label={ko ? `${city.nameKo} 메뉴` : `${city.nameEn} menu`} style={{ marginTop: 10 }}>
+          {SIDEBAR_ITEMS.map((item, i) => {
+            const isActive = activeTab === item.tab;
+            return (
+              <button key={item.tab} type="button" onClick={() => onNavigate(item.tab)} aria-current={isActive ? "page" : undefined}
+                className="hover:underline"
+                style={{ display: "block", width: "100%", minHeight: 46, padding: "9px 20px", textAlign: "left", fontSize: 18, lineHeight: "26px",
+                  borderLeft: `4px solid ${isActive ? "var(--ink)" : "transparent"}`,
+                  background: isActive ? "var(--color-surface-warm)" : "transparent",
+                  fontWeight: isActive ? 800 : 600, marginTop: i === 4 ? 14 : 0, textUnderlineOffset: 5 }}>
+                {ko ? item.labelKo : item.labelEn}
+              </button>
+            );
+          })}
+        </nav>
+      </div>
     </aside>
   );
 }
 
 /* ─────────────────────────────────────────
-   🎙️ AI 통역기 (TranslateModal) v3.0
+   AI 통역기 (TranslateModal) v3.0
    Web Speech API (STT) + Claude AI 번역 + TTS 음성 출력
    실시간 자막 · 이어폰/스피커 자동 출력 · 양방향 한↔영
 ───────────────────────────────────────── */
@@ -29175,38 +28549,38 @@ function TranslateModal({ onClose, lang }: { onClose: () => void; lang: string; 
   };
 
   return (
-    <div style={{ position:"fixed", inset:0, zIndex:300, background:"rgba(0,0,0,0.6)",
-      backdropFilter:"blur(8px)", display:"flex", alignItems:"flex-end" }} onClick={handleClose}>
+    <div style={{ position:"fixed", inset:0, zIndex:300, background:"var(--color-scrim)",
+      display:"flex", alignItems:"flex-end" }} onClick={handleClose}>
       <div role="dialog" aria-modal="true" aria-label={ko ? "AI 통역기" : "AI Interpreter"}
         style={{ width:"100%", maxWidth:430, margin:"0 auto", background:"var(--color-surface)",
-        borderRadius:"24px 24px 0 0", paddingBottom:"env(safe-area-inset-bottom,20px)",
-        boxShadow:"0 -8px 48px rgba(0,0,0,0.4)", maxHeight:"90vh", overflowY:"auto" }}
+        borderRadius:0, paddingBottom:"env(safe-area-inset-bottom,20px)",
+        maxHeight:"90vh", overflowY:"auto" }}
         onClick={e => e.stopPropagation()}>
 
         {/* ── 헤더 ── */}
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"18px 18px 0" }}>
           <div>
-            <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize:16, color: "var(--color-text-primary)",
+            <div style={{ fontWeight: 800, fontSize:19, color: "var(--color-text-primary)",
               display:"flex", alignItems:"center", gap:7 }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ verticalAlign: "-3px", marginRight: 6 }}><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0" /><path d="M12 18v3" /></svg>{ko ? "AI 통역기" : "AI Interpreter"}
-              {isSpeaking && <span style={{ fontSize:12, background:"rgba(110,231,183,0.2)", color: "var(--color-success)",
-                borderRadius:8, padding:"2px 8px", fontWeight:700 }}>{ko ? "재생 중" : "Playing"}</span>}
+              {isSpeaking && <span style={{ fontSize:17, background:"var(--mint)", color: "var(--color-success)",
+                borderRadius:0, padding:"2px 8px", fontWeight:700 }}>{ko ? "재생 중" : "Playing"}</span>}
             </div>
-            <div style={{ fontSize:12, color: "var(--color-text-muted)", marginTop:2, fontFamily:"Geist,Pretendard Variable,sans-serif" }}>
+            <div style={{ fontSize:16, color: "var(--color-text-muted)", marginTop:2 }}>
               {ko ? "음성 인식 · AI 번역 · 음성 출력" : "Speech Recognition · AI Translation · TTS"}
             </div>
           </div>
           <div style={{ display:"flex", gap:8, alignItems:"center" }}>
             {/* 자동 읽기 토글 */}
             <button onClick={() => setAutoSpeak(a => !a)} aria-pressed={autoSpeak}
-              style={{ border:"none", background: autoSpeak ? "rgba(15,118,110,0.10)" : "rgba(27,42,74,0.08)",
-                borderRadius:22, padding:"0 14px", minHeight:44, cursor:"pointer",
-                fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:13, fontWeight:700,
+              style={{ border:"none", background: autoSpeak ? "var(--mint)" : "var(--color-surface-warm)",
+                borderRadius:24, padding:"0 14px", minHeight:44, cursor:"pointer",
+                fontSize:17, fontWeight:700,
                 color: autoSpeak ? "var(--color-success)" : "var(--color-text-secondary)" }}>
               {autoSpeak ? (ko ? "소리 켬" : "Sound on") : (ko ? "소리 끔" : "Sound off")}
             </button>
             <button onClick={handleClose} aria-label={ko ? "닫기" : "Close"}
-              style={{ border:"none", background:"rgba(27,42,74,0.1)", borderRadius:"50%",
+              style={{ border:"none", background:"var(--color-surface-warm)", borderRadius:"50%",
                 width:44, height:44, cursor:"pointer", color: "var(--color-text-primary)",
                 display:"flex", alignItems:"center", justifyContent:"center" }}><X size={18} strokeWidth={2.2} aria-hidden="true" /></button>
           </div>
@@ -29216,42 +28590,42 @@ function TranslateModal({ onClose, lang }: { onClose: () => void; lang: string; 
 
           {/* ── 방향 전환 ── */}
           <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:14 }}>
-            <div style={{ flex:1, background:"rgba(27,42,74,0.07)", borderRadius:12,
+            <div style={{ flex:1, background:"var(--color-surface-warm)", borderRadius:0,
               padding:"10px 14px", textAlign:"center" }}>
-              <div style={{ fontSize:18 }}>{fromFlag}</div>
-              <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, fontWeight:700,
+              <div style={{ fontSize:21 }}>{fromFlag}</div>
+              <div style={{ fontSize:17, fontWeight:700,
                 color: "var(--color-text-primary)", marginTop:3 }}>{fromLabel}</div>
-              <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, color: "var(--color-text-muted)" }}>
+              <div style={{ fontSize:16, color: "var(--color-text-muted)" }}>
                 {ko ? "입력" : "Input"}
               </div>
             </div>
             <button onClick={flipDir} aria-label={ko ? "통역 방향 바꾸기" : "Swap languages"}
-              style={{ width:44, height:44, borderRadius:"50%", border:"1px solid rgba(201,162,39,0.4)",
-                background:"rgba(201,162,39,0.12)", cursor:"pointer", fontSize:18,
+              style={{ width:44, height:44, borderRadius:"50%", border:"1px solid var(--sun-e)",
+                background:"var(--sun)", cursor:"pointer", fontSize:21,
                 display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
               ⇄
             </button>
-            <div style={{ flex:1, background:"rgba(110,231,183,0.08)", borderRadius:12,
-              padding:"10px 14px", textAlign:"center", border:"1px solid rgba(110,231,183,0.2)" }}>
-              <div style={{ fontSize:18 }}>{toFlag}</div>
-              <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, fontWeight:700,
+            <div style={{ flex:1, background:"var(--mint)", borderRadius:0,
+              padding:"10px 14px", textAlign:"center", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--mint-e)" }}>
+              <div style={{ fontSize:21 }}>{toFlag}</div>
+              <div style={{ fontSize:17, fontWeight:700,
                 color: "var(--color-success)", marginTop:3 }}>{toLabel}</div>
-              <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, color:"var(--color-success)" }}>
+              <div style={{ fontSize:16, color:"var(--color-success)" }}>
                 {ko ? "번역 출력" : "Output"}
               </div>
             </div>
           </div>
 
           {/* ── 원문 자막 ── */}
-          <div style={{ background:"rgba(27,42,74,0.06)", borderRadius:14,
+          <div style={{ background:"var(--color-surface-warm)", borderRadius:0,
             padding:"12px 14px", minHeight:54, marginBottom:8,
-            border:"1px solid rgba(27,42,74,0.1)" }}>
-            <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, color: "var(--color-text-muted)",
-              fontWeight:700, letterSpacing:"0.08em", marginBottom:5 }}>
+            border:"1px solid var(--color-border)" }}>
+            <div style={{ fontSize:17, color: "var(--color-text-muted)",
+              fontWeight:700, marginBottom:5 }}>
               {fromFlag} {ko ? "원문 (자막)" : "Original (caption)"}
             </div>
-            <div style={{ fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif", fontSize:14,
-              color: original ? "#1B2A4A" : "var(--color-text-muted)", lineHeight:1.7, minHeight:22 }}>
+            <div style={{ fontSize:17,
+              color: original ? "var(--color-text-primary)" : "var(--color-text-muted)", lineHeight:1.7, minHeight:22 }}>
               {original || (interim
                 ? <span style={{ color: "var(--color-text-secondary)", fontStyle:"italic" }}>{interim}...</span>
                 : <span>{ko ? "아래 버튼을 눌러 말씀하세요" : "Tap the button below to speak"}</span>
@@ -29260,44 +28634,44 @@ function TranslateModal({ onClose, lang }: { onClose: () => void; lang: string; 
           </div>
 
           {/* ── 번역 자막 ── */}
-          <div style={{ background: translated ? "rgba(110,231,183,0.07)" : "rgba(27,42,74,0.03)",
-            borderRadius:14, padding:"12px 14px", minHeight:54, marginBottom:12,
-            border:`1px solid ${translated ? "rgba(110,231,183,0.25)" : "rgba(27,42,74,0.06)"}`,
+          <div style={{ background: translated ? "var(--mint)" : "var(--color-surface-warm)",
+            borderRadius:0, padding:"12px 14px", minHeight:54, marginBottom:12,
+            border:`1px solid var(--color-border)`,
             transition:"all 0.3s" }}>
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:5 }}>
-              <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, color:"var(--color-success)",
-                fontWeight:700, letterSpacing:"0.08em" }}>
+              <div style={{ fontSize:17, color:"var(--color-success)",
+                fontWeight:700 }}>
                 {toFlag} {ko ? "번역 결과 (자막)" : "Translation (caption)"}
               </div>
               {translated && (
                 <div style={{ display:"flex", gap:6 }}>
                   {isSpeaking
                     ? <button onClick={stopSpeak}
-                        style={{ border:"none", background:"rgba(239,68,68,0.12)", color:"#B91C1C",
-                          borderRadius:10, padding:"0 12px", minHeight:44, cursor:"pointer",
-                          fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:13, fontWeight:700 }}>
+                        style={{ border:"none", background:"var(--rose)", color:"var(--color-error)",
+                          borderRadius:12, padding:"0 12px", minHeight:44, cursor:"pointer",
+                          fontSize:17, fontWeight:700 }}>
                         {ko ? "중지" : "Stop"}
                       </button>
                     : <button onClick={() => speak(translated, toBcp)}
-                        style={{ border:"none", background:"rgba(15,118,110,0.10)", color: "var(--color-success)",
-                          borderRadius:10, padding:"0 12px", minHeight:44, cursor:"pointer",
-                          fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:13, fontWeight:700 }}>
+                        style={{ border:"none", background:"var(--mint)", color: "var(--color-success)",
+                          borderRadius:12, padding:"0 12px", minHeight:44, cursor:"pointer",
+                          fontSize:17, fontWeight:700 }}>
                         {ko ? "다시 듣기" : "Play again"}
                       </button>
                   }
                   <button onClick={() => navigator.clipboard?.writeText(translated)}
-                    style={{ border:"none", background:"rgba(27,42,74,0.08)", color: "var(--color-text-secondary)",
-                      borderRadius:10, padding:"0 12px", minHeight:44, cursor:"pointer",
-                      fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:13, fontWeight:700 }}>
+                    style={{ border:"none", background:"var(--color-surface-warm)", color: "var(--color-text-secondary)",
+                      borderRadius:12, padding:"0 12px", minHeight:44, cursor:"pointer",
+                      fontSize:17, fontWeight:700 }}>
                     {ko ? "복사" : "Copy"}
                   </button>
                 </div>
               )}
             </div>
-            <div style={{ fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif", fontSize:15,
-              color: translated ? "#1B2A4A" : "var(--color-text-muted)", lineHeight:1.7, minHeight:22 }}>
+            <div style={{ fontSize:17,
+              color: translated ? "var(--color-text-primary)" : "var(--color-text-muted)", lineHeight:1.7, minHeight:22 }}>
               {isTranslating
-                ? <span style={{ color:"var(--color-success)", fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12 }}>
+                ? <span style={{ color:"var(--color-success)", fontSize:16 }}>
                     {ko ? "번역하는 중..." : "Translating..."}
                   </span>
                 : (translated || (ko ? "번역 결과가 여기에 표시됩니다" : "Translation will appear here"))}
@@ -29306,9 +28680,9 @@ function TranslateModal({ onClose, lang }: { onClose: () => void; lang: string; 
 
           {/* ── 오류 메시지 ── */}
           {errMsg && (
-            <div style={{ background:"rgba(239,68,68,0.1)", border:"1px solid rgba(239,68,68,0.3)",
-              borderRadius:10, padding:"8px 12px", marginBottom:10,
-              fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, color:"#B91C1C" }}>
+            <div style={{ background:"var(--rose)", border:"1px solid var(--rose-e)",
+              borderRadius:0, padding:"8px 12px", marginBottom:10,
+              fontSize:16, color:"var(--color-error)" }}>
               <TriangleAlert size={13} strokeWidth={2} aria-hidden="true" style={{ verticalAlign: "-2px", marginRight: 6 }} />{errMsg}
             </div>
           )}
@@ -29322,20 +28696,17 @@ function TranslateModal({ onClose, lang }: { onClose: () => void; lang: string; 
               style={{
                 width:"100%", padding:"16px 0",
                 background: isListening
-                  ? "linear-gradient(135deg,#EF4444,#DC2626)"
-                  : "linear-gradient(135deg,#6EE7B7,#34d399)",
-                border:"none", borderRadius:14, cursor:"pointer",
-                fontFamily:"Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize:15,
-                color: isListening ? "#fff" : "#0d1117",
+                  ? "var(--color-error)"
+                  : "var(--color-text-primary)",
+                border:"none", borderRadius:12, cursor:"pointer",
+                fontWeight: 800, fontSize:18,
+                color: "var(--color-text-inverse)",
                 display:"flex", alignItems:"center", justifyContent:"center", gap:10,
-                boxShadow: isListening
-                  ? "0 0 24px rgba(239,68,68,0.5)"
-                  : "0 4px 20px rgba(110,231,183,0.35)",
                 transition:"all 0.18s",
                 marginBottom:10,
               }}>
               <span aria-hidden="true" style={{ display:"inline-flex" }}>{isListening
-                ? <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#DC2626" /></svg>
+                ? <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="var(--color-text-inverse)" /></svg>
                 : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0" /><path d="M12 18v3" /></svg>}</span>
               {isListening
                 ? (ko ? "듣는 중... (손 떼면 중지)" : "Listening... (release to stop)")
@@ -29351,25 +28722,24 @@ function TranslateModal({ onClose, lang }: { onClose: () => void; lang: string; 
               onKeyDown={e => e.key === "Enter" && handleTextSubmit()}
               placeholder={ko ? `${fromLabel}로 입력...` : `Type in ${fromLabel}...`}
               aria-label={ko ? `${fromLabel}로 입력` : `Type in ${fromLabel}`}
-              style={{ flex:1, minWidth:0, minHeight:44, background:"rgba(27,42,74,0.05)", border:"1px solid rgba(27,42,74,0.14)",
-                borderRadius:12, padding:"0 14px", fontSize:14, color: "var(--color-text-primary)",
-                fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif" }}
+              style={{ flex:1, minWidth:0, minHeight:44, background:"var(--color-surface-warm)", border:"1px solid var(--color-border)",
+                borderRadius:12, padding:"0 14px", fontSize:17, color: "var(--color-text-primary)" }}
             />
             <button onClick={handleTextSubmit}
               disabled={!textInput.trim()} aria-label={ko ? "번역하기" : "Translate"}
-              style={{ background: textInput.trim() ? "var(--color-primary)" : "rgba(27,42,74,0.06)",
+              style={{ background: textInput.trim() ? "var(--color-primary)" : "var(--color-surface-warm)",
                 border:"none", borderRadius:12, minWidth:48, minHeight:44, padding:"0 14px", cursor: textInput.trim() ? "pointer" : "default",
-                fontFamily:"Geist,Pretendard Variable,sans-serif", fontWeight:800, fontSize:14,
+                fontWeight:800, fontSize:18,
                 color: textInput.trim() ? "var(--color-text-inverse)" : "var(--color-text-muted)" }}>
               {ko ? "번역" : "Go"}
             </button>
           </div>
 
           {/* ── 안내 ── */}
-          <div style={{ marginTop:12, padding:"10px 12px", background:"rgba(27,42,74,0.04)",
-            borderRadius:10, display:"flex", gap:8, alignItems:"flex-start" }}>
+          <div style={{ marginTop:12, padding:"10px 12px", background:"var(--color-surface-warm)",
+            borderRadius:0, display:"flex", gap:8, alignItems:"flex-start" }}>
             <span style={{ flexShrink:0, marginTop:1 }}><EmojiIcon emoji={"🎧"} size={11} /></span>
-            <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, color: "var(--color-text-muted)", lineHeight:1.6 }}>
+            <div style={{ fontSize:16, color: "var(--color-text-muted)", lineHeight:1.6 }}>
               {ko
                 ? "이어폰 연결 시 번역 음성이 자동으로 이어폰으로 재생됩니다. '소리 켬' 상태에서 번역 완료 즉시 음성이 출력됩니다."
                 : "When earphones are connected, translated audio plays automatically through them. With 'Sound on', audio plays immediately after translation."}
@@ -29379,19 +28749,19 @@ function TranslateModal({ onClose, lang }: { onClose: () => void; lang: string; 
           {/* ── 최근 번역 기록 ── */}
           {history.length > 0 && (
             <div style={{ marginTop:12 }}>
-              <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, fontWeight:700,
-                color: "var(--color-text-muted)", letterSpacing:"0.08em", marginBottom:6 }}>
+              <div style={{ fontSize:17, fontWeight:700,
+                color: "var(--color-text-muted)", marginBottom:6 }}>
                 {ko ? "최근 번역" : "Recent"}
               </div>
               {history.slice(0,3).map((h, i) => (
                 <button key={i} type="button"
                   onClick={() => { setOriginal(h.orig); setTranslated(h.trans); if (autoSpeak) speak(h.trans, toBcp); }}
-                  style={{ display:"block", width:"100%", textAlign:"left", border:"none", background:"rgba(27,42,74,0.04)", borderRadius:10, padding:"8px 12px",
+                  style={{ display:"block", width:"100%", textAlign:"left", border:"none", background:"var(--color-surface-warm)", borderRadius:12, padding:"8px 12px",
                     marginBottom:5, cursor:"pointer", minHeight:44,
-                    borderLeft:"2px solid rgba(15,118,110,0.35)" }}>
-                  <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, color: "var(--color-text-secondary)",
+                    borderLeft:"2px solid var(--color-border)" }}>
+                  <div style={{ fontSize:16, color: "var(--color-text-secondary)",
                     marginBottom:2, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{h.orig}</div>
-                  <div style={{ fontFamily:"Geist,Pretendard Variable,sans-serif", fontSize:12, color:"var(--color-success)",
+                  <div style={{ fontSize:16, color:"var(--color-success)",
                     whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{h.trans}</div>
                 </button>
               ))}
@@ -29403,11 +28773,11 @@ function TranslateModal({ onClose, lang }: { onClose: () => void; lang: string; 
           onClick={handleClose}
           style={{
             width:"100%", marginTop:14,
-            background:"rgba(27,42,74,0.07)",
-            border:"1px solid rgba(27,42,74,0.12)",
-            borderRadius:14, padding:"13px 0", cursor:"pointer",
+            background:"var(--color-surface-warm)",
+            border:"1px solid var(--color-border)",
+            borderRadius:12, padding:"13px 0", cursor:"pointer",
             display:"flex", alignItems:"center", justifyContent:"center", gap:8,
-            fontFamily:"Geist,Pretendard Variable,sans-serif", fontWeight:700, fontSize:14,
+            fontWeight:700, fontSize:18,
             color: "var(--color-text-secondary)",
             transition:"background 0.15s",
           }}>
@@ -29557,13 +28927,12 @@ function SearchVoiceButton({ onResult, lang }: { onResult: (text: string) => voi
       aria-pressed={listening}
       style={{
         width: 44, height: 44, borderRadius: "50%", border: "none",
-        background: listening ? "rgba(255,59,48,0.12)" : "rgba(120,120,128,0.12)",
+        background: listening ? "var(--rose)" : "var(--color-surface-warm)",
         display: "flex", alignItems: "center", justifyContent: "center",
         cursor: "pointer", flexShrink: 0, transition: "all 0.18s",
-        boxShadow: listening ? "0 0 12px rgba(255,59,48,0.3)" : "none",
       }}>
       {listening
-        ? <svg width="16" height="16" viewBox="0 0 24 24" fill="#FF3B30"><circle cx="12" cy="12" r="6"/></svg>
+        ? <svg width="16" height="16" viewBox="0 0 24 24" fill="var(--color-error)"><circle cx="12" cy="12" r="6"/></svg>
         : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-secondary)" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
             <path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/>
@@ -29693,7 +29062,7 @@ function ChatShareModal({ onClose, lang, activeNav = 0 }: { onClose: () => void;
         </svg>
       ),
       href: `mailto:?subject=HebronGuide&body=${encodeURIComponent(fullMsg + "\n\n" + appUrl)}` },
-    { label: lang === "ko" ? "링크 복사" : "Copy Link", sub: lang === "ko" ? "클립보드" : "Clipboard", bg: "#475569",
+    { label: lang === "ko" ? "링크 복사" : "Copy Link", sub: lang === "ko" ? "클립보드" : "Clipboard", bg: "var(--color-primary)",
       icon: (
         <svg viewBox="0 0 28 28" width="26" height="26" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M11.5 16.5H8a5 5 0 010-10h4.5m1 7H20a5 5 0 000-10h-4.5M10 14h8"/>
@@ -29704,35 +29073,31 @@ function ChatShareModal({ onClose, lang, activeNav = 0 }: { onClose: () => void;
 
   return (
     <div style={{ position:"fixed", inset:0, zIndex:300,
-      background:"rgba(0,0,0,0.4)", backdropFilter:"blur(16px) saturate(180%)",
-      display:"flex", alignItems:"flex-end" }} onClick={onClose}>
+      background:"var(--color-scrim)", display:"flex", alignItems:"flex-end" }} onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label={lang === "ko" ? "이 도시 함께 나누기" : "Share this city"}
         style={{ width:"100%", maxWidth:430, margin:"0 auto",
-        background:"rgba(255,255,255,0.97)", backdropFilter:"saturate(180%) blur(20px)",
-        borderRadius:"22px 22px 0 0", paddingBottom:"env(safe-area-inset-bottom,20px)",
-        boxShadow:"0 -2px 0 rgba(0,0,0,0.06), 0 -20px 60px rgba(0,0,0,0.15)" }}
+        background:"var(--color-surface)", borderRadius:0, paddingBottom:"env(safe-area-inset-bottom,20px)" }}
         onClick={e => e.stopPropagation()}>
 
         {/* ── Apple 핸들 바 ── */}
         <div style={{ display:"flex", justifyContent:"center", padding:"10px 0 0" }}>
-          <div style={{ width:36, height:4, borderRadius:2, background:"rgba(0,0,0,0.15)" }} />
+          <div style={{ width:36, height:4, borderRadius:0, background:"var(--color-surface-warm)" }} />
         </div>
 
         {/* ── 헤더 ── */}
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"14px 20px 0" }}>
           <div>
-            <div style={{ fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif",
-              fontWeight:700, fontSize:17, color:"#1C1C1E", letterSpacing:"-0.3px" }}>
+            <div style={{ fontWeight:700, fontSize:19, color:"var(--color-text-primary)", letterSpacing:"-0.3px" }}>
               {lang === "ko" ? "이 도시 함께 나누기" : "Share this city"}
             </div>
-            <div style={{ fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif", fontSize:13, color:"var(--color-text-secondary)", marginTop:2 }}>
+            <div style={{ fontSize:16, color:"var(--color-text-secondary)", marginTop:2 }}>
               {lang === "ko" ? "마음이 가는 분과 나눌 수 있어요" : "With anyone you have in mind"}
             </div>
           </div>
           <button onClick={onClose} aria-label={lang === "ko" ? "닫기" : "Close"} style={{ border:"none",
             background:"none", width:44, height:44, padding:0, cursor:"pointer",
             display:"flex", alignItems:"center", justifyContent:"center" }}>
-            <span style={{ width:32, height:32, borderRadius:"50%", background:"rgba(120,120,128,0.12)",
+            <span style={{ width:32, height:32, borderRadius:"50%", background:"var(--color-surface-warm)",
               display:"flex", alignItems:"center", justifyContent:"center", color:"var(--color-text-secondary)" }}>
               <X size={16} strokeWidth={2.2} aria-hidden="true" />
             </span>
@@ -29740,17 +29105,16 @@ function ChatShareModal({ onClose, lang, activeNav = 0 }: { onClose: () => void;
         </div>
 
         {/* ── 공유 미리보기 카드 ── */}
-        <div style={{ margin:"12px 16px 0", background:"rgba(118,118,128,0.05)",
-          border:"1px solid rgba(118,118,128,0.12)", borderRadius:14, padding:"12px 14px 10px" }}>
-          <div style={{ fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif",
-            fontSize:14, color:"var(--color-text-primary)", lineHeight:1.65, whiteSpace:"pre-line" }}>
+        <div style={{ margin:"12px 16px 0", background:"var(--color-surface-warm)",
+          border:"1px solid var(--color-border)", borderRadius:0, padding:"12px 14px 10px" }}>
+          <div style={{ fontSize:17, color:"var(--color-text-primary)", lineHeight:1.65, whiteSpace:"pre-line" }}>
             {bodyText}
           </div>
-          <div style={{ marginTop: 8, paddingTop: 8, borderTop: "1px solid #E2E8F0", display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: "#1B2A4A" }}>HebronGuide</div>
-            <div style={{ fontSize: 12, color: "var(--color-text-muted)" }}>hebronguide.com/{shareCity.slug}</div>
+          <div style={{ marginTop: 8, paddingTop: 8, borderTop: "1px solid var(--color-border)", display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+            <div style={{ fontSize: 17, fontWeight: 700, color: "var(--color-text-primary)" }}>HebronGuide</div>
+            <div style={{ fontSize: 16, color: "var(--color-text-muted)" }}>hebronguide.com/{shareCity.slug}</div>
           </div>
-          <div style={{ marginTop: 4, fontSize: 12, color: "var(--color-text-muted)" }}>{ctx.tags}</div>
+          <div style={{ marginTop: 4, fontSize: 16, color: "var(--color-text-muted)" }}>{ctx.tags}</div>
         </div>
 
         {/* ── SNS 플랫폼 그리드 (4열 아이콘형) ── */}
@@ -29763,9 +29127,8 @@ function ChatShareModal({ onClose, lang, activeNav = 0 }: { onClose: () => void;
               <>
                 {/* 브랜드 컬러 배경 + SVG 아이콘 */}
                 <div style={{
-                  width: 52, height: 52, borderRadius: 16,
+                  width: 52, height: 52, borderRadius: 0,
                   background: p.bg,
-                  boxShadow: "0 2px 10px rgba(0,0,0,0.18)",
                   display: "flex", alignItems: "center", justifyContent: "center",
                   marginBottom: 5, flexShrink: 0,
                 }}>
@@ -29773,11 +29136,11 @@ function ChatShareModal({ onClose, lang, activeNav = 0 }: { onClose: () => void;
                     ? <svg viewBox="0 0 24 24" width="26" height="26"><polyline points="4 12 9 17 20 7" stroke="white" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>
                     : p.icon}
                 </div>
-                <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: "#1B2A4A", textAlign: "center", lineHeight: 1.2 }}>
+                <div style={{ fontWeight: 700, fontSize: 17, color: "var(--color-text-primary)", textAlign: "center", lineHeight: 1.2 }}>
                   {isLast && copied ? (lang === "ko" ? "복사했어요" : "Copied") : p.label}
                 </div>
                 {(isInstagram || isTikTok) && (
-                  <div style={{ fontSize: 12, color: "var(--color-accent-text)", textAlign: "center", marginTop: 1, wordBreak: "keep-all", lineHeight: 1.3 }}>
+                  <div style={{ fontSize: 16, color: "var(--color-accent-text)", textAlign: "center", marginTop: 1, wordBreak: "keep-all", lineHeight: 1.3 }}>
                     {lang === "ko" ? "복사 후 붙여넣기" : "Copy, then paste"}
                   </div>
                 )}
@@ -29799,9 +29162,9 @@ function ChatShareModal({ onClose, lang, activeNav = 0 }: { onClose: () => void;
 
         {/* ── 폰 기본 공유 큰 버튼 (카카오·문자·이메일 등 전부) ── */}
         <div style={{ padding: "8px 16px 6px" }}>
-          <button onClick={nativeShare} style={{ width: "100%", border: "none", borderRadius: 14, background: "var(--color-primary)", padding: "13px 16px", minHeight: 48, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-            <EmojiIcon emoji={"📤"} size={16} color="#fff" />
-            <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 14, color: "var(--color-text-inverse)" }}>
+          <button onClick={nativeShare} style={{ width: "100%", border: "none", borderRadius: 12, background: "var(--color-primary)", padding: "13px 16px", minHeight: 48, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+            <EmojiIcon emoji={"📤"} size={16} color="var(--color-text-inverse)" />
+            <span style={{ fontWeight: 800, fontSize: 18, color: "var(--color-text-inverse)" }}>
               {lang === "ko" ? "휴대폰의 다른 앱으로 보내기" : "Send with another app"}
             </span>
           </button>
@@ -29809,7 +29172,7 @@ function ChatShareModal({ onClose, lang, activeNav = 0 }: { onClose: () => void;
 
         {/* ── 하단 안내 ── */}
         <div style={{ padding: "6px 16px 14px", textAlign: "center" }}>
-          <div style={{ fontSize: 12, color: "var(--color-text-muted)" }}>
+          <div style={{ fontSize: 16, color: "var(--color-text-muted)" }}>
             {lang === "ko" ? "어느 방법으로 보내도 이 도시 주소가 함께 갑니다" : "The link to this city goes with every share"}
           </div>
         </div>
@@ -29824,26 +29187,26 @@ function ChatShareModal({ onClose, lang, activeNav = 0 }: { onClose: () => void;
 ───────────────────────────────────────── */
 const MORE_SECTIONS = [
   /* ── 0행: 처음 할 일 — 홈 바로 가기에서 옮겨 옴 (2026-11-02) ── */
-  { icon: Plane,        labelKo: "공항·도착", labelEn: "Airport",      tab: 11, subTab: 0, color: "#F2994A" },
-  { icon: QM_ICON_MAP["home"] ?? Home, labelKo: "주택", labelEn: "Housing", tab: 1, subTab: 5, color: "#F2994A" },
-  { icon: QM_ICON_MAP["car"] ?? Map,   labelKo: "면허", labelEn: "License", tab: 1, subTab: 3, color: "#F2994A" },
-  { icon: HeartPulse,   labelKo: "병원",      labelEn: "Clinics",      tab: 5,  subTab: 1, color: "#DC2626" },
-  { icon: ShoppingCart, labelKo: "마트",      labelEn: "Groceries",    tab: 3,  subTab: 4, color: "#EF4444" },
-  { icon: Utensils,     labelKo: "맛집",      labelEn: "Food",         tab: 3,  subTab: 0, color: "#EF4444" },
+  { icon: Plane,        labelKo: "공항·도착", labelEn: "Airport",      tab: 11, subTab: 0, color: "var(--color-primary)" },
+  { icon: QM_ICON_MAP["home"] ?? Home, labelKo: "주택", labelEn: "Housing", tab: 1, subTab: 5, color: "var(--color-primary)" },
+  { icon: QM_ICON_MAP["car"] ?? Map,   labelKo: "면허", labelEn: "License", tab: 1, subTab: 3, color: "var(--color-primary)" },
+  { icon: HeartPulse,   labelKo: "병원",      labelEn: "Clinics",      tab: 5,  subTab: 1, color: "var(--color-error)" },
+  { icon: ShoppingCart, labelKo: "마트",      labelEn: "Groceries",    tab: 3,  subTab: 4, color: "var(--color-error)" },
+  { icon: Utensils,     labelKo: "맛집",      labelEn: "Food",         tab: 3,  subTab: 0, color: "var(--color-error)" },
   /* ── 1행: 메인 섹션 ── */
-  { icon: Church,       labelKo: "교회",      labelEn: "Church",       tab: 2,  subTab: 0, color: "#7C3AED" },
-  { icon: Map,          labelKo: "관광",      labelEn: "Tourism",      tab: 4,  subTab: 0, color: "#06B6D4" },
-  { icon: Briefcase,    labelKo: "취업",      labelEn: "Jobs",         tab: 6,  subTab: 0, color: "#059669" },
-  { icon: GraduationCap,labelKo: "교육",      labelEn: "Schools",      tab: 7,  subTab: 0, color: "#8B5CF6" },
-  { icon: DollarSign,   labelKo: "생활비",    labelEn: "Costs",        tab: 8,  subTab: 0, color: "#0EA5E9" },
+  { icon: Church,       labelKo: "교회",      labelEn: "Church",       tab: 2,  subTab: 0, color: "var(--color-primary)" },
+  { icon: Map,          labelKo: "관광",      labelEn: "Tourism",      tab: 4,  subTab: 0, color: "var(--color-primary)" },
+  { icon: Briefcase,    labelKo: "취업",      labelEn: "Jobs",         tab: 6,  subTab: 0, color: "var(--color-primary)" },
+  { icon: GraduationCap,labelKo: "교육",      labelEn: "Schools",      tab: 7,  subTab: 0, color: "var(--color-primary)" },
+  { icon: DollarSign,   labelKo: "생활비",    labelEn: "Costs",        tab: 8,  subTab: 0, color: "var(--color-primary)" },
   /* ── 2행: 빠른 접근 ── */
-  { icon: Building2,    labelKo: "한인 업소", labelEn: "Business",     tab: 12, subTab: 0, color: "#4F46E5" },
-  { icon: LifeBuoy,     labelKo: "지원기관",  labelEn: "Support",      tab: 13, subTab: 0, color: "#14B8A6" },
-  { icon: FileText,     labelKo: "비자·이민", labelEn: "Visa",         tab: 1,  subTab: 7, color: "#6366F1" },
-  { icon: Receipt,      labelKo: "세금신고",  labelEn: "Taxes",        tab: 8,  subTab: 4, color: "#F97316" },
-  { icon: Scale,        labelKo: "법률상담",  labelEn: "Legal",        tab: 5,  subTab: 5, color: "#64748B" },
-  { icon: BookOpen,     labelKo: "한국학교",  labelEn: "K-School",     tab: 7,  subTab: 5, color: "#BE185D" },
-  { icon: LifeBuoy,     labelKo: "도움 받기", labelEn: "Get help",    tab: 5, subTab: 0, color: "#DC2626" },
+  { icon: Building2,    labelKo: "한인 업소", labelEn: "Business",     tab: 12, subTab: 0, color: "var(--color-primary)" },
+  { icon: LifeBuoy,     labelKo: "지원기관",  labelEn: "Support",      tab: 13, subTab: 0, color: "var(--color-primary)" },
+  { icon: FileText,     labelKo: "비자·이민", labelEn: "Visa",         tab: 1,  subTab: 7, color: "var(--color-primary)" },
+  { icon: Receipt,      labelKo: "세금신고",  labelEn: "Taxes",        tab: 8,  subTab: 4, color: "var(--color-primary)" },
+  { icon: Scale,        labelKo: "법률상담",  labelEn: "Legal",        tab: 5,  subTab: 5, color: "var(--color-primary)" },
+  { icon: BookOpen,     labelKo: "한국학교",  labelEn: "K-School",     tab: 7,  subTab: 5, color: "var(--color-primary)" },
+  { icon: LifeBuoy,     labelKo: "도움 받기", labelEn: "Get help",    tab: 5, subTab: 0, color: "var(--color-error)" },
 ];
 
 /* ─────────────────────────────────────────
@@ -29897,202 +29260,98 @@ function BottomNav({ activeIndex, onChange, onSearchToggle, onShareToggle, onTra
     setShowMore(false);
   };
 
-  // 강조색은 한 곳 — 홈의 버튼과 같은 남색 (2026-11-02, 설계도 ⑦-7). 예전 주황 #F2994A 는 버튼과 다투었다.
-  const ACCENT = "#1B2A4A";   // = --color-primary (SVG 속성에는 CSS 변수 대신 값)
-
   return (
     <>
-      {/* 더보기 시트 — 반투명 오버레이 */}
+      {/* 더보기 시트 뒤에 깔리는 막 */}
       {showMore && (
         <div
           className="fixed inset-0 z-40 lg:hidden"
-          style={{ background: "rgba(0,0,0,0.4)", backdropFilter: "blur(2px)" }}
+          style={{ background: "var(--color-scrim)" }}
           onClick={() => setShowMore(false)}
         />
       )}
 
       {/* 더보기 바텀 시트 */}
       {showMore && (
-        <div
-          className="fixed z-50 lg:hidden"
+        <div className="fixed z-50 lg:hidden inset-x-0 mx-auto"
           role="dialog" aria-modal="true" aria-label={lang === "ko" ? "더 보기" : "More"}
           style={{
-            bottom: "calc(56px + env(safe-area-inset-bottom, 0px))",
-            left: "50%", transform: "translateX(-50%)",
-            width: "100%", maxWidth: 430,
-            background: "#fff",
-            borderRadius: "20px 20px 0 0",
-            boxShadow: "0 -4px 32px rgba(0,0,0,0.18)",
-            padding: "16px 16px 12px",
+            bottom: "calc(64px + env(safe-area-inset-bottom, 0px))",
+            width: "100%", maxWidth: 760, background: "var(--color-surface)", borderTop: "2px solid var(--ink)",
             maxHeight: "calc(100dvh - 120px)", overflowY: "auto",
           }}
         >
-          {/* 핸들 */}
-          <div style={{ width: 36, height: 4, borderRadius: 2, background: "#E5E7EB", margin: "0 auto 16px" }} />
-
-          {/* 섹션 버튼 그리드 — 한 줄에 넷 (2026-11-03: 여섯이면 칸이 좁아 "공항·도 / 착"처럼 낱말이 끊겼다) */}
-          {[MORE_SECTIONS.slice(0, 12), MORE_SECTIONS.slice(12)].map((row, rowIdx) => (
-            <div key={rowIdx} style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginBottom: rowIdx === 1 ? 16 : 8 }}>
-              {rowIdx === 1 && (
-                /* 2행 라벨 */
-                <div style={{ gridColumn: "1 / -1", marginBottom: 2, paddingLeft: 2 }}>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: "var(--color-text-muted)", letterSpacing: "0.5px",
-                    fontFamily: "Geist,Pretendard Variable, sans-serif" }}>
-                    {lang === "ko" ? "빠른 접근" : "QUICK ACCESS"}
-                  </span>
+          <div className="jg" style={{ padding: "12px 20px 20px" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <h2 className="h3">{lang === "ko" ? "생활 정보" : "City guides"}</h2>
+              <button type="button" className="tl-b" onClick={() => setShowMore(false)}>{lang === "ko" ? "닫기" : "Close"}</button>
+            </div>
+            {/* 글자로만, 한 줄에 셋 */}
+            {[MORE_SECTIONS.slice(0, 12), MORE_SECTIONS.slice(12)].map((row, rowIdx) => (
+              <div key={rowIdx}>
+                {rowIdx === 1 && <p style={{ marginTop: 18, fontSize: 17, fontWeight: 600, color: "var(--color-text-secondary)" }}>{lang === "ko" ? "빠른 접근" : "Quick access"}</p>}
+                <div className="mrw" style={{ marginTop: 0 }}>
+                  {row.map((s) => {
+                    const isActive = activeIndex === s.tab;
+                    return (
+                      <button key={`${s.tab}-${s.subTab}`} type="button" className="tl" onClick={() => handleMoreSection(s.tab, s.subTab)}
+                        aria-current={isActive ? "page" : undefined}
+                        style={{ textAlign: "left", letterSpacing: "-0.03em", fontWeight: isActive ? 800 : 600, textDecoration: isActive ? "underline" : undefined, textUnderlineOffset: 6, textDecorationThickness: 3 }}>
+                        {lang === "ko" ? s.labelKo : s.labelEn}
+                      </button>
+                    );
+                  })}
                 </div>
-              )}
-              {row.map((s) => {
-                const isActive = activeIndex === s.tab;
-                const IconComp = s.icon;
-                return (
-                  <button
-                    key={`${s.tab}-${s.subTab}`}
-                    onClick={() => handleMoreSection(s.tab, s.subTab)}
-                    style={{
-                      display: "flex", flexDirection: "column", alignItems: "center", gap: 6,
-                      padding: "8px 4px", borderRadius: 14, border: "none", cursor: "pointer",
-                      background: isActive ? `${s.color}15` : "#F8FAFC",
-                      outline: isActive ? `1.5px solid ${s.color}40` : undefined,
-                      transition: "all 0.15s ease",
-                    }}
-                  >
-                    <div style={{
-                      width: 36, height: 36, borderRadius: 12,
-                      background: isActive ? s.color : `${s.color}18`,
-                      display: "flex", alignItems: "center", justifyContent: "center",
-                    }}>
-                      <IconComp size={20} color={isActive ? "#fff" : s.color} strokeWidth={1.8} />
-                    </div>
-                    <span style={{
-                      fontSize: 12, fontWeight: 600,
-                      color: isActive ? inkColor(s.color, 6) : "#374151",
-                      fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif",
-                      textAlign: "center", lineHeight: 1.2, wordBreak: "keep-all",
-                    }}>
-                      {lang === "ko" ? s.labelKo : s.labelEn}
-                    </span>
-                  </button>
-                );
-              })}
+              </div>
+            ))}
+
+            {/* 유틸 버튼 */}
+            <div className="chips" style={{ marginTop: 22 }}>
+              {[
+                { labelKo: "검색",       labelEn: "Search",    action: () => { onSearchToggle(); setShowMore(false); } },
+                { labelKo: "통역",       labelEn: "Translate", action: () => { onTranslateToggle(); setShowMore(false); } },
+                { labelKo: "공유",       labelEn: "Share",     action: () => { onShareToggle(); setShowMore(false); } },
+                { labelKo: "최신 정보",  labelEn: "Refresh",   action: () => {
+                    setShowMore(false);
+                    // 환대 어조: 짧은 토스트 표시 후 캐시 비우고 새로고침
+                    const helper = (window as unknown as { __hebronRefreshNow?: () => Promise<void> }).__hebronRefreshNow;
+                    if (typeof helper === 'function') {
+                      helper();
+                    } else {
+                      // fallback — 헬퍼 미등록 환경
+                      window.location.reload();
+                    }
+                  } },
+              ].map((u, i) => (
+                <button key={i} type="button" className="chip" onClick={u.action}>{lang === "ko" ? u.labelKo : u.labelEn}</button>
+              ))}
             </div>
-          ))}
 
-          {/* 구분선 */}
-          <div style={{ height: 1, background: "#F1F5F9", marginBottom: 12 }} />
-
-          {/* 유틸 버튼 */}
-          <div style={{ display: "flex", gap: 8 }}>
-            {[
-              { icon: Search,       labelKo: "검색",       labelEn: "Search",    action: () => { onSearchToggle(); setShowMore(false); } },
-              { icon: Globe,        labelKo: "통역",       labelEn: "Translate", action: () => { onTranslateToggle(); setShowMore(false); } },
-              { icon: Share2,       labelKo: "공유",       labelEn: "Share",     action: () => { onShareToggle(); setShowMore(false); } },
-              { icon: RefreshCw,    labelKo: "최신 정보",  labelEn: "Refresh",   action: () => {
-                  setShowMore(false);
-                  // 환대 어조: 짧은 토스트 표시 후 캐시 비우고 새로고침
-                  const helper = (window as unknown as { __hebronRefreshNow?: () => Promise<void> }).__hebronRefreshNow;
-                  if (typeof helper === 'function') {
-                    helper();
-                  } else {
-                    // fallback — 헬퍼 미등록 환경
-                    window.location.reload();
-                  }
-                } },
-            ].map((u, i) => {
-              const IconComp = u.icon;
-              return (
-                <button
-                  key={i}
-                  onClick={u.action}
-                  style={{
-                    flex: 1, display: "flex", flexDirection: "column", alignItems: "center",
-                    gap: 5, padding: "10px 4px", borderRadius: 12, border: "none",
-                    background: "#F8FAFC", cursor: "pointer",
-                  }}
-                >
-                  <IconComp size={20} color="#6B7280" strokeWidth={1.8} />
-                  <span style={{ fontSize: 12, fontWeight: 600, color: "#6B7280",
-                    fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif" }}>
-                    {lang === "ko" ? u.labelKo : u.labelEn}
-                  </span>
-                </button>
-              );
-            })}
+            {/* 무료 등재 신청 — 광고는 받지 않는다 */}
+            <a href="/ad-request.html#list" target="_blank" rel="noopener noreferrer" onClick={() => setShowMore(false)} className="hover:underline"
+              style={{ display: "block", marginTop: 20, padding: "14px 18px", background: "var(--sun)", borderWidth: "0 5px 5px 0", borderStyle: "solid", borderColor: "var(--sun-e)", textUnderlineOffset: 5 }}>
+              <span style={{ display: "block", fontWeight: 700 }}>{lang === "ko" ? "무료 등재 신청 (교회·업소)" : "List for free (Church · Business)"}</span>
+              <span style={{ display: "block", fontSize: 16 }}>{lang === "ko" ? "사실을 확인한 뒤 무료로 올립니다" : "Verified, then listed for free"}</span>
+            </a>
           </div>
-
-          {/* 무료 등재 신청 — 광고는 받지 않는다 */}
-          <a href="/ad-request.html#list" target="_blank" rel="noopener noreferrer"
-            onClick={() => setShowMore(false)}
-            style={{
-              display: "flex", alignItems: "center", gap: 10,
-              marginTop: 12, padding: "11px 14px",
-              background: "linear-gradient(135deg, rgba(201,162,39,0.12), rgba(110,231,183,0.08))",
-              border: "1px solid rgba(201,162,39,0.3)", borderRadius: 12,
-              textDecoration: "none",
-            }}>
-            {/* 아이콘 */}
-            <div style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(201, 162, 39, 0.15)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Handshake size={15} strokeWidth={2} /></div>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 12, fontWeight: 800, color: "#92400E", letterSpacing: "0.1px", marginBottom: 2, fontFamily: "Geist,Pretendard Variable, sans-serif" }}>
-                {lang === "ko" ? "무료 등재 신청 (교회·업소)" : "List for free (Church · Business)"}
-              </div>
-              <div style={{ fontSize: 12, color: "var(--color-text-secondary)", fontWeight: 600, fontFamily: "Geist,Pretendard Variable, sans-serif" }}>
-                {lang === "ko" ? "사실을 확인한 뒤 무료로 올립니다" : "Verified, then listed for free"}
-              </div>
-            </div>
-            <div aria-hidden="true" style={{ fontSize: 16, color: "var(--color-accent-text)", fontWeight: 700 }}>›</div>
-          </a>
         </div>
       )}
 
       {/* 메인 하단 네비 — iPhone safe area 대응 */}
-      <nav
-        className="fixed bottom-0 z-50 lg:hidden"
-        style={{
-          paddingBottom: "env(safe-area-inset-bottom, 0px)",
-          left: "50%", transform: "translateX(-50%)",
-          width: "100%", maxWidth: 430,
-          background: "#F9F9F9",
-          borderTop: "0.5px solid rgba(0,0,0,0.18)",
-          boxShadow: "0 -1px 0 rgba(0,0,0,0.08)",
-        }}
-      >
-        <div style={{ display: "flex", height: 56, alignItems: "stretch" }}>
-          {NAV_ITEMS.map((item) => {
-            const isActive = activeIndex === item.tab;
-            const IconComp = item.icon;
-            return (
-              <button
-                key={item.id}
-                onClick={() => handleNavClick(item)}
-                style={{
-                  flex: 1, display: "flex", flexDirection: "column",
-                  alignItems: "center", justifyContent: "center",
-                  gap: 4, paddingTop: 8, paddingBottom: 6,
-                  border: "none", background: "none", cursor: "pointer",
-                  position: "relative", transition: "transform 0.1s ease",
-                }}
-                onTouchStart={e => (e.currentTarget.style.transform = "scale(0.92)")}
-                onTouchEnd={e => (e.currentTarget.style.transform = "scale(1)")}
-              >
-                {isActive && (
-                  <div style={{
-                    position: "absolute", top: 0, left: "50%", width: 28, height: 3,
-                    borderRadius: 2, background: ACCENT, transform: "translateX(-50%)",
-                  }} />
-                )}
-                <IconComp size={24} color={isActive ? ACCENT : "#8E8E93"} strokeWidth={isActive ? 2.2 : 1.5} />
-                <span style={{
-                  fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif",
-                  fontWeight: isActive ? 700 : 500, fontSize: 12,
-                  color: isActive ? ACCENT : "#6B6B70",
-                  whiteSpace: "nowrap", letterSpacing: "-0.2px",
-                }}>
+      <nav className="fixed bottom-0 inset-x-0 z-50 lg:hidden" aria-label={lang === "ko" ? "아래 메뉴" : "Main menu"}
+        style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)", background: "var(--color-surface)", borderTop: "1px solid var(--color-border)" }}>
+        <div className="jg">
+          <div className="tb" style={{ borderTop: 0, maxWidth: 760, margin: "0 auto" }}>
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeIndex === item.tab;
+              return (
+                <button key={item.id} type="button" onClick={() => handleNavClick(item)} aria-current={isActive ? "page" : undefined}
+                  className={isActive ? "tbi on" : "tbi"} style={{ padding: "16px 0 18px", fontSize: 18 }}>
                   {lang === "ko" ? item.labelKo : item.labelEn}
-                </span>
-              </button>
-            );
-          })}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </nav>
     </>
@@ -30113,7 +29372,7 @@ const BANNER_KAKAOTALK = ""; // 카카오톡 채널 링크 (개설 후 입력)
 
 
 /* ─────────────────────────────────────────
-   📲 PWA 앱 설치 안내 컴포넌트
+   PWA 앱 설치 안내 컴포넌트
    - iOS/Android/PC 설치 방법 자동 감지
    - 홈 화면에 추가 → 앱처럼 사용 가능
    - localStorage로 dismissed 기억
@@ -30160,173 +29419,90 @@ function AppBar({ onHome, onSearch }: { onHome?: () => void; onSearch?: () => vo
 
   return (
     <>
-    <header
-      className="sticky top-0 z-40 flex items-center justify-between px-[20px] w-full"
-      style={{ height: 56, background: "#F9F9F9", borderBottom: "0.5px solid rgba(0,0,0,0.18)" }}
-    >
-      {/* 좌측: 로고 + 도시명(탭 가능) */}
-      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-        {/* 로고 — 클릭하면 홈 */}
-        <button
-          onClick={onHome}
-          style={{ display: "flex", alignItems: "center", gap: 10, background: "none", border: "none",
-            cursor: onHome ? "pointer" : "default", padding: "4px 0", minHeight: 44, borderRadius: 10, transition: "opacity 0.15s" }}
-          onMouseEnter={e => { if (onHome) (e.currentTarget as HTMLElement).style.opacity = "0.75"; }}
-          onMouseLeave={e => { (e.currentTarget as HTMLElement).style.opacity = "1"; }}
-        >
-          <div className="flex items-center justify-center overflow-hidden"
-            style={{ width: 34, height: 34, borderRadius: 10, border: "1px solid rgba(242,153,74,0.25)", background: "rgba(242,153,74,0.08)", flexShrink: 0 }}>
-            <img src={logoImg} alt="HebronGuide Logo" style={{ width: 28, height: 28, objectFit: "contain" }}
-              onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; const fb = e.currentTarget.nextElementSibling as HTMLElement; if (fb) fb.style.display = "flex"; }} />
-            <span style={{ display: "none", alignItems: "center", justifyContent: "center", width: 28, height: 28, fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 13, color: "#F2994A" }}>HG</span>
+    {/* 좁은 화면: 첫 줄(표지·언어)은 함께 올라가고 둘째 줄(도시·검색)만 위에 남는다. 넓은 화면: 한 줄 */}
+    <header className="sticky top-[-76px] min-[900px]:top-0 z-40 w-full" style={{ background: "var(--color-surface)" }}>
+      <div className="jg">
+        <div className="grid grid-cols-[1fr_auto] min-[900px]:flex items-center px-[20px] min-[900px]:px-[40px] min-[900px]:gap-[28px] min-[900px]:py-[6px]">
+          {/* 로고 — 클릭하면 홈. 큰 화면에서는 옆 메뉴에 있다 */}
+          <div className="lg:hidden h-[76px] flex items-center">
+            <button type="button" onClick={onHome} style={{ display: "block", padding: 0, textAlign: "left", cursor: onHome ? "pointer" : "default" }}>
+              <span style={{ display: "block", height: 38, overflow: "visible" }}><span style={{ display: "block", marginTop: -7 }}><Brand /></span></span>
+              {/* 정체성 한 줄 — 장식 배지가 아니라 이름 아래 조용히 (2026-11-02 폴 김 목사) */}
+              <span style={{ display: "block", fontSize: 16, lineHeight: "22px", whiteSpace: "nowrap", color: "var(--color-text-secondary)" }}>
+                {lang === "ko" ? "글로벌 환대 플랫폼" : "Global Hospitality Platform"}
+              </span>
+            </button>
           </div>
-          <div style={{ lineHeight: 1 }}>
-            <div>
-              <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 13, letterSpacing: "1.5px", color: "#1a2e6c" }}>HEBRON</span>
-              <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 500, fontStyle: "italic", fontSize: 13, letterSpacing: "1.5px", color: "#C9A227" }}>GUIDE</span>
-            </div>
-            {/* 정체성 한 줄 — 장식 배지가 아니라 이름 아래 조용히 (2026-11-02 폴 김 목사) */}
-            <div style={{ marginTop: 3, textAlign: "left", whiteSpace: "nowrap", fontFamily: "'Pretendard Variable',Geist,sans-serif", fontWeight: 500, fontSize: 12, letterSpacing: "-0.1px", color: "var(--color-text-muted)" }}>
-              {lang === "ko" ? "글로벌 환대 플랫폼" : "Global Hospitality Platform"}
-            </div>
+          {/* 언어 — 바꿀 언어의 이름을 글자로 */}
+          <div className="min-[900px]:order-4">
+            <button type="button" className="tl-b" onClick={() => setLang(lang === "ko" ? "en" : "ko")}
+              aria-label={lang === "ko" ? "Switch to English" : "한국어로 바꾸기"}>
+              {lang === "ko" ? "English" : "한국어"}
+            </button>
           </div>
-        </button>
-
-        {/* 도시명 — 클릭하면 도시 전환 시트 */}
-        {/* 누르는 곳은 44px, 보이는 알약은 그대로 (2026-11-02) */}
-        <button
-          onClick={() => { setShowCitySheet(true); setCitySearch(""); }}
-          style={{ display: "flex", alignItems: "center", minHeight: 44, background: "none", border: "none",
-            padding: 0, cursor: "pointer" }}
-          onMouseEnter={e => { const p = e.currentTarget.firstElementChild as HTMLElement | null; if (p) p.style.background = "rgba(242,153,74,0.15)"; }}
-          onMouseLeave={e => { const p = e.currentTarget.firstElementChild as HTMLElement | null; if (p) p.style.background = "rgba(242,153,74,0.08)"; }}
-          aria-haspopup="dialog"
-          aria-label={lang === "ko" ? `도시 바꾸기 — 지금 ${currentCity.nameKo}` : `Change city — now ${currentCity.nameEn}`}
-        >
-          <span style={{ display: "flex", alignItems: "center", gap: 3, background: "rgba(242,153,74,0.08)",
-            border: "1px solid rgba(242,153,74,0.25)", borderRadius: 8, padding: "3px 8px", transition: "background 0.15s" }}>
-            <span style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, letterSpacing: "1px", color: "#B45309" }}>
-              {currentCity.nameEn.toUpperCase()}
-            </span>
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#B45309" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M6 9l6 6 6-6"/>
-            </svg>
-          </span>
-        </button>
-      </div>
-
-      {/* 우측: 검색 아이콘 + 언어 토글 */}
-      {/* 누르는 곳은 44×44, 보이는 동그라미는 32 그대로 (2026-11-02) */}
-      <div className="flex items-center">
-        {onSearch && (
-          <button
-            onClick={onSearch}
-            style={{ display: "flex", alignItems: "center", justifyContent: "center",
-              width: 44, height: 44, padding: 0, background: "none", border: "none",
-              cursor: "pointer", flexShrink: 0 }}
-            onMouseEnter={e => { const p = e.currentTarget.firstElementChild as HTMLElement | null; if (p) { p.style.background = "rgba(242,153,74,0.12)"; p.style.borderColor = "rgba(242,153,74,0.4)"; } }}
-            onMouseLeave={e => { const p = e.currentTarget.firstElementChild as HTMLElement | null; if (p) { p.style.background = "rgba(0,0,0,0.04)"; p.style.borderColor = "rgba(0,0,0,0.08)"; } }}
-            aria-label={lang === "ko" ? "검색" : "Search"}
-          >
-            <span style={{ display: "flex", alignItems: "center", justifyContent: "center",
-              width: 32, height: 32, borderRadius: 10,
-              background: "rgba(0,0,0,0.04)", border: "1px solid rgba(0,0,0,0.08)", transition: "all 0.15s" }}>
-              <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <circle cx="9" cy="9" r="6" stroke="#64748B" strokeWidth="2"/>
-                <path d="M13.5 13.5L17 17" stroke="#64748B" strokeWidth="2" strokeLinecap="round"/>
+          {/* 도시명 — 클릭하면 도시 전환 시트 */}
+          <div className="min-[900px]:mr-auto min-w-0">
+            <button type="button" className="tl-b" onClick={() => { setShowCitySheet(true); setCitySearch(""); }}
+              style={{ display: "inline-flex", alignItems: "center", gap: 8, maxWidth: "100%", fontWeight: 700 }}
+              aria-haspopup="dialog"
+              aria-label={lang === "ko" ? `도시 바꾸기 — 지금 ${currentCity.nameKo}` : `Change city — now ${currentCity.nameEn}`}>
+              <span style={{ textDecoration: "underline", textUnderlineOffset: 6, textDecorationThickness: 2 }}>{lang === "ko" ? currentCity.nameKo : currentCity.nameEn}</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M6 9l6 6 6-6"/>
               </svg>
-            </span>
-          </button>
-        )}
-        {/* 언어 — 지구본 + 글자 한 덩어리. 누르면 바뀐다. (NanuriWeb 과 같은 모양) */}
-        <button
-          onClick={() => setLang(lang === "ko" ? "en" : "ko")}
-          style={{ display: "inline-flex", alignItems: "center", justifyContent: "center",
-            width: 44, height: 44, padding: 0, background: "none", border: "none",
-            color: "#64748B", cursor: "pointer", flexShrink: 0, marginRight: -6 }}
-          onMouseEnter={e => { const p = e.currentTarget.firstElementChild as HTMLElement | null; if (p) { p.style.background = "rgba(242,153,74,0.12)"; p.style.borderColor = "rgba(242,153,74,0.4)"; } }}
-          onMouseLeave={e => { const p = e.currentTarget.firstElementChild as HTMLElement | null; if (p) { p.style.background = "rgba(0,0,0,0.04)"; p.style.borderColor = "rgba(0,0,0,0.08)"; } }}
-          aria-label={lang === "ko" ? "Switch to English" : "한국어로 바꾸기"}
-        >
-          <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center",
-            width: 32, height: 32, borderRadius: "50%",
-            background: "rgba(0,0,0,0.04)", border: "1px solid rgba(0,0,0,0.08)", transition: "all 0.15s" }}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: .75, flex: "none" }} aria-hidden="true">
-              <circle cx="12" cy="12" r="9"/>
-              <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
-            </svg>
-          </span>
-        </button>
+            </button>
+          </div>
+          {onSearch && (
+            <div>
+              <button type="button" className="tl-b" onClick={onSearch}>{lang === "ko" ? "검색" : "Search"}</button>
+            </div>
+          )}
+        </div>
       </div>
     </header>
 
     {/* ── 도시 전환 바텀시트 ── */}
     {showCitySheet && (
       <div
-        style={{ position: "fixed", inset: 0, zIndex: 600, background: "rgba(0,0,0,0.55)", backdropFilter: "blur(4px)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}
+        style={{ position: "fixed", inset: 0, zIndex: 600, background: "var(--color-scrim)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}
         onClick={() => setShowCitySheet(false)}
       >
         <div
-          style={{ width: "100%", maxWidth: 430, background: "#fff", borderRadius: "20px 20px 0 0",
-            paddingBottom: "env(safe-area-inset-bottom,12px)", maxHeight: "80vh", display: "flex", flexDirection: "column",
-            boxShadow: "0 -8px 40px rgba(0,0,0,0.2)" }}
+          className="jg"
+          style={{ width: "100%", maxWidth: 760, borderTop: "2px solid var(--ink)",
+            paddingBottom: "env(safe-area-inset-bottom,12px)", maxHeight: "86vh", display: "flex", flexDirection: "column" }}
           onClick={e => e.stopPropagation()}
           role="dialog" aria-modal="true" aria-labelledby="city-sheet-title"
         >
-          {/* 핸들 */}
-          <div style={{ width: 36, height: 4, borderRadius: 2, background: "#E5E7EB", margin: "12px auto 0", flexShrink: 0 }} />
-
-          {/* 헤더 */}
-          <div style={{ padding: "10px 8px 10px 18px", flexShrink: 0, display: "flex", alignItems: "flex-start", gap: 8 }}>
-            <div style={{ flex: 1, minWidth: 0, paddingTop: 4 }}>
-              <div id="city-sheet-title" style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 16, color: "#1a2535", marginBottom: 2 }}>
-                {lang === "ko" ? "81개 도시" : "81 Cities"}
-              </div>
-              <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontSize: 12, color: "var(--color-text-muted)" }}>
-                {lang === "ko" ? "이사·출장·방문 도시를 선택하세요" : "Select your destination city"}
-              </div>
+          <div style={{ padding: "16px 20px 12px", flexShrink: 0 }}>
+            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
+              <h2 id="city-sheet-title" className="h2">{lang === "ko" ? "81개 도시" : "81 Cities"}</h2>
+              <button type="button" className="tl-b" onClick={() => setShowCitySheet(false)}>{lang === "ko" ? "닫기" : "Close"}</button>
             </div>
-            <button onClick={() => setShowCitySheet(false)}
-              aria-label={lang === "ko" ? "닫기" : "Close"}
-              style={{ width: 44, height: 44, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
-                background: "none", border: "none", borderRadius: 12, cursor: "pointer", color: "var(--color-text-secondary)" }}>
-              <X size={20} strokeWidth={2} aria-hidden="true" />
-            </button>
-          </div>
-
-          {/* 검색 */}
-          <div style={{ padding: "0 16px 10px", flexShrink: 0 }}>
-            <input
-              autoFocus
-              value={citySearch}
-              onChange={e => setCitySearch(e.target.value)}
-              placeholder={lang === "ko" ? "도시 검색 (한글·영문)" : "Search city..."}
-              style={{ width: "100%", background: "#F1F5F9", border: "1.5px solid #E2E8F0", borderRadius: 12,
-                padding: "10px 14px", fontSize: 14, fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif",
-                color: "#1a2535" }}
-              onFocus={e => { (e.currentTarget as HTMLInputElement).style.borderColor = "#F2994A"; }}
-              onBlur={e => { (e.currentTarget as HTMLInputElement).style.borderColor = "#E2E8F0"; }}
-            />
+            <label htmlFor="hg-city-search" style={{ display: "block", margin: "2px 0 10px", color: "var(--color-text-secondary)" }}>
+              {lang === "ko" ? "이사·출장·방문 도시를 선택하세요" : "Select your destination city"}
+            </label>
+            <input id="hg-city-search" className="inp" autoFocus value={citySearch} onChange={e => setCitySearch(e.target.value)}
+              placeholder={lang === "ko" ? "도시 검색 (한글·영문)" : "Search city..."} />
           </div>
 
           {/* 도시 목록 — 지역별 그룹 */}
-          <div style={{ overflowY: "auto", flex: 1, padding: "0 8px 16px" }}>
+          <div style={{ overflowY: "auto", flex: 1, padding: "0 20px 24px" }}>
             {filteredCities.length === 0 ? (
-              <div style={{ textAlign: "center", padding: "32px 0", color: "var(--color-text-muted)", fontSize: 13, fontFamily: "Geist,Pretendard Variable,sans-serif" }}>
+              <p style={{ padding: "24px 0", color: "var(--color-text-secondary)" }}>
                 {lang === "ko" ? "검색 결과 없음" : "No results"}
-              </div>
+              </p>
             ) : citySearch ? (
               /* 검색 결과 — 그룹 없이 플랫 */
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, padding: "0 8px" }}>
+              <div className="grid grid-cols-2 min-[600px]:grid-cols-3" style={{ columnGap: 16 }}>
                 {filteredCities.map(c => <CityCard key={c.nameEn} c={c} currentCity={currentCity} lang={lang} onClose={() => setShowCitySheet(false)} />)}
               </div>
             ) : (
               /* 기본 — 지역별 그룹 */
               regions.map(r => (
-                <div key={r.label} style={{ marginBottom: 16 }}>
-                  <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 12, color: "var(--color-text-muted)",
-                    letterSpacing: "0.06em", padding: "4px 8px 6px" }}>{r.label}</div>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, padding: "0 8px" }}>
+                <div key={r.label} style={{ marginBottom: 28 }}>
+                  <h3 style={{ fontWeight: 800, fontSize: 21, letterSpacing: "-0.03em", paddingBottom: 4 }}>{r.label}</h3>
+                  <div className="grid grid-cols-2 min-[600px]:grid-cols-3" style={{ columnGap: 16 }}>
                     {r.cities.map(c => <CityCard key={c.nameEn} c={c} currentCity={currentCity} lang={lang} onClose={() => setShowCitySheet(false)} />)}
                   </div>
                 </div>
@@ -30357,43 +29533,27 @@ function CityCard({ c, currentCity, lang, onClose }: {
   onClose: () => void;
 }) {
   const isCurrent = c.nameEn === currentCity.nameEn;
+
   return (
     <a
       href={`https://hebronguide.com${c.url}`}
+      aria-current={isCurrent ? "page" : undefined}
       onClick={isCurrent
         ? (e) => { e.preventDefault(); onClose(); }
         : () => { try { localStorage.setItem('hg_last_city', c.url.replace(/\//g,'')); } catch(_){} onClose(); }}
+      className="hover:underline"
       style={{
-        display: "flex", alignItems: "center", gap: 10,
-        padding: "10px 12px", borderRadius: 12, textDecoration: "none",
-        background: isCurrent ? "rgba(242,153,74,0.08)" : "#F8FAFC",
-        border: `1.5px solid ${isCurrent ? "rgba(242,153,74,0.45)" : "#E2E8F0"}`,
-        transition: "all 0.15s",
+        display: "block", minWidth: 0, padding: isCurrent ? "10px 12px" : "10px 0", textUnderlineOffset: 5,
+        background: isCurrent ? "var(--sun)" : undefined, borderBottom: "1px solid var(--color-border)",
       }}
     >
-      <span style={{
-        flexShrink: 0, display: "inline-flex", alignItems: "center", justifyContent: "center",
-        minWidth: 36, height: 26, padding: "0 6px", borderRadius: 7,
-        background: CITY_DESIGN[c.nameEn]?.gradient ?? c.color,
-        fontFamily: "Geist,Pretendard Variable, sans-serif", fontWeight: 800,
-        fontSize: 12,
-        letterSpacing: "0.5px", color: CITY_DESIGN[c.nameEn]?.textColor ?? "#fff",
-        boxShadow: "0 1px 3px rgba(0,0,0,0.12)",
-      }}>{CITY_DESIGN[c.nameEn]?.code ?? c.nameEn.slice(0,3).toUpperCase()}</span>
-      <div style={{ minWidth: 0 }}>
-        <div style={{ fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif", fontWeight: 700,
-          fontSize: 12, color: isCurrent ? "#B45309" : "#1a2535",
-          whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-          {lang === "ko" ? c.nameKo : c.nameEn}
-        </div>
-        {/* 국기 이모지 대신 나라 이름 (2026-11-02) */}
-        <div style={{ fontSize: 12, color: isCurrent ? "#B45309" : "var(--color-text-muted)", marginTop: 1,
-          whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-          {isCurrent
-            ? (lang === "ko" ? "지금 보는 도시" : "You are here")
-            : (COUNTRY_BY_FLAG[c.flag]?.[lang === "ko" ? 0 : 1] ?? "")}
-        </div>
-      </div>
+      <span style={{ display: "block", fontWeight: 700, fontSize: 18, lineHeight: 1.4 }}>{lang === "ko" ? c.nameKo : c.nameEn}</span>
+      {/* 국기 이모지 대신 나라 이름 (2026-11-02) */}
+      <span style={{ display: "block", fontSize: 16, lineHeight: 1.4, color: isCurrent ? "var(--color-text-primary)" : "var(--color-text-secondary)" }}>
+        {isCurrent
+          ? (lang === "ko" ? "지금 보는 도시" : "You are here")
+          : (COUNTRY_BY_FLAG[c.flag]?.[lang === "ko" ? 0 : 1] ?? "")}
+      </span>
     </a>
   );
 }
@@ -30665,13 +29825,13 @@ export function HebronGuide() {
   ];
 
   return (
-    <div className="flex min-h-screen w-full" style={{ background: "#F2F2F7" }}>
+    <div className="min-h-screen w-full lg:pl-64" style={{ background: "var(--color-background)" }}>
       {/* 데스크탑 사이드바 */}
       <DesktopSidebar activeTab={activeNav} onNavigate={handleNavigate} onSearch={handleSearchToggle} />
 
       {/* 메인 콘텐츠 영역 */}
       <div
-        className="flex flex-col min-h-screen mx-auto relative w-full max-w-[430px] md:max-w-[640px] lg:max-w-[960px] lg:ml-64"
+        className="flex flex-col min-h-screen mx-auto relative w-full max-w-[760px] min-[900px]:max-w-[1080px]"
         style={{ background: "var(--color-background)" }}
       >
         {/* 설치 안내는 아래 PWAInstallGuideBanner 하나만 (2026-11-02) */}
@@ -30696,18 +29856,16 @@ export function HebronGuide() {
           return (
             <div style={{
               position: "fixed", top: 0, left: 0, right: 0, bottom: 0, zIndex: 200,
-              background: "rgba(0,0,0,0.45)", backdropFilter: "blur(12px)",
+              background: "var(--color-scrim)",
             }}
               onClick={handleSearchToggle}
               onTouchStart={handleSearchToggle}
             >
             <div role="dialog" aria-modal="true" aria-label={lang === "ko" ? "검색" : "Search"} style={{
               position: "fixed", top: 0, left: "50%", transform: "translateX(-50%)",
-              width: "100%", maxWidth: 430, zIndex: 201,
-              background: "rgba(249,249,249,0.98)",
-              backdropFilter: "saturate(180%) blur(20px)",
-              boxShadow: "0 1px 0 rgba(0,0,0,0.08), 0 20px 60px rgba(0,0,0,0.2)",
-              borderRadius: "0 0 22px 22px",
+              width: "100%", maxWidth: 640, zIndex: 201,
+              background: "var(--color-surface)",
+              borderRadius: 0,
             }}
               onClick={e => e.stopPropagation()}
               onTouchStart={e => e.stopPropagation()}
@@ -30720,12 +29878,12 @@ export function HebronGuide() {
               }}>
                 {/* 검색 아이콘 */}
                 <div style={{
-                  width: 36, height: 36, borderRadius: 10,
-                  background: "rgba(120,120,128,0.12)",
+                  width: 36, height: 36, borderRadius: 0,
+                  background: "var(--color-surface-warm)",
                   display: "flex", alignItems: "center", justifyContent: "center",
                   flexShrink: 0,
                 }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" strokeWidth="2.5" strokeLinecap="round">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-muted)" strokeWidth="2.5" strokeLinecap="round">
                     <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
                   </svg>
                 </div>
@@ -30734,6 +29892,7 @@ export function HebronGuide() {
                 <input
                   ref={searchInputRef}
                   id="search-input-main"
+                  aria-label={lang === "ko" ? "검색어" : "Search"}
                   type="search"
                   inputMode="search"
                   value={searchQuery}
@@ -30743,9 +29902,8 @@ export function HebronGuide() {
                   onClick={e => e.stopPropagation()}
                   placeholder={lang === "ko" ? "교회, 맛집, 병원, 비자..." : "Church, food, hospital, visa..."}
                   style={{
-                    flex: 1, minWidth: 0, border: "none", fontSize: 17,
-                    fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif",
-                    background: "transparent", color: "#1C1C1E", letterSpacing: "-0.2px",
+                    flex: 1, minWidth: 0, border: "none", fontSize: 18,
+                    background: "transparent", color: "var(--color-text-primary)", letterSpacing: "-0.2px",
                     WebkitAppearance: "none",
                   }}
                 />
@@ -30764,15 +29922,15 @@ export function HebronGuide() {
                   <button onClick={() => setSearchQuery("")} aria-label={lang === "ko" ? "검색어 지우기" : "Clear search"}
                     style={{ border:"none", background:"none", width:44, height:44, cursor:"pointer", padding:0,
                       display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
-                    <span style={{ width:24, height:24, borderRadius:"50%", background:"rgba(120,120,128,0.18)",
+                    <span style={{ width:24, height:24, borderRadius:"50%", background:"var(--color-border)",
                       display:"flex", alignItems:"center", justifyContent:"center", color:"var(--color-text-secondary)" }}>
                       <X size={14} strokeWidth={2.4} aria-hidden="true" />
                     </span>
                   </button>
                 ) : (
                   <button onClick={handleSearchToggle}
-                    style={{ border:"none", background:"none", fontSize:15, cursor:"pointer", minHeight:44,
-                      color:"var(--color-info)", fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif", fontWeight:600,
+                    style={{ border:"none", background:"none", fontSize:17, cursor:"pointer", minHeight:44,
+                      color:"var(--color-info)", fontWeight:600,
                       padding:"0 4px", flexShrink:0 }}>
                     {lang === "ko" ? "취소" : "Cancel"}
                   </button>
@@ -30782,16 +29940,16 @@ export function HebronGuide() {
               {/* 검색어 없을 때 — 빠른 검색 칩 */}
               {!searchQuery && (
                 <div style={{ padding: "4px 14px 12px" }}>
-                  <div style={{ fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif", fontSize:12, color:"var(--color-text-muted)",
-                    fontWeight:600, letterSpacing:"0.02em", marginBottom:8 }}>
+                  <div style={{ fontSize:16, color:"var(--color-text-muted)",
+                    fontWeight:600, marginBottom:8 }}>
                     {lang === "ko" ? "빠른 검색" : "Quick Search"}
                   </div>
                   <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
                     {["교회","한식당","병원","비자","운전면허","취업","학교","생활비","이민"].map(chip => (
                       <button key={chip} onClick={() => { setSearchQuery(chip); handleSearch(chip); }}
-                        style={{ border:"1px solid rgba(120,120,128,0.2)", background:"rgba(120,120,128,0.06)",
-                          borderRadius:22, padding:"0 14px", minHeight:44, cursor:"pointer",
-                          fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif", fontSize:14, color:"var(--color-text-primary)" }}>
+                        style={{ border:"1px solid var(--color-border)", background:"var(--color-surface-warm)",
+                          borderRadius:24, padding:"0 14px", minHeight:44, cursor:"pointer",
+                          fontSize:17, color:"var(--color-text-primary)" }}>
                         {chip}
                       </button>
                     ))}
@@ -30818,16 +29976,16 @@ export function HebronGuide() {
                 if (!cityMatch || q.length < 1) return null;
                 const isLive = cityMatch.status === "live";
                 return (
-                  <div style={{ margin: "8px 12px", borderRadius: 14, overflow: "hidden", border: `1.5px solid ${cityMatch.color}44`, background: `linear-gradient(135deg, ${cityMatch.color}08, ${cityMatch.color}04)` }}>
+                  <div style={{ margin: "8px 12px", borderRadius: 0, overflow: "hidden", border: "1.5px solid var(--color-border)", background: "var(--color-surface-warm)" }}>
                     <div style={{ padding: "12px 14px", display: "flex", alignItems: "center", gap: 12 }}>
-                      <div style={{ width: 44, height: 44, borderRadius: 12, background: `${cityMatch.color}18`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                      <div style={{ width: 44, height: 44, borderRadius: 0, background: "var(--color-surface-warm)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                         <MapPin size={22} strokeWidth={2} color={inkColor(cityMatch.color, 6)} aria-hidden="true" />
                       </div>
                       <div style={{ flex: 1 }}>
-                        <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800, fontSize: 13, color: "#1B2A4A" }}>
+                        <div style={{ fontWeight: 800, fontSize: 17, color: "var(--color-text-primary)" }}>
                           HebronGuide {lang === "ko" ? cityMatch.nameKo : cityMatch.nameEn}
                         </div>
-                        <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginTop: 2 }}>
+                        <div style={{ fontSize: 16, color: "var(--color-text-secondary)", marginTop: 2 }}>
                           {isLive
                             ? (lang === "ko" ? "라이브 — 지금 바로 볼 수 있어요" : "Live — available now")
                             : (lang === "ko" ? "준비 중이에요" : "Coming soon")}
@@ -30835,8 +29993,8 @@ export function HebronGuide() {
                       </div>
                       {isLive && (
                         <a href={cityMatch.url}
-                          style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", minHeight: 44, background: "var(--color-primary)", color: "var(--color-text-inverse)", border: "none", borderRadius: 22, padding: "0 16px", fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "none" }}>
-                          {lang === "ko" ? "열기 →" : "Open →"}
+                          style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", minHeight: 44, background: "var(--color-primary)", color: "var(--color-text-inverse)", border: "none", borderRadius: 24, padding: "0 16px", fontWeight: 700, fontSize: 17, cursor: "pointer", textDecoration: "none" }}>
+                          {lang === "ko" ? "열기" : "Open"}
                         </a>
                       )}
                     </div>
@@ -30846,13 +30004,12 @@ export function HebronGuide() {
 
               {/* ── Supabase 실시간 검색 결과 (교회·업소·카페) ── */}
               {(sbSearchLoading || sbSearchResults.length > 0) && q.length >= 2 && (
-                <div style={{ padding: "8px 0", borderTop: "0.5px solid #F2F2F7" }}>
-                  <div style={{ padding: "4px 16px 8px", fontSize: 12, fontFamily: "Geist,Pretendard Variable,sans-serif",
-                    fontWeight: 700, color: "#4F46E5", letterSpacing: "0.5px", textTransform: "uppercase" }}>
+                <div style={{ padding: "8px 0", borderTop: "0.5px solid var(--color-border)" }}>
+                  <div style={{ padding: "4px 16px 8px", fontSize: 17, fontWeight: 700, color: "var(--color-text-primary)" }}>
                     {lang === "ko" ? "81개 도시 전체 검색 결과" : "Results across 81 cities"}
                   </div>
                   {sbSearchLoading && (
-                    <div style={{ padding: "8px 16px", fontSize: 12, color: "var(--color-text-muted)" }}>검색 중...</div>
+                    <div style={{ padding: "8px 16px", fontSize: 16, color: "var(--color-text-muted)" }}>{lang === "ko" ? "검색 중..." : "Searching..."}</div>
                   )}
                   {sbSearchResults.map((item, i) => {
                     const isChurch = item._type === 'church';
@@ -30870,34 +30027,34 @@ export function HebronGuide() {
                     const cityLabel = cityInfo ? (lang === 'ko' ? cityInfo.nameKo : cityInfo.nameEn) : String(item.city_slug || '').toUpperCase();
                     return (
                       <div key={i} style={{ margin: "0 12px 8px",
-                        background: isCurrent ? "#F8FFF8" : "#FAFAFA", borderRadius: 12,
-                        border: `1.5px solid ${isCurrent ? "#86EFAC" : isChurch ? "#C7D2FE" : "#E2E8F0"}`,
+                        background: "var(--color-surface)", borderRadius: 0,
+                        border: `1.5px solid var(--color-border)`,
                         overflow: "hidden" }}>
                         {/* 도시 라벨 */}
                         <div style={{ padding: "5px 12px 0", display: "flex", alignItems: "center", gap: 6 }}>
-                          <span style={{ fontSize: 12, color: isCurrent ? "var(--color-success)" : "var(--color-text-muted)",
-                            fontWeight: isCurrent ? 800 : 500, fontFamily: "Geist,Pretendard Variable,sans-serif" }}>
+                          <span style={{ fontSize: 16, color: isCurrent ? "var(--color-success)" : "var(--color-text-muted)",
+                            fontWeight: isCurrent ? 800 : 500 }}>
                             {cityLabel}{isCurrent ? (lang === 'ko' ? ' · 지금 보는 도시' : ' · You are here') : ''}
                           </span>
                         </div>
                         <div style={{ padding: "6px 12px 10px" }}>
                           <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}>
-                            <div style={{ fontFamily: "Geist,Pretendard Variable,sans-serif", fontWeight: 800,
-                              fontSize: 13, color: "#1E293B" }}>{name}</div>
-                            {cat && <span style={{ background: isChurch ? "#EEF2FF" : "#F0FDF4",
-                              color: isChurch ? "#4338CA" : "var(--color-success)",
-                              fontSize: 12, fontWeight: 700, padding: "2px 7px",
-                              borderRadius: 99, marginLeft: 8, flexShrink: 0 }}>{cat}</span>}
+                            <div style={{ fontWeight: 800,
+                              fontSize: 17, color: "var(--color-text-primary)" }}>{name}</div>
+                            {cat && <span style={{ background: isChurch ? "var(--color-surface-warm)" : "var(--color-surface)",
+                              color: isChurch ? "var(--color-text-primary)" : "var(--color-success)",
+                              fontSize: 17, fontWeight: 700, padding: "2px 7px",
+                              borderRadius: 0, marginLeft: 8, flexShrink: 0 }}>{cat}</span>}
                           </div>
-                          {desc && <div style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.6,
+                          {desc && <div style={{ fontSize: 16, color: "var(--color-text-secondary)", lineHeight: 1.6,
                             marginBottom: 6 }}>{desc}</div>}
                           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                             {phone && (
                               <a href={`tel:${phone}`} onClick={e => e.stopPropagation()}
                                 style={{ display: "flex", alignItems: "center", gap: 4,
-                                  padding: "0 12px", minHeight: 44, background: "#F0FDF4",
-                                  border: "1px solid #BBF7D0", borderRadius: 10,
-                                  textDecoration: "none", fontSize: 13,
+                                  padding: "0 12px", minHeight: 44, background: "var(--color-surface)",
+                                  border: "1px solid var(--color-border)", borderRadius: 12,
+                                  textDecoration: "none", fontSize: 17,
                                   color: "var(--color-success)", fontWeight: 700 }}><Phone size={13} strokeWidth={2} aria-hidden="true" /> {phone}</a>
                             )}
                             {website && website !== '없음' && (
@@ -30905,18 +30062,18 @@ export function HebronGuide() {
                                 target="_blank" rel="noopener noreferrer"
                                 onClick={e => e.stopPropagation()}
                                 style={{ display: "flex", alignItems: "center", gap: 4,
-                                  padding: "0 12px", minHeight: 44, background: "#EFF6FF",
-                                  border: "1px solid #BFDBFE", borderRadius: 10,
-                                  textDecoration: "none", fontSize: 13,
+                                  padding: "0 12px", minHeight: 44, background: "var(--color-surface-warm)",
+                                  border: "1px solid var(--color-border)", borderRadius: 12,
+                                  textDecoration: "none", fontSize: 17,
                                   color: "var(--color-info)", fontWeight: 700 }}><Globe size={13} strokeWidth={2} aria-hidden="true" /> {lang === "ko" ? "웹사이트" : "Website"}</a>
                             )}
                             {email && (
                               <a href={`mailto:${email}`} onClick={e => e.stopPropagation()}
                                 style={{ display: "flex", alignItems: "center", gap: 4,
-                                  padding: "0 12px", minHeight: 44, background: "#FFF7ED",
-                                  border: "1px solid #FED7AA", borderRadius: 10,
-                                  textDecoration: "none", fontSize: 13,
-                                  color: "#C2410C", fontWeight: 700 }}><EmojiIcon emoji={"✉"} size={13} /> {lang === "ko" ? "이메일" : "Email"}</a>
+                                  padding: "0 12px", minHeight: 44, background: "var(--color-surface-warm)",
+                                  border: "1px solid var(--color-border)", borderRadius: 12,
+                                  textDecoration: "none", fontSize: 17,
+                                  color: "var(--color-primary)", fontWeight: 700 }}><EmojiIcon emoji={"✉"} size={13} /> {lang === "ko" ? "이메일" : "Email"}</a>
                             )}
                           </div>
                         </div>
@@ -30929,27 +30086,25 @@ export function HebronGuide() {
               {/* 앱 내 결과 */}
               {internalMatches.length > 0 && (
                 <div style={{ padding: "8px 0" }}>
-                  <div style={{ padding: "4px 16px 8px", fontSize: 12, fontFamily: "Geist,Pretendard Variable,sans-serif",
-                    fontWeight: 700, color: "var(--color-text-muted)", letterSpacing: "0.5px", textTransform: "uppercase" }}>
+                  <div style={{ padding: "4px 16px 8px", fontSize: 17, fontWeight: 700, color: "var(--color-text-muted)" }}>
                     {lang === "ko" ? "앱 내 결과" : "In-App Results"}
                   </div>
                   {internalMatches.slice(0, 5).map((m, i) => (
                     <button key={i} onClick={() => { setActiveNav(m.tab); setShowSearch(false); setSearchQuery(""); }}
                       style={{ width: "100%", textAlign: "left", padding: "8px 16px", minHeight: 56, border: "none",
                         background: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 12 }}
-                      onMouseEnter={e => (e.currentTarget.style.background = "#F8FAFC")}
+                      onMouseEnter={e => (e.currentTarget.style.background = "var(--color-surface)")}
                       onMouseLeave={e => (e.currentTarget.style.background = "none")}>
                       {(() => { const Ico = QM_ICON_MAP[QUICK_MENU.find(qm => qm.tab === m.tab)?.icon || ""] || MapPin;
-                        return <span aria-hidden="true" style={{ width: 36, height: 36, borderRadius: 10, background: "var(--color-surface-warm)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Ico size={18} strokeWidth={2} color="var(--color-text-primary)" /></span>; })()}
+                        return <span aria-hidden="true" style={{ width: 36, height: 36, borderRadius: 0, background: "var(--color-surface-warm)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Ico size={18} strokeWidth={2} color="var(--color-text-primary)" /></span>; })()}
                       <div>
-                        <div style={{ fontFamily: "'Pretendard Variable',sans-serif", fontWeight: 600, fontSize: 14, color: "#1B2A4A" }}>
+                        <div style={{ fontWeight: 600, fontSize: 17, color: "var(--color-text-primary)" }}>
                           {lang === "ko" ? m.labelKo : m.labelEn}
                         </div>
-                        <div style={{ fontSize: 12, color: "var(--color-text-muted)" }}>
+                        <div style={{ fontSize: 16, color: "var(--color-text-muted)" }}>
                           {lang === "ko" ? "탭으로 이동" : "Go to section"}
                         </div>
                       </div>
-                      <span aria-hidden="true" style={{ marginLeft: "auto", color: "var(--color-accent-text)", fontSize: 16 }}>→</span>
                     </button>
                   ))}
                 </div>
@@ -30959,10 +30114,9 @@ export function HebronGuide() {
               {q.length > 0 && (
                 <div style={{
                   padding: "8px 14px 14px",
-                  borderTop: "1px solid rgba(120,120,128,0.08)",
+                  borderTop: "1px solid var(--color-border)",
                 }}>
-                  <div style={{ fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif",
-                    fontSize:12, color:"var(--color-text-muted)", marginBottom:8, textAlign:"center" }}>
+                  <div style={{ fontSize:16, color:"var(--color-text-muted)", marginBottom:8, textAlign:"center" }}>
                     {lang === "ko"
                       ? (sbSearchResults.length > 0 || internalMatches.length > 0
                           ? "헤브론에 없으면 외부에서 더 찾기"
@@ -30974,21 +30128,21 @@ export function HebronGuide() {
                   <div style={{ display:"flex", gap:7 }}>
                     <a href={googleUrl} target="_blank" rel="noopener noreferrer" style={{
                       flex:1, display:"flex", alignItems:"center", justifyContent:"center", gap:5,
-                      padding:"0 8px", minHeight:44, borderRadius:10, textDecoration:"none",
-                      background:"rgba(0,0,0,0.03)", border:"1px solid rgba(0,0,0,0.08)",
+                      padding:"0 8px", minHeight:44, borderRadius:12, textDecoration:"none",
+                      background:"var(--color-surface-warm)", border:"1px solid var(--color-border)",
                     }}>
                       <Search size={13} strokeWidth={2} aria-hidden="true" />
-                      <span style={{ fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif", fontWeight:500,
-                        fontSize:13, color:"var(--color-text-secondary)" }}>Google</span>
+                      <span style={{ fontWeight:500,
+                        fontSize:16, color:"var(--color-text-secondary)" }}>Google</span>
                     </a>
                     <a href={perplexityUrl} target="_blank" rel="noopener noreferrer" style={{
                       flex:1, display:"flex", alignItems:"center", justifyContent:"center", gap:5,
-                      padding:"0 8px", minHeight:44, borderRadius:10, textDecoration:"none",
-                      background:"rgba(0,0,0,0.03)", border:"1px solid rgba(0,0,0,0.08)",
+                      padding:"0 8px", minHeight:44, borderRadius:12, textDecoration:"none",
+                      background:"var(--color-surface-warm)", border:"1px solid var(--color-border)",
                     }}>
                       <Sparkles size={13} strokeWidth={2} aria-hidden="true" />
-                      <span style={{ fontFamily: "Geist,Pretendard Variable,-apple-system,sans-serif", fontWeight:500,
-                        fontSize:13, color:"var(--color-text-secondary)" }}>Perplexity</span>
+                      <span style={{ fontWeight:500,
+                        fontSize:16, color:"var(--color-text-secondary)" }}>Perplexity</span>
                     </a>
                   </div>
                 </div>

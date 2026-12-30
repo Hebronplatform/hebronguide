@@ -1,6 +1,22 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>
+/* 언어 결정 — 고른 것 > 윈도우·브라우저 언어 > 영어. 우선 두 언어만.
+   검색 로봇은 늘 바탕 언어(한국어)로 — 로봇 브라우저는 영어라 영어 제목이 검색에 뜨는 것을 막는다 (목사님 2026-11-08 「한국어를 첫째로」 · 웹 노출 정본 2-A). 보여 주는 글은 사람과 같다. */
+(function(){
+  var bot=/bot|crawl|spider|slurp|yeti|daum|bingpreview|facebookexternalhit|embedly|headless|lighthouse/i.test(navigator.userAgent||'')||navigator.webdriver===true;
+  if(bot){ document.documentElement.lang='ko'; return; }
+  var lang=null;
+  try{ var s=localStorage.getItem('hg_lang'); if(s==='ko'||s==='en') lang=s; }catch(e){}
+  if(!lang){
+    var p=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];
+    lang='en';
+    for(var i=0;i<p.length;i++){ if(String(p[i]||'').toLowerCase().indexOf('ko')===0){ lang='ko'; break; } }
+  }
+  document.documentElement.lang=lang;
+})();
+</script>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5"/>
 <title>HebronGuide Seattle+ · 환대의 포털 — 시애틀 메트로</title>
@@ -12,582 +28,212 @@
 <meta property="og:url" content="https://hebronguide.com/seattle-plus.html"/>
 <link rel="icon" type="image/png" href="/icon-192.png"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap" rel="stylesheet"/>
+<meta name="theme-color" content="#FFFFFF"/>
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"/>
+<link rel="stylesheet" href="/jogakbo.css"/>
 <style>
-  :root{
-    --bg:#0d1117;--bg2:#161b26;--bg3:#1F2733;--bg4:#2A3341;--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.18);
-    --text:#ECFDF5;--muted:rgba(236,253,245,.62);--muted2:rgba(236,253,245,.6);
-
-    /* 환대의 분광 — light.html과 통일. 시애틀은 창립의 자리 origin 에메랄드. */
-    --origin:      #2E7D5B;  /* 에메랄드 · 시애틀 창립의 자리 */
-    --spectrum-01: #F4B59A;  /* 복숭아 · 서울 */
-    --spectrum-02: #D9A054;  /* 호박 · LA */
-    --spectrum-03: #7B8E52;  /* 올리브 · 뉴욕 */
-    --spectrum-04: #4A6B8C;  /* 쪽빛 · 토론토 */
-    --spectrum-05: #7B5D8E;  /* 자수정 · 상파울루 */
-    --spectrum-06: #A84735;  /* 홍 · 밴쿠버 */
-    --spectrum-07: #4A7A7E;  /* 벽옥 · 시드니 */
-
-    /* 분광 매핑 — Seattle+는 origin 에메랄드를 메인으로 (창립의 자리) */
-    --accent:  var(--origin);        /* 시애틀 origin 에메랄드가 중심 */
-    --accent2: var(--spectrum-01);   /* 복숭아 하이라이트 */
-    --accent3: var(--spectrum-02);   /* 호박 보조 */
-    --mint:    var(--origin);
-    --rose:    var(--spectrum-01);
-    --sky:     var(--spectrum-04);
-    --radius:16px;--radius-lg:24px;
-  }
-  *{box-sizing:border-box;margin:0;padding:0;}
-  body{font-family:'Pretendard Variable','Pretendard Variable',-apple-system,sans-serif;
-       background:var(--bg);color:var(--text);line-height:1.7;word-break:keep-all;padding-bottom:70px;}
-  .serif{font-family:'Pretendard Variable', Pretendard, Geist, -apple-system, sans-serif;letter-spacing:-.3px;}
-  a{color:inherit;}
-
-  /* 상단 네비 */
-  .nav{border-bottom:1px solid var(--line);padding:14px 20px;position:sticky;top:0;
-       background:rgba(13,17,23,.92);backdrop-filter:blur(12px);z-index:20;}
-  .nav .inner{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;}
-  .nav a.home{display:inline-flex;align-items:center;gap:8px;color:var(--muted);
-              text-decoration:none;font-size:.9rem;}
-  .nav a.home:hover{color:var(--accent2);}
-  .nav .brand{display:flex;align-items:center;gap:8px;color:var(--text);font-size:.9rem;font-weight:500;}
-  .nav .brand .plus{background:var(--accent);color:#0d1117;padding:2px 7px;border-radius:6px;
-                    font-size:.78rem;font-weight:700;letter-spacing:.5px;}
-  .nav .mini{display:flex;gap:14px;}
-  .nav .mini a{color:var(--muted);text-decoration:none;font-size:.84rem;}
-  .nav .mini a:hover{color:var(--accent2);}
-  @media (max-width:720px){ .nav .mini{display:none;} }
-
-  /* Hero */
-  .hero{text-align:center;padding:70px 20px 50px;max-width:820px;margin:0 auto;position:relative;}
-  .hero::before{content:'';position:absolute;top:30px;left:50%;transform:translateX(-50%);
-                width:420px;height:420px;max-width:90vw;max-height:50vh;
-                background:radial-gradient(circle, rgba(217,160,84,.14) 0%, transparent 70%);
-                pointer-events:none;z-index:-1;}
-  .hero .lamp{width:52px;height:52px;margin:0 auto 24px;border-radius:50%;
-              background:radial-gradient(circle, #F4B59A 0%, #D9A054 50%, transparent 72%);
-              box-shadow:0 0 40px rgba(217,160,84,.55);animation:breathe 3.2s ease-in-out infinite;}
-  @keyframes breathe{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.6;transform:scale(1.1);}}
-  .hero .pilot{display:inline-block;color:var(--accent2);font-size:.78rem;letter-spacing:3px;
-               border:1px solid rgba(217,160,84,.4);border-radius:99px;padding:5px 14px;margin-bottom:18px;
-               text-transform:uppercase;}
-  .hero h1{font-size:clamp(1.9rem,5.2vw,2.6rem);font-weight:500;line-height:1.3;margin-bottom:14px;}
-  .hero h1 b{color:var(--accent2);font-weight:500;}
-  .hero .verse{font-family:'Pretendard Variable', Pretendard, Geist, -apple-system, sans-serif;color:var(--accent2);font-size:1.02rem;
-               line-height:1.6;margin:18px auto 4px;max-width:500px;}
-  .hero .cite{color:var(--muted2);font-size:.78rem;}
-  .hero p.lead{color:var(--muted);font-size:1.02rem;margin-top:24px;line-height:1.75;max-width:620px;margin-left:auto;margin-right:auto;}
-  .hero .quick{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:30px;}
-  .hero .quick a{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;
-                 background:rgba(217,160,84,.1);border:1px solid rgba(217,160,84,.35);
-                 border-radius:99px;color:var(--accent2);text-decoration:none;font-size:.9rem;}
-  .hero .quick a.primary{background:var(--accent);color:#0d1117;border-color:transparent;
-                         box-shadow:0 6px 20px rgba(217,160,84,.3);}
-  .hero .quick a:hover{transform:translateY(-1px);}
-
-  /* 섹션 공통 */
-  section{max-width:1180px;margin:0 auto;padding:40px 20px;}
-  .section-h{text-align:center;margin-bottom:30px;}
-  .section-h .no{font-family:'Pretendard Variable', Pretendard, Geist, -apple-system, sans-serif;color:var(--accent);font-size:.9rem;
-                 letter-spacing:5px;display:block;margin-bottom:10px;}
-  .section-h h2{font-size:clamp(1.3rem,3.8vw,1.6rem);font-weight:500;margin-bottom:8px;}
-  .section-h p{color:var(--muted);font-size:.95rem;max-width:620px;margin:0 auto;}
-
-  /* 1. 7일 체크리스트 */
-  .checklist{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius-lg);
-             padding:28px;max-width:720px;margin:0 auto;}
-  .checklist .micro{color:var(--accent2);font-size:.82rem;margin-bottom:16px;letter-spacing:.3px;
-                    display:flex;align-items:center;justify-content:space-between;}
-  .checklist .micro .reset{background:none;border:1px solid var(--line);color:var(--muted);
-                           padding:3px 10px;border-radius:99px;font-size:.78rem;cursor:pointer;
-                           font-family:inherit;}
-  .checklist .micro .reset:hover{color:var(--accent2);}
-  .check-item{display:flex;align-items:flex-start;gap:12px;padding:14px 0;
-              border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer;transition:opacity .2s;}
-  .check-item:last-child{border-bottom:0;}
-  .check-item input[type=checkbox]{appearance:none;width:22px;height:22px;border:2px solid var(--line2);
-    border-radius:50%;cursor:pointer;flex-shrink:0;margin-top:3px;position:relative;transition:all .15s;}
-  .check-item input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent);}
-  .check-item input[type=checkbox]:checked::after{content:'';position:absolute;left:5px;top:1px;
-    width:7px;height:12px;border:solid #0d1117;border-width:0 2px 2px 0;transform:rotate(45deg);}
-  .check-item .meta{flex:1;}
-  .check-item .meta b{display:block;font-weight:500;color:var(--text);font-size:.95rem;margin-bottom:3px;}
-  .check-item .meta small{color:var(--muted);font-size:.82rem;line-height:1.55;}
-  .check-item.done{opacity:.5;}
-  .check-item.done .meta b{text-decoration:line-through;}
-  .progress{display:flex;align-items:center;gap:10px;margin-top:18px;padding-top:16px;
-            border-top:1px solid rgba(255,255,255,.06);color:var(--muted);font-size:.84rem;}
-  .progress .bar{flex:1;height:6px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;}
-  .progress .bar div{height:100%;background:linear-gradient(90deg, var(--accent), var(--accent2));
-                     width:0;transition:width .3s ease;}
-
-  /* 2. 환대의 저녁 식탁 */
-  .table-card{background:linear-gradient(135deg, rgba(217,160,84,.08), rgba(13,17,23,.4));
-              border:1px solid rgba(217,160,84,.25);border-radius:var(--radius-lg);
-              padding:30px;max-width:720px;margin:0 auto;position:relative;overflow:hidden;}
-  .table-card::before{content:'';position:absolute;top:-20px;right:-20px;width:140px;height:140px;
-    border-radius:50%;background:radial-gradient(circle, rgba(217,160,84,.1) 0%, transparent 70%);}
-  .table-card h3{font-family:'Pretendard Variable', Pretendard, Geist, -apple-system, sans-serif;font-size:1.3rem;font-weight:500;margin-bottom:8px;
-                 color:var(--accent2);}
-  .table-card p.sub{color:var(--muted);font-size:.95rem;line-height:1.75;margin-bottom:20px;}
-  .table-card .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;
-                     margin:20px 0;}
-  .role{background:rgba(13,17,23,.5);border:1px solid var(--line);border-radius:12px;padding:16px;}
-  .role b{display:block;color:var(--accent2);font-weight:500;font-size:.9rem;margin-bottom:6px;}
-  .role small{color:var(--muted);font-size:.84rem;line-height:1.6;display:block;margin-bottom:10px;}
-  .role a{color:var(--text);background:var(--accent);padding:6px 12px;border-radius:99px;
-          font-size:.82rem;font-weight:500;text-decoration:none;color:#0d1117;display:inline-flex;align-items:center;gap:4px;}
-  .role a:hover{background:var(--accent2);}
-
-  /* 3. 생활권 비교 */
-  .compare{overflow-x:auto;background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius-lg);
-           padding:4px;}
-  .compare table{width:100%;border-collapse:collapse;min-width:760px;font-size:.88rem;}
-  .compare th,.compare td{padding:14px 12px;text-align:left;border-bottom:1px solid rgba(255,255,255,.06);}
-  .compare th{color:var(--accent2);font-weight:500;font-size:.84rem;letter-spacing:.3px;
-              background:rgba(0,0,0,.2);position:sticky;top:0;}
-  .compare td.name{font-weight:500;color:var(--text);}
-  .compare td.name small{display:block;color:var(--muted2);font-size:.78rem;font-weight:400;margin-top:2px;}
-  .compare .tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:.78rem;}
-  .compare .tag.gold{background:rgba(217,160,84,.15);color:var(--accent2);}
-  .compare .tag.mint{background:rgba(110,231,183,.12);color:var(--mint);}
-  .compare .tag.sky{background:rgba(96,165,250,.12);color:var(--sky);}
-  .compare .tag.rose{background:rgba(253,164,175,.12);color:var(--rose);}
-  .compare caption{text-align:left;color:var(--muted2);font-size:.78rem;padding:14px;border-top:1px solid rgba(255,255,255,.06);}
-
-  /* 4. 공식 Q&A */
-  .qa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
-  .qa{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:20px;
-      transition:all .2s;}
-  .qa:hover{border-color:rgba(217,160,84,.3);transform:translateY(-2px);}
-  .qa .cat{display:inline-block;color:var(--accent2);font-size:.78rem;letter-spacing:.3px;
-           border:1px solid rgba(217,160,84,.3);border-radius:99px;padding:2px 10px;margin-bottom:10px;}
-  .qa h4{font-size:.98rem;font-weight:500;margin-bottom:8px;color:var(--text);line-height:1.5;}
-  .qa p{color:var(--muted);font-size:.86rem;line-height:1.65;}
-  .qa .src{color:var(--muted2);font-size:.78rem;margin-top:12px;padding-top:10px;
-           border-top:1px solid rgba(255,255,255,.06);}
-
-  .qa-ask{text-align:center;margin-top:24px;}
-  .qa-ask a{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;
-            background:transparent;color:var(--accent2);border:1px solid rgba(217,160,84,.5);
-            border-radius:99px;text-decoration:none;font-size:.95rem;}
-  .qa-ask a:hover{background:rgba(217,160,84,.08);}
-
-  /* 5. 지역 뉴스 큐레이션 */
-  .news-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;}
-  .news-card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:20px;}
-  .news-card .src-name{color:var(--accent2);font-size:.86rem;font-weight:500;margin-bottom:6px;}
-  .news-card .src-role{color:var(--muted);font-size:.82rem;line-height:1.6;margin-bottom:12px;}
-  .news-card a.go{color:var(--mint);text-decoration:none;font-size:.84rem;}
-  .news-card a.go:hover{color:var(--accent2);}
-
-  /* 6. 공식 자원 */
-  .official{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;}
-  .official .slot{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;}
-  .official .slot h4{font-size:.95rem;font-weight:500;color:var(--accent2);margin-bottom:8px;}
-  .official .slot p{color:var(--muted);font-size:.85rem;line-height:1.6;margin-bottom:6px;}
-  .official .slot .tel{color:var(--mint);font-weight:500;font-size:.95rem;letter-spacing:.5px;}
-
-  /* 7. 함께 가는 길 */
-  .journey{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;}
-  .journey a.step{display:block;background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);
-                  padding:22px 20px;text-decoration:none;transition:all .2s;}
-  .journey a.step:hover{border-color:rgba(217,160,84,.4);transform:translateY(-2px);}
-  .journey .ico{width:36px;height:36px;border-radius:10px;background:rgba(217,160,84,.1);
-                display:flex;align-items:center;justify-content:center;margin-bottom:12px;color:var(--accent2);}
-  .journey h4{color:var(--text);font-size:1rem;font-weight:500;margin-bottom:6px;}
-  .journey p{color:var(--muted);font-size:.86rem;line-height:1.6;}
-  .journey .arrow{color:var(--accent2);font-size:.85rem;margin-top:10px;display:inline-block;}
-
-  /* 8. 동서양 다리 선언 */
-  .bridge{text-align:center;max-width:720px;margin:50px auto;padding:36px 24px;
-          border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
-  .bridge .verse-b{font-family:'Pretendard Variable', Pretendard, Geist, -apple-system, sans-serif;color:var(--accent2);font-size:1.08rem;
-                   line-height:1.6;margin-bottom:14px;}
-  .bridge p{color:var(--muted);font-size:.95rem;line-height:1.75;margin-bottom:14px;}
-  .bridge .motto{font-family:'Pretendard Variable', Pretendard, Geist, -apple-system, sans-serif;color:var(--text);font-size:1.15rem;
-                 letter-spacing:.3px;margin-top:16px;}
-  .bridge .motto span{color:var(--accent2);}
-
-  /* 피드백 */
-  .feedback{text-align:center;max-width:600px;margin:30px auto;padding:0 20px;}
-  .feedback h3{font-size:1.02rem;font-weight:500;margin-bottom:10px;}
-  .feedback p{color:var(--muted);font-size:.9rem;line-height:1.7;margin-bottom:14px;}
-  .feedback a.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;
-                  background:transparent;color:var(--accent2);border:1px solid rgba(217,160,84,.4);
-                  border-radius:99px;text-decoration:none;font-size:.9rem;}
-
-  /* 푸터 */
-  .footnav{text-align:center;margin-top:50px;color:var(--muted2);font-size:.82rem;}
-  .footnav a{color:var(--muted);text-decoration:none;margin:0 10px;}
-  .footnav a:hover{color:var(--accent2);}
-
-  @media (max-width:640px){
-    .hero{padding:50px 18px 36px;}
-    .hero .quick{flex-direction:column;align-items:stretch;max-width:280px;margin-left:auto;margin-right:auto;}
-    .hero .quick a{justify-content:center;}
-    .checklist{padding:22px;}
-    .table-card{padding:22px;}
-  }
-
-  /* 손가락 크기 · 초점 (2026-11-03) */
-  button,input,select,textarea{font-family:inherit;}
-  input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select{min-height:44px;}
-  input[type=checkbox],input[type=radio]{width:20px;height:20px;}
-  label:has(> input[type=checkbox]),label:has(> input[type=radio]){min-height:44px;}
-  footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;}
-  :focus-visible{outline:3px solid #F0C040;outline-offset:2px;}
-  .nav .home,.footnav a,.news-card .go,.role a,.reset{display:inline-flex;align-items:center;min-height:44px;}
-  .check-item input[type=checkbox]{width:24px;height:24px;}
-  /* 어두운 바탕에서 읽히는 에메랄드 (#2E7D5B는 대비 3.5 → #4FB286은 7.4) */
-  .nav .brand .plus,.hero .quick a.primary,.role a{background:#4FB286;color:#0d1117;}
-  .section-h .no,.news-card .go,.compare .tag.mint{color:#4FB286;}
-  /* 어두운 바탕에서 읽히는 에메랄드·쪽빛 (3.5 → 7) */
-  :root{--origin:#4FB286;--sky:#7FA3C7;}
-  .footnav a{min-width:44px;justify-content:center;}
+.jg .ends{margin-top:72px;display:flex;flex-wrap:wrap;gap:0 24px}
+.jg .ends .tl,.jg .ul{text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--edge);text-decoration-thickness:2px}
+.jg main{word-break:keep-all}
+@media (min-width:900px){.jg .ends{margin-top:112px}}
+.jg .sp1{padding-top:28px}
+.jg .sp1 .h1c{font-size:34px}
+.jg .sp1 .qk{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.jg #checklist{margin-top:52px;scroll-margin-top:90px}
+.jg section[id]{scroll-margin-top:90px}
+.jg .pz{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-top:20px}
+.jg #pTxt{white-space:nowrap;font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:44px}
+.jg #reset{text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--edge);text-decoration-thickness:2px}
+.jg #pBar{display:grid;grid-template-columns:repeat(7,1fr)}
+.jg #pBar span{height:36px;background:var(--mist);border-right:4px solid #D3EAF5;border-bottom:4px solid #D3EAF5;transition:background-color .2s}
+.jg #pBar .on:nth-child(4n+1){background:var(--gold);border-color:var(--gold-e)}
+.jg #pBar .on:nth-child(4n+2){background:var(--leaf);border-color:var(--leaf-e)}
+.jg #pBar .on:nth-child(4n+3){background:var(--blue);border-color:var(--blue-e)}
+.jg #pBar .on:nth-child(4n){background:var(--coral);border-color:var(--coral-e)}
+.jg #list li{padding:8px 0 14px}
+.jg #list .ck{font-size:19px;line-height:1.4;min-height:52px}
+.jg .ck-d{padding-left:42px;color:var(--sub);font-size:17px}
+.jg .of li{padding:18px 0}
+.jg .of .tn{display:inline-block;font-size:26px;line-height:32px;padding:6px 0;min-height:44px;font-weight:800;letter-spacing:-.03em}
+.jg .of a.tn{color:var(--primary);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.jg .of .tx{font-size:21px;letter-spacing:-.025em}
+.jg .of p{color:var(--sub)}
+.jg .tb2{display:grid;margin-top:28px}
+.jg .tb2>div{display:flex;flex-direction:column}
+.jg .tb2 p{margin:8px 0 18px}
+.jg .tb2 .btn{background:var(--paper);align-self:flex-start}
+.jg .td{width:100%;max-width:260px;height:auto;margin:20px auto -24px}
+.jg .cmp{margin-top:20px}
+.jg .cmp table{width:100%;border-collapse:collapse}
+.jg .cmp th,.jg .cmp td{text-align:left;vertical-align:top;font-weight:400}
+.jg .cmp tbody th{font-weight:700}
+.jg .cmp caption{caption-side:bottom;text-align:left;font-size:16px;color:var(--sub);padding-top:16px}
+.jg .en-n{font-weight:500;color:var(--sub)}
+.jg .qd summary{list-style:none;cursor:pointer;padding:18px 0;min-height:60px}
+.jg .qd summary::-webkit-details-marker{display:none}
+.jg .qd .h3{margin-top:8px;font-size:20px}
+.jg .qd summary:hover .h3{color:var(--primary)}
+.jg .qd summary::after{content:"답 보기";display:inline-block;margin-top:6px;font-size:17px;font-weight:600;color:var(--primary);text-decoration:underline;text-underline-offset:5px}
+.jg .qd[open] summary::after{content:"접기"}
+.jg .qd p{max-width:760px;padding-bottom:12px}
+.jg .qa-b{margin-top:24px}
+.jg .nw .row{display:block;padding:18px 0}
+.jg .nw .sub{display:block}
+.jg .brg p+p{margin-top:16px}
+.jg .brg p{max-width:860px}
+@media (max-width:699px){.jg .cmp thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.jg .cmp table,.jg .cmp caption,.jg .cmp tbody,.jg .cmp tr,.jg .cmp td,.jg .cmp tbody th{display:block}.jg .cmp tr{padding:16px 0;border-top:1px solid var(--line)}.jg .cmp tbody th{font-size:20px;margin-bottom:4px}.jg .cmp caption{padding:0 0 16px}.jg .cmp td{display:grid;grid-template-columns:112px minmax(0,1fr)}.jg .cmp td::before{content:attr(data-l);color:var(--sub)}}
+@media (min-width:700px){.jg .cmp thead th{padding:10px 12px 10px 0;font-weight:700;border-bottom:2px solid var(--ink)}.jg .cmp td,.jg .cmp tbody th{padding:16px 12px 16px 0;border-bottom:1px solid var(--line)}.jg .en-n{display:block;font-size:16px}}
+@media (min-width:600px){.jg .tb2{grid-template-columns:1fr 1fr}.jg .tb2 .td{margin-top:auto;padding-top:20px}}
+@media (prefers-reduced-motion:reduce){.jg #pBar span{transition:none}}
+@media (min-width:900px){.jg .sp1{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:72px;align-items:start;padding-top:48px}.jg .sp1 .h1c{font-size:46px}.jg .sp1>header{position:sticky;top:108px}.jg #checklist{margin-top:0}.jg #checklist .h2{font-size:32px}.jg #checklist .lead{font-size:19px}.jg .of{display:grid;grid-template-columns:1fr 1fr;column-gap:80px}.jg .of li:nth-last-child(2){border-bottom:0}.jg .tb2>div{padding:36px 36px 0}.jg .td{margin-bottom:0;max-width:300px}.jg .qa2{display:grid;grid-template-columns:1fr 1fr;column-gap:80px;align-items:start}.jg .qa2 li:nth-last-child(2){border-bottom:0}.jg .gd .h2{font-size:34px}}
+@media (max-width:899px){.jg .td{margin-bottom:-24px}}
 </style>
 </head>
-<body>
-
-<nav class="nav">
-  <div class="inner">
-    <a class="home" href="/">
-      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-      HebronGuide
-    </a>
-    <div class="brand">
-      Seattle <span class="plus">PLUS</span>
-    </div>
-    <div class="mini">
-      <a href="/map.html">환대의 지도</a>
-      <a href="/lounge.html">환대의 라운지</a>
-      <a href="/seattle/">시애틀 가이드</a>
-    </div>
-  </div>
-</nav>
-
-<header class="hero">
-  <div class="lamp"></div>
-  <div class="pilot">PILOT · 시애틀 메트로</div>
-  <h1>혼자가 아닙니다<br><b>시애틀의 식탁이 당신을 기다립니다</b></h1>
-  <p class="verse serif">낯선 이의 발걸음에 식탁이 차려지는 자리</p>
-  <p class="lead">
-    HebronGuide Seattle+ 는 열 개 글로벌 한인 플랫폼과 한국·미국의 UX 혁신을 융합한 <b style="color:var(--accent2);font-weight:500;">독보적 상위 버전</b>입니다.
-    7일 체크리스트부터 환대의 식탁까지 — 시애틀 메트로에서 가장 가까운 식탁으로 안내합니다.
-  </p>
-  <div class="quick">
-    <a href="#checklist" class="primary">7일 체크리스트부터 시작</a>
-    <a href="#table">환대의 식탁 열기</a>
-    <a href="#compare">어느 동네가 맞을까?</a>
-  </div>
+<body class="jg">
+<!-- hd:city -->
+<a class="vh-f" href="#main"><span class="ko">본문으로 건너뛰기</span><span class="en">Skip to content</span></a>
+<header class="hd"><div class="in hd-in">
+<a class="brand" href="/"><svg class="mark" viewBox="0 0 30 30" width="30" height="30" aria-hidden="true" focusable="false"><path d="M15,0.5 L10,10 L15,15 Z" fill="#FFC53A"/><path d="M15,0.5 L20,10 L15,15 Z" fill="#FFB120"/><path d="M29.5,15 L20,10 L15,15 Z" fill="#FF8F6E"/><path d="M29.5,15 L20,20 L15,15 Z" fill="#FF714E"/><path d="M15,29.5 L20,20 L15,15 Z" fill="#5CC79A"/><path d="M15,29.5 L10,20 L15,15 Z" fill="#3DB47D"/><path d="M0.5,15 L10,20 L15,15 Z" fill="#4AA8DC"/><path d="M0.5,15 L10,10 L15,15 Z" fill="#2D8ECF"/><rect x="12.5" y="12.5" width="5" height="5" fill="#FFFFFF"/></svg><span>HebronGuide<sup class="tm-mark">™</sup></span></a>
+<div class="hd-r"><button class="tl-b" type="button" id="lang-btn" onclick="toggleLang()" aria-label="언어 바꾸기, Change language"><span id="lang-label" lang="en">English</span></button><div class="mn"><button class="mb" type="button" id="hgBurger" onclick="toggleMenu()" aria-expanded="false" aria-controls="hgDrawer"><span class="ko">메뉴</span><span class="en">Menu</span></button>
+<div class="mp" id="hgDrawer">
+<ul><li><a class="row" href="/people/"><span><span class="ko">환대의 얼굴들</span><span class="en">Faces of Hospitality</span></span></a></li></ul>
+<p class="mt"><span class="ko">처음 오신 분</span><span class="en">Just arriving</span></p><ul>
+<li><a class="row" href="/arrive.html"><span><span class="ko">막 도착했어요</span><span class="en">Just arrived</span></span></a></li>
+<li><a class="row" href="/hospitality-board.html"><span><span class="ko">게시판</span><span class="en">Board</span></span></a></li>
+<li><a class="row" href="/faq.html"><span><span class="ko">자주 묻는 질문</span><span class="en">FAQ</span></span></a></li>
+<li><a class="row" href="/about.html"><span><span class="ko">헤브론 이야기</span><span class="en">About Hebron</span></span></a></li>
+<li><a class="row" href="/career-ready.html"><span><span class="ko">환대의 커리어</span><span class="en">Career Ready</span></span></a></li>
+</ul><p class="mt"><span class="ko">함께하는 분</span><span class="en">Joining in</span></p><ul>
+<li><a class="row" href="/ad-request.html#list"><span><span class="ko">무료 등재 신청</span><span class="en">List for free</span></span><span class="sub"><span class="ko">교회와 업소</span><span class="en">churches and businesses</span></span></a></li>
+<li><a class="row" href="/volunteer.html"><span><span class="ko">환대의 자원봉사</span><span class="en">Volunteer</span></span></a></li>
+<li><a class="row" href="/donate.html"><span><span class="ko">환대의 후원</span><span class="en">Support</span></span></a></li>
+<li><a class="row" href="https://nanuriweb.com" target="_blank" rel="noopener"><span><span class="ko">홈페이지 제작 나누리웹</span><span class="en">Websites by NanuriWeb</span></span></a></li>
+</ul><p class="mt"><span class="ko">커뮤니티</span><span class="en">Community</span></p><ul>
+<li><a class="row" href="/community.html#posts"><span><span class="ko">이웃 글</span><span class="en">Neighbor posts</span></span></a></li>
+<li><a class="row" href="/community.html#jobs"><span><span class="ko">구인구직</span><span class="en">Jobs</span></span></a></li>
+</ul></div></div></div>
+<nav class="gn" aria-label="주요 메뉴, Main menu"><a class="tl on" href="/#cities" aria-current="page"><span class="ko">도시</span><span class="en">City</span></a><a class="tl" href="/arrive.html"><span class="ko">도착</span><span class="en">Arrived</span></a><a class="tl" href="/open.html"><span class="ko">돕기</span><span class="en">Lend a hand</span></a><a class="tl" href="/people/"><span class="ko">얼굴들</span><span class="en">People</span></a><a class="tl" href="/community.html"><span class="ko">커뮤니티</span><span class="en">Community</span></a></nav>
+</div></header>
+<div class="mv" id="hgMenuOverlay" onclick="closeMenu()"></div>
+<!-- /hd -->
+<p class="en in ko-note" lang="en">This page is only in Korean for now.</p>
+<main id="main" class="in" lang="ko">
+<div class="sp1">
+<header>
+<h1 class="h1 h1c">혼자가 아닙니다<br>시애틀의 식탁이 당신을 기다립니다</h1>
+<p class="lead">Seattle+ 는 시애틀 메트로 파일럿입니다. 7일 체크리스트부터 환대의 식탁까지, 시애틀 메트로에서 가장 가까운 식탁으로 안내합니다.</p>
+<div class="qk"><a class="btn go" href="#checklist">7일 체크리스트부터 시작</a><a class="btn" href="#table">환대의 식탁 열기</a><a class="btn bl" href="#compare">어느 동네가 맞을까?</a></div>
 </header>
-
-<!-- 1. 7일 체크리스트 (당근마켓·토스식 UX) -->
 <section id="checklist">
-  <div class="section-h">
-    <span class="no">01</span>
-    <h2>방금 도착하셨나요? 7일 안에 7가지</h2>
-    <p>당근마켓의 "지금 할 일"과 토스의 마이크로카피를 Hebron 톤으로. 체크하면 자동 저장됩니다.</p>
-  </div>
-  <div class="checklist" id="list">
-    <div class="micro">
-      <span>3분이면 하나씩 끝나요 · 체크는 이 기기에만 저장됩니다</span>
-      <button class="reset" id="reset">전체 지우기</button>
-    </div>
-    <label class="check-item" data-k="sim"><input type="checkbox"><div class="meta"><b>휴대폰 선불 유심(SIM) 개통</b><small>Mint · Visible · US Mobile 월 $15~30. 여권만 있으면 즉시. 공항 도착 당일 가능.</small></div></label>
-    <label class="check-item" data-k="ssn"><input type="checkbox"><div class="meta"><b>SSN(사회보장번호) 신청 예약</b><small>Federal Way SSA 또는 Lynnwood 지점. 전화 800-772-1213 예약 필수. 입국 10일 뒤부터.</small></div></label>
-    <label class="check-item" data-k="bank"><input type="checkbox"><div class="meta"><b>은행 계좌 개설</b><small>Chase · BofA · Wells Fargo. 여권 + ITIN 또는 SSN. 체킹 + 세이빙 함께 개설 권장.</small></div></label>
-    <label class="check-item" data-k="dmv"><input type="checkbox"><div class="meta"><b>워싱턴주 운전면허(DOL) 한국어 필기 시험 예약</b><small>Lynnwood DOL 또는 Federal Way DOL. 한국어 필기시험 지원. ABC 운전면허 시험장 한국어 전문.</small></div></label>
-    <label class="check-item" data-k="hmart"><input type="checkbox"><div class="meta"><b>장보기 — H Mart Lynnwood</b><small>3301 184th St SW · 시애틀 최대 한인마트. 벨뷰 99 Ranch · Uwajimaya도 함께.</small></div></label>
-    <label class="check-item" data-k="church"><input type="checkbox"><div class="meta"><b>한인 공동체 연결 — 교회·목장·네트워크</b><small>Hebron 플랫폼으로 거주지·언어·가족 상황 맞춤 안내 받기. 영사관 안전공지 등록도 함께.</small></div></label>
-    <label class="check-item" data-k="emergency"><input type="checkbox"><div class="meta"><b>긴급 번호 저장 — 응급 911 · 영사콜 +82-2-3210-0404</b><small>주시애틀 총영사관 +1-206-441-1011 · 24시간 영사콜 +1-206-947-8293. 여권 분실·사건 사고 즉시 연락.</small></div></label>
-    <div class="progress"><span id="pTxt">0 / 7 완료</span><div class="bar"><div id="pBar"></div></div></div>
-  </div>
+<h2 class="h2">방금 도착하셨나요? 7일 안에 7가지</h2>
+<p class="lead">3분이면 하나씩 끝나요. 체크하면 자동 저장되고, 이 기기에만 남습니다.</p>
+<div class="pz"><span id="pTxt" role="status">0 / 7 완료</span><button type="button" class="tl-b" id="reset">전체 지우기</button></div>
+<div id="pBar" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<ul class="ls" id="list">
+<li><label class="ck check-item" data-k="sim"><input class="cb" type="checkbox" aria-describedby="d-sim"><span class="bx"></span><span class="ck-t">휴대폰 선불 유심(SIM) 개통</span></label><p class="ck-d" id="d-sim">Mint, Visible, US Mobile 월 $15~30. 여권만 있으면 즉시. 공항 도착 당일 가능.</p></li>
+<li><label class="ck check-item" data-k="ssn"><input class="cb" type="checkbox" aria-describedby="d-ssn"><span class="bx"></span><span class="ck-t">SSN(사회보장번호) 신청 예약</span></label><p class="ck-d" id="d-ssn">Federal Way SSA 또는 Lynnwood 지점. 전화 800-772-1213 예약 필수. 입국 10일 뒤부터.</p></li>
+<li><label class="ck check-item" data-k="bank"><input class="cb" type="checkbox" aria-describedby="d-bank"><span class="bx"></span><span class="ck-t">은행 계좌 개설</span></label><p class="ck-d" id="d-bank">Chase, BofA, Wells Fargo. 여권 + ITIN 또는 SSN. 체킹 + 세이빙 함께 개설 권장.</p></li>
+<li><label class="ck check-item" data-k="dmv"><input class="cb" type="checkbox" aria-describedby="d-dmv"><span class="bx"></span><span class="ck-t">워싱턴주 운전면허(DOL) 한국어 필기 시험 예약</span></label><p class="ck-d" id="d-dmv">Lynnwood DOL 또는 Federal Way DOL. 한국어 필기시험 지원. ABC 운전면허 시험장 한국어 전문.</p></li>
+<li><label class="ck check-item" data-k="hmart"><input class="cb" type="checkbox" aria-describedby="d-hmart"><span class="bx"></span><span class="ck-t">장보기, H Mart Lynnwood</span></label><p class="ck-d" id="d-hmart">3301 184th St SW, 시애틀 최대 한인마트. 벨뷰 99 Ranch, Uwajimaya도 함께.</p></li>
+<li><label class="ck check-item" data-k="church"><input class="cb" type="checkbox" aria-describedby="d-church"><span class="bx"></span><span class="ck-t">한인 공동체 연결, 교회·목장·네트워크</span></label><p class="ck-d" id="d-church">Hebron 플랫폼으로 거주지·언어·가족 상황 맞춤 안내 받기. 영사관 안전공지 등록도 함께.</p></li>
+<li><label class="ck check-item" data-k="emergency"><input class="cb" type="checkbox" aria-describedby="d-emergency"><span class="bx"></span><span class="ck-t">긴급 번호 저장, 응급 911, 영사콜 +82-2-3210-0404</span></label><p class="ck-d" id="d-emergency">주시애틀 총영사관 +1-206-441-1011, 24시간 영사콜 +1-206-947-8293. 여권 분실·사건 사고 즉시 연락.</p></li>
+</ul>
 </section>
-
-<!-- 2. 환대의 저녁 식탁 (Meetup·네이버카페식 모임) -->
-<section id="table">
-  <div class="section-h">
-    <span class="no">02</span>
-    <h2>환대의 저녁 식탁</h2>
-    <p>Meetup의 모임 구조에 성경적 환대 신학을 입혔습니다. 식탁을 여는 분·앉는 분 모두에게.</p>
-  </div>
-  <div class="table-card">
-    <h3>이번 주 시애틀 메트로 환대 식탁</h3>
-    <p class="sub">
-      환대는 거창한 사역이 아닙니다. 한 끼 밥상, 한 잔의 차, 서로의 안부입니다.
-      HebronGuide는 식탁을 열어 주시는 분과 앉고 싶은 분을 연결합니다.
-    </p>
-    <div class="roles">
-      <div class="role">
-        <b>식탁을 열어주시겠어요?</b>
-        <small>요리하지 않으셔도 됩니다. 거실·식탁·커피 한 잔이면 충분해요.</small>
-        <a href="mailto:hebronplatform@gmail.com?subject=시애틀%20환대%20식탁%20호스트%20신청&body=이름:%0A거주%20도시(벨뷰·린우드·시애틀%20등):%0A가능한%20요일·시간:%0A받을%20수%20있는%20인원:%0A간단한%20말씀:">식탁 열기 →</a>
-      </div>
-      <div class="role">
-        <b>식탁에 앉고 싶으세요?</b>
-        <small>처음 뵙는 자리라 어색해도 괜찮습니다. 한 번 가 보면 다음이 쉬워집니다.</small>
-        <a href="mailto:hebronplatform@gmail.com?subject=시애틀%20환대%20식탁%20참여%20신청&body=이름:%0A현재%20거주%20또는%20예정%20도시:%0A가족%20구성:%0A말씀하실%20상황(선택):%0A희망%20요일·시간:">식탁에 앉기 →</a>
-      </div>
-    </div>
-    <p style="color:var(--muted2);font-size:.78rem;line-height:1.6;margin-top:8px;">
-      파일럿 단계라 신청은 이메일로 받습니다. Hebron이 서로의 상황을 조율해 연결합니다. 익명 보장.
-    </p>
-  </div>
+</div>
+<section id="official" class="sec">
+<h2 class="h2">급할 때, 공식 자원 한눈에</h2>
+<p class="lead">전화번호·주소만 알면 됩니다. 영어로 소통이 어려워도 통역 서비스를 요청하세요.</p>
+<ul class="ls of">
+<li><h3 class="h3">미국 응급</h3><a class="tn" href="tel:911">911</a><p>경찰·화재·구급 공통.</p></li>
+<li><h3 class="h3">주시애틀 대한민국 총영사관</h3><a class="tn" href="tel:+12064411011">+1-206-441-1011</a><p>115 W Mercer St, Seattle. 근무시간 외 긴급 <a class="tl ul" href="tel:+12069478293">+1-206-947-8293</a></p></li>
+<li><h3 class="h3">한국 외교부 영사콜 (24시간, 한국어)</h3><a class="tn" href="tel:+82232100404">+82-2-3210-0404</a><p>해외 안전·사건 사고·여권 분실 즉시 연락.</p></li>
+<li><h3 class="h3">워싱턴주 Language Line</h3><p class="tn tx" style="color:var(--ink)">병원·공공 서비스에서 요청</p><p>"Korean interpreter please" 라고 하면 전화 통역 즉시 연결.</p></li>
+</ul>
 </section>
-
-<!-- 3. 생활권 비교 (Niche·GreatSchools식) -->
-<section id="compare">
-  <div class="section-h">
-    <span class="no">03</span>
-    <h2>어느 동네가 나에게 맞을까?</h2>
-    <p>Niche·GreatSchools의 투명한 데이터 비교를 Hebron 톤으로. 공공 데이터 기반 · 2026-10 추정.</p>
-  </div>
-  <div class="compare">
-    <table>
-      <thead>
-        <tr>
-          <th>동네</th>
-          <th>1BR 렌트/월</th>
-          <th>한인 밀도</th>
-          <th>학군</th>
-          <th>H Mart 거리</th>
-          <th>특징</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td class="name">Lynnwood<small>린우드</small></td>
-          <td>$1,500~1,900</td>
-          <td><span class="tag gold">매우 높음</span></td>
-          <td><span class="tag mint">양호</span></td>
-          <td><span class="tag gold">중심지</span></td>
-          <td>한인 상권 집약·대중교통 양호</td>
-        </tr>
-        <tr>
-          <td class="name">Bellevue<small>벨뷰</small></td>
-          <td>$2,300~2,900</td>
-          <td><span class="tag gold">높음</span></td>
-          <td><span class="tag mint">상위</span></td>
-          <td>15분</td>
-          <td>테크 종사자·학군 선호</td>
-        </tr>
-        <tr>
-          <td class="name">Federal Way<small>페더럴웨이</small></td>
-          <td>$1,500~2,000</td>
-          <td><span class="tag sky">중간</span></td>
-          <td><span class="tag sky">중간</span></td>
-          <td>35분</td>
-          <td>가성비 최고·공항 가까움</td>
-        </tr>
-        <tr>
-          <td class="name">Bothell<small>보텔</small></td>
-          <td>$1,900~2,300</td>
-          <td><span class="tag sky">중간</span></td>
-          <td><span class="tag mint">상위</span></td>
-          <td>12분</td>
-          <td>린우드·벨뷰 사이 성장지</td>
-        </tr>
-        <tr>
-          <td class="name">Shoreline<small>쇼어라인</small></td>
-          <td>$1,700~2,100</td>
-          <td><span class="tag sky">중간</span></td>
-          <td><span class="tag mint">양호</span></td>
-          <td>10분</td>
-          <td>조용·단독주택 선호</td>
-        </tr>
-        <tr>
-          <td class="name">Seattle Downtown<small>시애틀 다운타운</small></td>
-          <td>$2,500~3,500</td>
-          <td><span class="tag rose">낮음</span></td>
-          <td><span class="tag sky">중간</span></td>
-          <td>45분</td>
-          <td>차 없이도 생활 가능·직장 근접</td>
-        </tr>
-      </tbody>
-      <caption>데이터 참고: Zillow·GreatSchools·공공 집계(2026-10 기준). 변동 큼 — 결정 전 공식 사이트 재확인 권장.</caption>
-    </table>
-  </div>
+<section id="table" class="sec">
+<h2 class="h2">환대의 저녁 식탁</h2>
+<p class="lead">환대는 거창한 사역이 아닙니다. 한 끼 밥상, 한 잔의 차, 서로의 안부입니다. HebronGuide는 식탁을 열어 주시는 분과 앉고 싶은 분을 연결합니다.</p>
+<div class="tb2">
+<div class="cloth-n c-sun"><h3 class="h3">식탁을 열어주시겠어요?</h3><p>요리하지 않으셔도 됩니다. 거실·식탁·커피 한 잔이면 충분해요.</p><a class="btn" href="mailto:hebronplatform@gmail.com?subject=시애틀%20환대%20식탁%20호스트%20신청&body=이름:%0A거주%20도시(벨뷰·린우드·시애틀%20등):%0A가능한%20요일·시간:%0A받을%20수%20있는%20인원:%0A간단한%20말씀:">식탁 열기</a><svg class="td" viewBox="0 0 260 200" width="260" height="200" aria-hidden="true" focusable="false"><g transform="translate(84 221) scale(1 1)"><g transform="translate(0 48)"><circle cx="-15" cy="-243" r="10" fill="#33251F"/><path d="M2,-208 V-190" fill="none" stroke="#DCA883" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M-21,-192 Q2,-200 21,-192 Q29,-187 29,-172 L25,-108 Q0,-102 -25,-108 L-29,-172 Q-29,-187 -21,-192Z" fill="#00745C"/><ellipse cx="3" cy="-223" rx="18" ry="21" fill="#EDB58D"/><circle cx="-9" cy="-219" r="4.5" fill="#E1AB85"/><path d="M-15,-214 Q-20,-248 4,-248 Q25,-248 23,-230 Q8,-231 0,-238 Q-5,-228 -8,-216 Q-11,-210 -15,-214Z" fill="#33251F"/><circle cx="5.5" cy="-221" r="1.9" fill="#23312F"/><circle cx="15.5" cy="-221" r="1.9" fill="#23312F"/><path d="M6.5,-212.5 Q11,-208.5 15,-212.5" fill="none" stroke="#B4533C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1.5" cy="-214" r="3.6" fill="#F29A83" fill-opacity=".55"/><path d="M20,-179 L44,-150 L60,-128" fill="none" stroke="#006650" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(60 -128) rotate(0)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#EDB58D"/><path d="M2,-4 L8,-11" fill="none" stroke="#EDB58D" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M-20,-179 L-32,-146 L-4,-124" fill="none" stroke="#006650" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-4 -124) rotate(0)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#EDB58D"/><path d="M2,-4 L8,-11" fill="none" stroke="#EDB58D" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g></g></g><rect x="0" y="176" width="260" height="10" fill="#F0A02E"/><rect x="0" y="186" width="260" height="34" fill="#D98B1F"/><path d="M156,134 q-8,-10 0,-20 t0,-20 M180,134 q-8,-10 0,-20 t0,-20" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M126,154 h84" fill="none" stroke="#23504C" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M134,146 H202 V166 Q201,176 190,176 H146 Q135,176 134,166Z" fill="#2F7F73"/><ellipse cx="168" cy="146" rx="34" ry="6" fill="#FF9B73"/><circle cx="158" cy="145" r="4" fill="#FFFFFF"/><circle cx="177" cy="146" r="4" fill="#8FD9A8"/><ellipse cx="226" cy="161" rx="13" ry="9" fill="#FFFFFF"/><ellipse cx="226" cy="161.7" rx="17" ry="4.1" fill="#FFFFFF"/><path d="M209,161.7 Q211.7,176 219.9,176 H232.1 Q240.3,176 243,161.7 Q226,168.5 209,161.7Z" fill="#3FA9D8"/></svg></div>
+<div class="cloth-n c-sky"><h3 class="h3">식탁에 앉고 싶으세요?</h3><p>처음 뵙는 자리라 어색해도 괜찮습니다. 한 번 가 보면 다음이 쉬워집니다.</p><a class="btn" href="mailto:hebronplatform@gmail.com?subject=시애틀%20환대%20식탁%20참여%20신청&body=이름:%0A현재%20거주%20또는%20예정%20도시:%0A가족%20구성:%0A말씀하실%20상황(선택):%0A희망%20요일·시간:">식탁에 앉기</a><svg class="td" viewBox="0 0 260 200" width="260" height="200" aria-hidden="true" focusable="false"><g transform="translate(66 236) scale(1.25 1.25)"><path d="M-14,-56 L-20,-2 M18,-56 L22,-2 M-17,-26 H20" fill="none" stroke="#DB7656" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-24,-58 L-36,-140 M-24,-58 L-28,-2" fill="none" stroke="#FF8A65" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-27,-138 L-15,-62" fill="none" stroke="#DB7656" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-34,-128 L-26,-130 M-31,-106 L-23,-108 M-28,-84 L-20,-86" fill="none" stroke="#FF8A65" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="-28" y="-63" width="54" height="9" fill="#FF8A65" rx="4"/></g><rect x="0" y="176" width="260" height="10" fill="#F0A02E"/><rect x="0" y="186" width="260" height="34" fill="#D98B1F"/><ellipse cx="112" cy="161" rx="13" ry="9" fill="#FFFFFF"/><ellipse cx="112" cy="161.7" rx="17" ry="4.1" fill="#FFFFFF"/><path d="M95,161.7 Q97.7,176 105.9,176 H118.1 Q126.3,176 129,161.7 Q112,168.5 95,161.7Z" fill="#3FA9D8"/><ellipse cx="178" cy="170" rx="21.6" ry="6" fill="#8FD9AE"/><path d="M148,170 H208 Q198.4,176 178,176 Q157.6,176 148,170Z" fill="#FFFFFF"/><path d="M148,170 H208" fill="none" stroke="#CFE3E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="232" cy="159.2" rx="20" ry="4.8" fill="#FF9B73"/><path d="M212,159.2 Q215.2,176 224.8,176 H239.2 Q248.8,176 252,159.2 Q232,167.2 212,159.2Z" fill="#2F7F73"/></svg></div>
+</div>
+<p class="sm" style="margin-top:16px">파일럿 단계라 신청은 이메일로 받습니다. Hebron이 서로의 상황을 조율해 연결합니다. 익명 보장.</p>
 </section>
-
-<!-- 4. 공식 Q&A (mindan·missyusa식) -->
-<section id="qa">
-  <div class="section-h">
-    <span class="no">04</span>
-    <h2>자주 묻는 질문 — 공식 Q&amp;A</h2>
-    <p>재일민단·MissyUSA식 공공 상담 포맷을 Hebron 전문가 네트워크로. 익명 질문 환영.</p>
-  </div>
-  <div class="qa-grid">
-    <div class="qa">
-      <span class="cat">이민·비자</span>
-      <h4>H-1B 추첨에 떨어졌어요. O-1으로 넘어갈 수 있을까요?</h4>
-      <p>O-1은 "탁월한 능력" 입증이 핵심입니다. 수상·논문·언론 보도·높은 연봉 중 3개 이상 포트폴리오가 있으면 가능성 있습니다. Hebron 네트워크 한인 이민 변호사 1차 상담 연결 가능.</p>
-      <div class="src">출처 안내: Hebron 네트워크 상담</div>
-    </div>
-    <div class="qa">
-      <span class="cat">세무</span>
-      <h4>한국·미국 양쪽 소득이 있어요. 이중과세 피하려면?</h4>
-      <p>한-미 조세조약(1979)에 따라 Foreign Tax Credit 또는 Foreign Earned Income Exclusion 중 선택. 연봉·거주 일수에 따라 유리한 쪽이 달라집니다. 한인 CPA 필수.</p>
-      <div class="src">출처 안내: IRS Publication 54 · 한-미 조세조약</div>
-    </div>
-    <div class="qa">
-      <span class="cat">자녀 교육</span>
-      <h4>초등학생 전학, ESL이 아이에게 스트레스가 아닐까요?</h4>
-      <p>워싱턴주 공립은 ELL(English Language Learners) 프로그램이 체계적입니다. 전학 첫 6개월 WIDA 평가·개별 지원. "입학 전 영어 완성"보다 "학교 안에서 배우는 환경"이 아이에게 더 자연스럽습니다.</p>
-      <div class="src">출처 안내: WIDA Consortium · Lynnwood/Bellevue SD</div>
-    </div>
-    <div class="qa">
-      <span class="cat">법률</span>
-      <h4>워싱턴주에서 유언장(Will)은 어떻게 작성하나요?</h4>
-      <p>자필 서명 + 증인 2명 서명으로 유효. 한인 변호사 통해 영문·한글 병기 유언장 작성 추천. 생명보험·401(k) 수익자 지정도 함께 점검.</p>
-      <div class="src">출처 안내: WA RCW 11.12 · 한인 변호사 상담</div>
-    </div>
-    <div class="qa">
-      <span class="cat">의료</span>
-      <h4>급한 치료가 필요한데 한국어 가능 의사가 어디에 있나요?</h4>
-      <p>Lynnwood·Bellevue에 한국어 가능 가정의·치과·소아과 다수. CHA Health 등 대형 네트워크에 통역 서비스 요청 가능. Hebron 플랫폼 통해 지역 의사 추천 가능.</p>
-      <div class="src">출처 안내: Hebron 네트워크 · WA Health Insurance Finder</div>
-    </div>
-    <div class="qa">
-      <span class="cat">신앙</span>
-      <h4>교회를 고르는데 교단이 많아 혼란스러워요.</h4>
-      <p>교단보다 중요한 것은 공동체의 환대 방식·세대별 돌봄·언어 선택(1세·1.5세·2세·영어 예배)입니다. Hebron은 거주지·가족 상황·언어에 맞는 교회를 소개합니다. 교단 중립 큐레이션.</p>
-      <div class="src">출처 안내: HebronGuide 교회 큐레이션 원칙</div>
-    </div>
-  </div>
-  <div class="qa-ask">
-    <a href="mailto:hebronplatform@gmail.com?subject=HebronGuide%20Seattle+%20익명%20질문&body=분야(이민·세무·법률·의료·교육·신앙·기타):%0A%0A질문:%0A%0A답변%20받을%20방법(이메일·연락처):%0A%0A본%20질문은%20익명%20처리됩니다.">익명으로 질문 보내기 →</a>
-  </div>
+<section id="compare" class="sec">
+<h2 class="h2">어느 동네가 나에게 맞을까?</h2>
+<p class="lead">공공 데이터 기반, 2026-10 추정.</p>
+<div class="cmp">
+<table role="table">
+<caption>데이터 참고: Zillow·GreatSchools·공공 집계(2026-10 기준). 변동이 큽니다. 결정 전 공식 사이트 재확인 권장.</caption>
+<thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">동네</th><th role="columnheader" scope="col">1BR 렌트/월</th><th role="columnheader" scope="col">한인 밀도</th><th role="columnheader" scope="col">학군</th><th role="columnheader" scope="col">H Mart 거리</th><th role="columnheader" scope="col">특징</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th role="rowheader" scope="row">린우드 <span class="en-n">Lynnwood</span></th><td role="cell" data-l="1BR 렌트/월">$1,500~1,900</td><td role="cell" data-l="한인 밀도">매우 높음</td><td role="cell" data-l="학군">양호</td><td role="cell" data-l="H Mart 거리">중심지</td><td role="cell" data-l="특징">한인 상권 집약·대중교통 양호</td></tr>
+<tr role="row"><th role="rowheader" scope="row">벨뷰 <span class="en-n">Bellevue</span></th><td role="cell" data-l="1BR 렌트/월">$2,300~2,900</td><td role="cell" data-l="한인 밀도">높음</td><td role="cell" data-l="학군">상위</td><td role="cell" data-l="H Mart 거리">15분</td><td role="cell" data-l="특징">테크 종사자·학군 선호</td></tr>
+<tr role="row"><th role="rowheader" scope="row">페더럴웨이 <span class="en-n">Federal Way</span></th><td role="cell" data-l="1BR 렌트/월">$1,500~2,000</td><td role="cell" data-l="한인 밀도">중간</td><td role="cell" data-l="학군">중간</td><td role="cell" data-l="H Mart 거리">35분</td><td role="cell" data-l="특징">가성비 최고·공항 가까움</td></tr>
+<tr role="row"><th role="rowheader" scope="row">보텔 <span class="en-n">Bothell</span></th><td role="cell" data-l="1BR 렌트/월">$1,900~2,300</td><td role="cell" data-l="한인 밀도">중간</td><td role="cell" data-l="학군">상위</td><td role="cell" data-l="H Mart 거리">12분</td><td role="cell" data-l="특징">린우드·벨뷰 사이 성장지</td></tr>
+<tr role="row"><th role="rowheader" scope="row">쇼어라인 <span class="en-n">Shoreline</span></th><td role="cell" data-l="1BR 렌트/월">$1,700~2,100</td><td role="cell" data-l="한인 밀도">중간</td><td role="cell" data-l="학군">양호</td><td role="cell" data-l="H Mart 거리">10분</td><td role="cell" data-l="특징">조용·단독주택 선호</td></tr>
+<tr role="row"><th role="rowheader" scope="row">시애틀 다운타운 <span class="en-n">Seattle Downtown</span></th><td role="cell" data-l="1BR 렌트/월">$2,500~3,500</td><td role="cell" data-l="한인 밀도">낮음</td><td role="cell" data-l="학군">중간</td><td role="cell" data-l="H Mart 거리">45분</td><td role="cell" data-l="특징">차 없이도 생활 가능·직장 근접</td></tr>
+</tbody>
+</table>
+</div>
 </section>
-
-<!-- 5. 지역 뉴스 큐레이션 -->
+<section id="qa" class="sec">
+<h2 class="h2">자주 묻는 질문, 공식 Q&amp;A</h2>
+<p class="lead">Hebron 전문가 네트워크가 돕습니다. 익명 질문 환영.</p>
+<ul class="ls qa2">
+<li><details class="qd"><summary><span class="tag tw">이민·비자</span><h3 class="h3">H-1B 추첨에 떨어졌어요. O-1으로 넘어갈 수 있을까요?</h3></summary><p>O-1은 "탁월한 능력" 입증이 핵심입니다. 수상·논문·언론 보도·높은 연봉 중 3개 이상 포트폴리오가 있으면 가능성 있습니다. Hebron 네트워크 한인 이민 변호사 1차 상담 연결 가능.</p><p class="sm">출처 안내: Hebron 네트워크 상담</p></details></li>
+<li><details class="qd"><summary><span class="tag tw">세무</span><h3 class="h3">한국·미국 양쪽 소득이 있어요. 이중과세 피하려면?</h3></summary><p>한-미 조세조약(1979)에 따라 Foreign Tax Credit 또는 Foreign Earned Income Exclusion 중 선택. 연봉·거주 일수에 따라 유리한 쪽이 달라집니다. 한인 CPA 필수.</p><p class="sm">출처 안내: IRS Publication 54, 한-미 조세조약</p></details></li>
+<li><details class="qd"><summary><span class="tag tw">자녀 교육</span><h3 class="h3">초등학생 전학, ESL이 아이에게 스트레스가 아닐까요?</h3></summary><p>워싱턴주 공립은 ELL(English Language Learners) 프로그램이 체계적입니다. 전학 첫 6개월 WIDA 평가·개별 지원. "입학 전 영어 완성"보다 "학교 안에서 배우는 환경"이 아이에게 더 자연스럽습니다.</p><p class="sm">출처 안내: WIDA Consortium, Lynnwood/Bellevue SD</p></details></li>
+<li><details class="qd"><summary><span class="tag tw">법률</span><h3 class="h3">워싱턴주에서 유언장(Will)은 어떻게 작성하나요?</h3></summary><p>자필 서명 + 증인 2명 서명으로 유효. 한인 변호사 통해 영문·한글 병기 유언장 작성 추천. 생명보험·401(k) 수익자 지정도 함께 점검.</p><p class="sm">출처 안내: WA RCW 11.12, 한인 변호사 상담</p></details></li>
+<li><details class="qd"><summary><span class="tag tw">의료</span><h3 class="h3">급한 치료가 필요한데 한국어 가능 의사가 어디에 있나요?</h3></summary><p>Lynnwood·Bellevue에 한국어 가능 가정의·치과·소아과 다수. CHA Health 등 대형 네트워크에 통역 서비스 요청 가능. Hebron 플랫폼 통해 지역 의사 추천 가능.</p><p class="sm">출처 안내: Hebron 네트워크, WA Health Insurance Finder</p></details></li>
+<li><details class="qd"><summary><span class="tag tw">신앙</span><h3 class="h3">교회를 고르는데 교단이 많아 혼란스러워요.</h3></summary><p>교단보다 중요한 것은 공동체의 환대 방식·세대별 돌봄·언어 선택(1세·1.5세·2세·영어 예배)입니다. Hebron은 거주지·가족 상황·언어에 맞는 교회를 소개합니다. 교단 중립 큐레이션.</p><p class="sm">출처 안내: HebronGuide 교회 큐레이션 원칙</p></details></li>
+</ul>
+<div class="qa-b"><a class="btn" href="mailto:hebronplatform@gmail.com?subject=HebronGuide%20Seattle+%20익명%20질문&body=분야(이민·세무·법률·의료·교육·신앙·기타):%0A%0A질문:%0A%0A답변%20받을%20방법(이메일·연락처):%0A%0A본%20질문은%20익명%20처리됩니다.">익명으로 질문 보내기</a></div>
+</section>
+<div class="sec gd">
 <section id="news">
-  <div class="section-h">
-    <span class="no">05</span>
-    <h2>시애틀 메트로 지역 뉴스 큐레이션</h2>
-    <p>한 곳에 모았습니다 — 환대의 라운지 중 시애틀을 다루는 핵심 소스.</p>
-  </div>
-  <div class="news-grid">
-    <div class="news-card">
-      <div class="src-name">시코리안 · seakorean.com</div>
-      <div class="src-role">시애틀 메트로 동네 커뮤니티. 마트 세일·중고거래·동네 일정·구인구직을 지역 이웃이 만듭니다.</div>
-      <a class="go" href="https://seakorean.com" target="_blank" rel="noopener">바로 가기 →</a>
-    </div>
-    <div class="news-card">
-      <div class="src-name">미주 중앙일보 (시애틀 섹션 포함)</div>
-      <div class="src-role">북미 전역 한인 뉴스·ASK미국 생활 상담·HelloKtown 구인·렌트·부동산 광고.</div>
-      <a class="go" href="https://www.koreadaily.com/" target="_blank" rel="noopener">바로 가기 →</a>
-    </div>
-    <div class="news-card">
-      <div class="src-name">주시애틀 총영사관 공지</div>
-      <div class="src-role">여권·공증·안전공지·재외국민 등록. 24시간 영사콜 +1-206-947-8293.</div>
-      <a class="go" href="https://overseas.mofa.go.kr/us-seattle-ko/index.do" target="_blank" rel="noopener">바로 가기 →</a>
-    </div>
-    <div class="news-card">
-      <div class="src-name">환대의 라운지</div>
-      <div class="src-role">시애틀 외 지역으로 이동할 때·전 세계 한인 커뮤니티 큐레이션 전체 보기.</div>
-      <a class="go" href="/lounge.html">라운지로 →</a>
-    </div>
-  </div>
+<h2 class="h2">시애틀 메트로 지역 뉴스 큐레이션</h2>
+<p class="lead">환대의 라운지 중 시애틀을 다루는 핵심 소스를 한 곳에 모았습니다.</p>
+<ul class="ls nw">
+<li><a class="row" href="https://seakorean.com" target="_blank" rel="noopener">시코리안 seakorean.com<span class="sub">시애틀 메트로 동네 커뮤니티. 마트 세일·중고거래·동네 일정·구인구직을 지역 이웃이 만듭니다.</span></a></li>
+<li><a class="row" href="https://www.koreadaily.com/" target="_blank" rel="noopener">미주 중앙일보 (시애틀 섹션 포함)<span class="sub">북미 전역 한인 뉴스·ASK미국 생활 상담·HelloKtown 구인·렌트·부동산 광고.</span></a></li>
+<li><a class="row" href="https://overseas.mofa.go.kr/us-seattle-ko/index.do" target="_blank" rel="noopener">주시애틀 총영사관 공지<span class="sub">여권·공증·안전공지·재외국민 등록. 24시간 영사콜 +1-206-947-8293.</span></a></li>
+<li><a class="row" href="/lounge.html">환대의 라운지<span class="sub">시애틀 외 지역으로 이동할 때, 전 세계 한인 커뮤니티 큐레이션 전체 보기.</span></a></li>
+</ul>
 </section>
-
-<!-- 6. 공식 자원 -->
-<section id="official">
-  <div class="section-h">
-    <span class="no">06</span>
-    <h2>급할 때 — 공식 자원 한눈에</h2>
-    <p>전화번호·주소만 알면 됩니다. 영어로 소통이 어려워도 통역 서비스를 요청하세요.</p>
-  </div>
-  <div class="official">
-    <div class="slot">
-      <h4>미국 응급</h4>
-      <p class="tel">911</p>
-      <p>경찰·화재·구급 공통.</p>
-    </div>
-    <div class="slot">
-      <h4>주시애틀 대한민국 총영사관</h4>
-      <p class="tel">+1-206-441-1011</p>
-      <p>115 W Mercer St, Seattle. 근무시간 외 긴급 +1-206-947-8293.</p>
-    </div>
-    <div class="slot">
-      <h4>한국 외교부 영사콜 (24시간·한국어)</h4>
-      <p class="tel">+82-2-3210-0404</p>
-      <p>해외 안전·사건 사고·여권 분실 즉시 연락.</p>
-    </div>
-    <div class="slot">
-      <h4>워싱턴주 Language Line</h4>
-      <p class="tel">병원·공공 서비스에서 요청</p>
-      <p>"Korean interpreter please" — 전화 통역 즉시 연결.</p>
-    </div>
-  </div>
-</section>
-
-<!-- 7. 함께 가는 길 -->
 <section id="journey">
-  <div class="section-h">
-    <span class="no">07</span>
-    <h2>함께 가는 길</h2>
-    <p>Seattle+ 는 혼자 있지 않습니다. Hebron 전체 자원과 바로 연결됩니다.</p>
-  </div>
-  <div class="journey">
-    <a class="step" href="/map.html">
-      <div class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg></div>
-      <h4>환대의 지도</h4>
-      <p>81개 도시 — 지구본으로 보는 Hebron 환대 네트워크.</p>
-      <span class="arrow">지도 열기 →</span>
-    </a>
-    <a class="step" href="/lounge.html">
-      <div class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M6 21V7l6-4 6 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01"/></svg></div>
-      <h4>환대의 라운지</h4>
-      <p>전 세계 한인 커뮤니티 큐레이션 — 수시 확장되는 레지스트리, 가장 가까운 집으로 안내.</p>
-      <span class="arrow">라운지 열기 →</span>
-    </a>
-    <a class="step" href="/seattle/">
-      <div class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
-      <h4>시애틀 기본 가이드</h4>
-      <p>FAQ 14문항 — 한인마트·교회·DMV·학교·영사관·통신사·치안.</p>
-      <span class="arrow">가이드 열기 →</span>
-    </a>
-    <a class="step" href="/arrive.html">
-      <div class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
-      <h4>이 도시에 아는 분이 계신가요?</h4>
-      <p>네 원칙의 「인식」 — 혼자 오신 느낌을 가장 먼저 다룹니다.</p>
-      <span class="arrow">인식 열기 →</span>
-    </a>
-  </div>
+<h2 class="h2">함께 가는 길</h2>
+<p class="lead">Seattle+ 는 혼자 있지 않습니다. Hebron 전체 자원과 바로 연결됩니다.</p>
+<ul class="ls nw">
+<li><a class="row" href="/map.html">환대의 지도<span class="sub">81개 도시, 지구본으로 보는 Hebron 환대 네트워크.</span></a></li>
+<li><a class="row" href="/lounge.html">환대의 라운지<span class="sub">전 세계 한인 커뮤니티 큐레이션. 수시 확장되는 레지스트리, 가장 가까운 집으로 안내.</span></a></li>
+<li><a class="row" href="/seattle/">시애틀 기본 가이드<span class="sub">FAQ 14문항: 한인마트·교회·DMV·학교·영사관·통신사·치안.</span></a></li>
+<li><a class="row" href="/arrive.html">이 도시에 아는 분이 계신가요?<span class="sub">네 원칙의 「인식」, 혼자 오신 느낌을 가장 먼저 다룹니다.</span></a></li>
+</ul>
 </section>
-
-<!-- 8. 동서양 다리 선언 -->
-<div class="bridge">
-  <p class="verse-b serif">말과 땅과 세대를 넘어 하나의 식탁에서 만나는 자리</p>
-  <p>
-    HebronGuide는 가장 한국적인 환대 신학과 미국의 열린 플랫폼 문화를 함께 담습니다.
-    당근마켓의 하이퍼로컬·토스의 마이크로카피·네이버 카페의 지역 모임·Nextdoor의 동네 커뮤니티·GreatSchools의 투명한 데이터·Meetup의 열린 모임 ·
-    그리고 전 세계 한인 커뮤니티의 정직한 자리들을 하나의 식탁 위에 올립니다.
-  </p>
-  <p class="motto">가장 한국적인 것이 가장 세계적입니다.<br><span>HebronGuide는 동서양을 잇는 다리입니다.</span></p>
 </div>
-
-<!-- 피드백 -->
-<div class="feedback">
-  <h3>Seattle+ 가 더 좋아지려면?</h3>
-  <p>이 파일럿을 먼저 사용해 보시고 의견을 주세요. 시애틀에서 성공하면 LA·뉴욕·토론토·런던으로 확장합니다.</p>
-  <a class="btn" href="mailto:hebronplatform@gmail.com?subject=Seattle+%20파일럿%20피드백&body=의견을%20자유롭게%20남겨%20주세요.%0A%0A좋았던%20점:%0A아쉬운%20점:%0A추가하면%20좋을%20기능:%0A">의견 보내기 →</a>
-</div>
-
-<nav class="footnav">
-  <a href="/">홈</a>·
-  <a href="/map.html">지도</a>·
-  <a href="/lounge.html">라운지</a>·
-  <a href="/seattle/">시애틀 가이드</a>·
-  <a href="/about.html">HebronGuide 소개</a>
-</nav>
-
+<section class="sec brg">
+<h2 class="h2">가장 한국적인 것이 가장 세계적입니다.<br>HebronGuide는 동서양을 잇는 다리입니다.</h2>
+<p class="lead">말과 땅과 세대를 넘어 하나의 식탁에서 만나는 자리, 낯선 이의 발걸음에 식탁이 차려지는 자리.</p>
+<p>HebronGuide는 가장 한국적인 환대 신학과 미국의 열린 플랫폼 문화를 함께 담습니다. 당근마켓의 하이퍼로컬, 토스의 마이크로카피, 네이버 카페의 지역 모임, Nextdoor의 동네 커뮤니티, GreatSchools의 투명한 데이터, Meetup의 열린 모임, 그리고 전 세계 한인 커뮤니티의 정직한 자리들을 하나의 식탁 위에 올립니다.</p>
+</section>
+<section class="sec">
+<h2 class="h2">Seattle+ 가 더 좋아지려면?</h2>
+<p class="lead">이 파일럿을 먼저 사용해 보시고 의견을 주세요. 시애틀에서 성공하면 LA·뉴욕·토론토·런던으로 확장합니다.</p>
+<div class="qa-b"><a class="btn" href="mailto:hebronplatform@gmail.com?subject=Seattle+%20파일럿%20피드백&body=의견을%20자유롭게%20남겨%20주세요.%0A%0A좋았던%20점:%0A아쉬운%20점:%0A추가하면%20좋을%20기능:%0A">의견 보내기</a></div>
+</section>
+<nav class="ends" aria-label="이어 보기"><a class="tl" href="/">홈</a><a class="tl" href="/map.html">지도</a><a class="tl" href="/lounge.html">라운지</a><a class="tl" href="/seattle/">시애틀 가이드</a><a class="tl" href="/about.html">HebronGuide 소개</a></nav>
+</main>
+<!-- ft -->
+<footer class="ft"><div class="in">
+<div class="ft-b"><p class="ft-l"><span class="ko">어디에 도착하든, 첫 밤이 혼자가 아니도록.</span><span class="en">Wherever you land, so the first night isn’t spent alone.</span></p>
+<p class="ft-k"><a class="tl" href="mailto:Hebronplatform@gmail.com">Hebronplatform@gmail.com</a><a class="tl" href="/privacy.html"><span class="ko">개인정보</span><span class="en">Privacy</span></a><a class="tl" href="/terms.html"><span class="ko">이용약관</span><span class="en">Terms</span></a></p>
+<p class="sm">© 2026 HebronGuide™ Hebron Platform LLC, <span class="ko">무단 전재와 복제 금지</span><span class="en">All rights reserved</span></p></div>
+</div></footer>
+<!-- /ft -->
+<script src="/jogakbo.js"></script>
 <script>
-// 7일 체크리스트 — localStorage 저장 (당근마켓·토스식 UX)
+// 7일 체크리스트 — localStorage 저장
 const KEY = 'hg_seattle_plus_7day_v1';
 const items = document.querySelectorAll('.check-item');
 let state = {};
@@ -604,9 +250,8 @@ function render() {
     if (checked) done++;
   });
   const total = items.length;
-  const pct = Math.round(done/total*100);
   document.getElementById('pTxt').textContent = done + ' / ' + total + ' 완료';
-  document.getElementById('pBar').style.width = pct + '%';
+  document.querySelectorAll('#pBar span').forEach((s, i) => s.classList.toggle('on', i < done));
 }
 items.forEach(item => {
   const cb = item.querySelector('input');
@@ -623,6 +268,5 @@ document.getElementById('reset').addEventListener('click', () => {
 });
 render();
 </script>
-
 </body>
 </html>

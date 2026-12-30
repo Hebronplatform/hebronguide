@@ -1,9 +1,9 @@
 {
   "name": "HebronGuide",
   "short_name": "HebronGuide",
-  "description": "71개+ 도시 한인 정착 가이드 — 낯선 도시, 이미 누군가 기다렸습니다",
-  "theme_color": "#0d1117",
-  "background_color": "#0d1117",
+  "description": "81개 도시 한인 정착 안내 — 낯선 도시에서, 먼저 손 내미는 이웃",
+  "theme_color": "#FFFFFF",
+  "background_color": "#FFFFFF",
   "display": "standalone",
   "orientation": "portrait",
   "start_url": "/",

@@ -49,6 +49,9 @@ cp roadmap.json  public/roadmap.json  2>/dev/null || true
 cp hebronguide/dist/hebronguide-logo.svg public/hebronguide-logo.svg
 cp present.html  public/present.html    2>/dev/null || true   # 발표 슬라이드 뷰어(자체완결형, 루트 1회 복사)
 cp earth-tex.webp public/earth-tex.webp             # 히어로 지구본 텍스처 (낮면+밤면 한 장)
+cp hebronguide/public/jogakbo.css public/jogakbo.css  # 조각보 공통 스타일 (기준: docs/DESIGN_JOGAKBO.md)
+cp hebronguide/public/jogakbo.js  public/jogakbo.js   # 언어 바꾸기·메뉴 — 모든 페이지 공통
+cp hebronguide/public/community.html public/community.html  # 커뮤니티 — 이웃 글·구인구직 (지금은 예시 글, noindex)
 
 # 3. 도시별 메타데이터 정의 (한국어명·영어명·주/지역)
 declare -A CITY_KO=(

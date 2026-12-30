@@ -101,6 +101,19 @@ if (cfgAfter !== cfg) {
 // ── 4. index.html (루트 랜딩) ────────────────────────────────
 syncFile(path.join(ROOT, 'index.html'), 'index.html');
 
+// ── 4-a. 첫 화면 지역별 도시 수 (조각보 2026-12-30) — 지역 안의 도시 링크를 세어 맞춘다
+{
+  const p = path.join(ROOT, 'index.html');
+  const before = fs.readFileSync(p, 'utf8');
+  const after = before.replace(/<section class="region-block[\s\S]*?<\/section>/g, (sec) =>
+    sec.replace(/<span class="cnt">\d+<\/span>/, `<span class="cnt">${(sec.match(/class="city-pill[" ]/g) || []).length}</span>`));
+  if (after !== before) { fs.writeFileSync(p, after, 'utf8'); changed.push('index.html 지역별 수'); }
+}
+
+// ── 4-b. 앱 설치 정보 (홈 화면에 더할 때 보이는 설명)
+syncFile(path.join(ROOT, 'manifest.json'), 'manifest.json');
+syncFile(path.join(ROOT, 'hebronguide/vite.config.ts'), 'vite.config.ts');
+
 // ── 5. 전체 정적 페이지 (hebronguide/public/*.html) ──────────
 const pubDir = path.join(ROOT, 'hebronguide/public');
 for (const f of fs.readdirSync(pubDir)) {

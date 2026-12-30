@@ -1,826 +1,405 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>
+/* 언어 결정 — 고른 것 > 윈도우·브라우저 언어 > 영어. 우선 두 언어만.
+   검색 로봇은 늘 바탕 언어(한국어)로 — 로봇 브라우저는 영어라 영어 제목이 검색에 뜨는 것을 막는다 (목사님 2026-11-08 「한국어를 첫째로」 · 웹 노출 정본 2-A). 보여 주는 글은 사람과 같다. */
+(function(){
+  var bot=/bot|crawl|spider|slurp|yeti|daum|bingpreview|facebookexternalhit|embedly|headless|lighthouse/i.test(navigator.userAgent||'')||navigator.webdriver===true;
+  if(bot){ document.documentElement.lang='ko'; return; }
+  var lang=null;
+  try{ var s=localStorage.getItem('hg_lang'); if(s==='ko'||s==='en') lang=s; }catch(e){}
+  if(!lang){
+    var p=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];
+    lang='en';
+    for(var i=0;i<p.length;i++){ if(String(p[i]||'').toLowerCase().indexOf('ko')===0){ lang='ko'; break; } }
+  }
+  document.documentElement.lang=lang;
+})();
+</script>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title>이야기를 나눠주세요 — HebronGuide 이야기 스튜디오</title>
 <meta name="description" content="전 세계 81개+ 도시. 환대를 경험했거나 베푼 당신의 이야기를 나눠주세요. HebronGuide가 K-드라마처럼 극적으로 재구성해 전 세계에 전합니다.">
+<meta name="theme-color" content="#FFFFFF"/>
 <meta property="og:title" content="이야기를 나눠주세요 — HebronGuide Story Studio">
 <meta property="og:description" content="전 세계 81개+ 도시, 환대를 경험했거나 베푼 모든 이의 이야기를 수집합니다.">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=Cinzel:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"/>
+<link rel="stylesheet" href="/jogakbo.css"/>
 <style>
-:root{
-  --bg:#0d1117;--surface:rgba(255,255,255,0.04);--surface2:rgba(255,255,255,0.07);
-  --border:rgba(255,255,255,0.09);--border2:rgba(255,255,255,0.16);
-  --gold:#C9A227;--gold2:#f0c040;--mint:#6EE7B7;
-  --text:#ECFDF5;--muted:rgba(236,253,245,0.58);
+.jg .top{padding-top:28px}
+.jg .lead b,.jg .pp b{font-weight:700;color:var(--ink)}
+.jg .pp>*+*{margin-top:16px}
+.jg .duo>.h2{margin-bottom:20px}
+.jg .more{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-wrap:wrap;gap:0 28px}
+.jg .ln{display:inline-block;padding:8px 0;line-height:28px;color:var(--primary);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.jg main .jump{scroll-margin-top:96px}
+html[lang="en"] .jg main[lang="ko"]{word-break:keep-all}
+@media (min-width:900px){
+.jg .top{padding-top:56px}
+.jg .duo{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);column-gap:64px;align-items:start}
+.jg .duo>.h2{margin:0;font-size:36px;position:sticky;top:112px}
 }
-*{box-sizing:border-box;margin:0;padding:0;}
-html{scroll-behavior:smooth;background:var(--bg);}
-body{font-family:'Pretendard Variable',-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.75;min-height:100vh;}
+.jg .fg .hint{margin:0 0 10px;font-size:17px}
+.jg .rq{display:inline-block;white-space:nowrap;margin-left:6px;font-size:16px;font-weight:700;color:var(--sub)}
+.jg textarea.inp{min-height:200px;line-height:1.7;resize:vertical}
+.jg .inp[aria-invalid="true"]{border-color:var(--warn)}
+.jg .ckr{display:flex;gap:14px;align-items:flex-start;min-height:48px;padding:10px 0;margin:0;font-weight:500;cursor:pointer}
+.jg .ckr input{flex:none;width:26px;height:26px;margin:2px 0 0;accent-color:var(--primary)}
+.jg .err{margin:12px 0 0}
+.jg .go:disabled{background:var(--sub);cursor:default}
+.jg .ok{background:var(--mint);border-right:6px solid var(--mint-e);border-bottom:6px solid var(--mint-e);padding:32px 24px}
+.jg .ok p{margin-top:12px}
+.jg .ok:focus{outline:0}
 
-/* 언어 전환 */
-html[lang="ko"] .en{display:none!important;}
-html[lang="en"] .ko{display:none!important;}
-
-/* NAV */
-nav{position:sticky;top:0;z-index:100;background:rgba(13,17,23,.97);backdrop-filter:blur(12px);display:flex;justify-content:space-between;align-items:center;padding:14px 24px;border-bottom:1px solid var(--border);}
-.logo{color:var(--gold);font-weight:800;font-size:1rem;text-decoration:none;font-family:'Cinzel',serif;}
-.nav-right{display:flex;align-items:center;gap:10px;}
-.nav-tag{font-size:.78rem;color:var(--muted);background:rgba(255,255,255,0.06);border:1px solid var(--border2);border-radius:20px;padding:4px 12px;}
-.lang-btn{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);color:rgba(236,253,245,.75);font-size:.78rem;font-weight:700;letter-spacing:.06em;border-radius:20px;padding:5px 13px;cursor:pointer;font-family:'Pretendard Variable',sans-serif;transition:background .2s;}
-.lang-btn:hover{background:rgba(201,162,39,.15);border-color:#C9A227;color:var(--gold);}
-
-/* HERO — 문 안, 조용히 앉아 쓰는 방 (story-invite 밤 문밖의 잔잔한 변주) */
-.hero{position:relative;overflow:hidden;text-align:center;padding:60px 24px 46px;
-  background:linear-gradient(180deg,#0a0e15 0%,#12131b 58%,#1b1610 100%);}
-.hero .scene{position:absolute;inset:-18px;pointer-events:none;transition:transform .35s cubic-bezier(.2,.7,.3,1);will-change:transform;}
-.hero .veil{position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(ellipse 62% 66% at 50% 44%,rgba(9,12,18,.74),transparent 80%);}
-.hero .inner{position:relative;z-index:3;}
-/* ── 살아있는 방: 문빛 호흡 · 등불 일렁임 · 잔불 · 창 불빛 점멸 ── */
-@keyframes doorFlicker{0%,100%{opacity:.92}42%{opacity:.66}63%{opacity:1}80%{opacity:.78}}
-@keyframes crackBreath{0%,100%{transform:scaleY(1);opacity:.9}50%{transform:scaleY(1.05);opacity:1}}
-@keyframes haloBreath{0%,100%{opacity:.82;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
-@keyframes poolShimmer{0%,100%{opacity:.78;transform:scale(1)}50%{opacity:1;transform:scale(1.035)}}
-@keyframes emberDrift{0%{opacity:0;transform:translateY(8px) translateX(0)}22%{opacity:.9}70%{opacity:.55}100%{opacity:0;transform:translateY(-34px) translateX(-6px)}}
-@keyframes emberDrift2{0%{opacity:0;transform:translateY(6px) translateX(0)}26%{opacity:.8}100%{opacity:0;transform:translateY(-42px) translateX(8px)}}
-@keyframes winkle{0%,100%{opacity:.25}50%{opacity:.85}}
-.hero .doorlight{animation:doorFlicker 5.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center;}
-.hero #doorCrackEl{animation:crackBreath 6.5s ease-in-out infinite;transform-box:fill-box;transform-origin:center;}
-.hero #doorHalo{animation:haloBreath 8s ease-in-out infinite;transform-box:fill-box;transform-origin:center;}
-.hero #lampPoolEl{animation:poolShimmer 9s ease-in-out infinite;transform-box:fill-box;transform-origin:center;}
-.hero .ember{animation:emberDrift 7.2s ease-in-out infinite;transform-box:fill-box;}
-.hero .ember.e2{animation-name:emberDrift2;}
-.hero .glint{animation:winkle 5s ease-in-out infinite;}
-@media (prefers-reduced-motion:reduce){
-  .hero .doorlight,.hero .ember,.hero #doorCrackEl,.hero #doorHalo,.hero #lampPoolEl,.hero .glint{animation:none;}
-  .hero .scene{transition:none;transform:none!important;}
+.jg .st-h{margin-top:0}
+.jg .st-h .btn{margin-top:22px;min-height:60px;padding:18px 28px;font-size:20px}
+.jg .st-p{margin:28px 0 0;max-width:300px}
+.jg .st-p .pic{width:100%;height:auto}
+.jg .ms{display:block;font-size:27px;line-height:1.45;font-weight:800;letter-spacing:-.035em}
+.jg .ms+.ms{margin-top:6px}
+.jg .nums{display:flex;flex-wrap:wrap;gap:4px 32px;margin-top:28px;border-top:1px solid var(--line);padding-top:18px}
+.jg .nums b{font-size:22px;letter-spacing:-.03em;margin-left:4px}
+.jg .city-count{display:flex;flex-wrap:wrap;gap:2px 18px;margin-top:14px;color:var(--sub);font-size:17px}
+.jg .city-pill-sm{white-space:nowrap}
+.jg .th-t{font-size:36px;line-height:1.2;font-weight:800;letter-spacing:-.045em;margin-top:4px}
+.jg .th p.b{margin-top:16px;line-height:1.8}
+.jg .hw{list-style:none;margin:0;padding:0;counter-reset:n}
+.jg .hw>li{counter-increment:n;display:grid;grid-template-columns:44px minmax(0,1fr);padding:22px 0;border-top:1px solid var(--line)}
+.jg .hw>li::before{content:counter(n);font-size:30px;line-height:1.1;font-weight:800}
+.jg .hw>li:first-child{border-top:0;padding-top:0}
+.jg .hw p{color:var(--sub);margin-top:4px}
+.jg .fold{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:12px}
+.jg .fold>summary{list-style:none;cursor:pointer;display:flex;gap:16px;justify-content:space-between;align-items:center;min-height:64px;padding:10px 0;font-size:19px;font-weight:700}
+.jg .fold>summary::-webkit-details-marker{display:none}
+.jg .fold .pm::before{content:"+";font-size:30px;font-weight:500;line-height:1}
+.jg .fold[open] .pm::before{content:"–"}
+.jg .ac{list-style:none;margin:0;padding:0 0 16px}
+.jg .ac li{display:grid;grid-template-columns:64px minmax(0,1fr);padding:14px 0}
+.jg .ac-n{font-weight:700;line-height:29px}
+.jg .ac p{color:var(--sub)}.jg .ac .ac-n{color:var(--primary)}
+.jg .smp .btn{margin-top:18px}.jg .smp p{margin-top:8px}
+.jg .prt{background:var(--mist);padding:24px}
+.jg .prt p{margin-top:8px}
+.jg .qnav{display:none}
+.jg .fs1{border:0;margin:0;padding:0;min-width:0}
+.jg .fs1 legend{padding:0;font-weight:700;margin-bottom:8px}
+.jg .gr{margin-top:36px}
+.jg .gr:first-child{margin-top:0}
+.jg .ops{display:grid;gap:0 24px}
+.jg .ltabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.jg .f2{margin-top:36px}
+.jg .qs{margin-top:64px}
+.jg .qn{font-size:44px;line-height:1;font-weight:800;letter-spacing:-.04em;margin-bottom:8px}
+.jg .qt{display:block;font-size:26px;line-height:1.35;font-weight:800;letter-spacing:-.035em}
+.jg .qs .hint{margin:8px 0 16px;color:var(--sub);font-size:18px}
+.jg .qs textarea.inp{min-height:210px;font-size:19px}
+.jg select.inp{appearance:none;-webkit-appearance:none;padding-right:52px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='12' fill='none' stroke='%2312302F' stroke-width='2.6'%3E%3Cpath d='M2 2l7 7 7-7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 18px center;text-overflow:ellipsis}
+.jg .ag{margin-top:64px;border-top:2px solid var(--ink);padding-top:16px}
+.jg .ag .ckr+.ckr{border-top:1px solid var(--line);margin-top:10px;padding-top:20px}
+.jg .cr{display:block;margin-top:8px;color:var(--sub);font-size:17px}
+.jg .ag .btn{width:100%;margin-top:24px;min-height:64px;font-size:21px}
+.jg .ag .sn{margin-top:14px;color:var(--sub)}
+.jg #thankYou{display:none}
+@media (min-width:900px){
+.jg .st-h{display:grid;grid-template-columns:minmax(0,1fr) 360px;column-gap:56px;align-items:end}
+.jg .st-p{margin:0;max-width:none}
+.jg .ms{font-size:36px}
+.jg .th{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:56px}
+.jg .cloth-n.th{padding:56px}
+.jg .th-t{font-size:52px}
+.jg .th p.b{margin-top:0;font-size:20px}
+.jg .sf{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);column-gap:72px;align-items:start}
+.jg .sf>.h2{grid-column:1/3;margin-bottom:40px}
+.jg .sf-s{position:sticky;top:104px}
+.jg .qnav{display:block;margin-top:20px}
+.jg .qnav .row{min-height:52px;padding:10px 0;font-size:18px}
+.jg .ops{grid-template-columns:1fr 1fr}
+.jg .f2{display:grid;grid-template-columns:1fr 1fr;gap:26px 24px}
+.jg .f2 .full{grid-column:1/3}
+.jg .qs{margin-top:80px}
+.jg .qt{font-size:30px}
+.jg .ok{padding:48px}
 }
-.badge{display:inline-flex;align-items:center;gap:8px;background:rgba(201,162,39,.1);border:1px solid rgba(201,162,39,.28);color:var(--gold);font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;border-radius:99px;padding:6px 18px;margin-bottom:22px;}
-.hero h1{font-family:'Pretendard Variable', Pretendard, Geist, -apple-system, sans-serif;font-size:clamp(1.7rem,5vw,2.4rem);font-weight:700;color:#fff;line-height:1.4;margin-bottom:16px;}
-.hero h1 em{color:var(--gold);font-style:normal;}
-.hero-sub{font-size:.95rem;color:var(--muted);max-width:540px;margin:0 auto 22px;line-height:2.1;}
-.city-count{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:10px;}
-.city-pill-sm{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:99px;padding:4px 12px 4px 10px;font-size:.78rem;color:var(--muted);}
-.city-pill-sm::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.55;margin-right:7px;vertical-align:middle;}
-.divider{width:50px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:28px auto 0;}
-
-/* 세계 지도 도시 카운터 */
-.world-stats{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;padding:28px 24px;border-bottom:1px solid var(--border);}
-.stat-item{text-align:center;}
-.stat-num{font-family:'Cinzel',serif;font-size:1.8rem;font-weight:800;color:var(--gold);line-height:1;}
-.stat-label{font-size:.78rem;color:var(--muted);margin-top:4px;}
-
-/* HOW IT WORKS */
-.how{max-width:660px;margin:0 auto;padding:40px 24px 28px;}
-.sec-title{font-size:.78rem;font-weight:800;color:var(--gold);letter-spacing:.12em;text-transform:uppercase;text-align:center;margin-bottom:22px;}
-.steps{display:flex;flex-direction:column;gap:0;}
-.step{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.05);}
-.step:last-child{border-bottom:none;}
-.step-num{min-width:34px;height:34px;background:rgba(201,162,39,.1);border:1px solid rgba(201,162,39,.22);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-weight:800;color:var(--gold);font-size:.85rem;flex-shrink:0;}
-.step-title{font-size:.9rem;font-weight:800;color:#fff;margin-bottom:3px;}
-.step-desc{font-size:.81rem;color:var(--muted);line-height:1.8;}
-
-/* 보호 안내 */
-.protect-bar{background:rgba(110,231,183,.05);border:1px solid rgba(110,231,183,.15);border-radius:14px;padding:16px 20px;max-width:660px;margin:0 auto 28px;display:flex;gap:12px;align-items:flex-start;}
-.protect-icon{font-size:1.3rem;flex-shrink:0;margin-top:2px;}
-.protect-text{font-size:.82rem;color:rgba(110,231,183,.8);line-height:1.85;}
-.protect-text strong{color:var(--mint);}
-
-/* 5막 구조 */
-.arc-box{max-width:660px;margin:0 auto 28px;background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:20px 22px;}
-.arc-title{font-size:.78rem;font-weight:800;color:#C9A227;letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px;}
-.arc-list{display:flex;gap:0;flex-direction:column;}
-.arc-row{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04);}
-.arc-row:last-child{border-bottom:none;}
-.arc-n{font-size:.78rem;font-weight:800;color:var(--gold);min-width:26px;padding-top:2px;}
-.arc-name{font-size:.82rem;font-weight:700;color:#fff;margin-bottom:1px;}
-.arc-hint{font-size:.78rem;color:var(--muted);}
-.arc-row:last-child .arc-name{color:var(--mint);}
-
-/* FORM */
-.form-wrap{max-width:660px;margin:0 auto;padding:0 24px 72px;}
-.sec-head{font-size:.78rem;font-weight:800;color:var(--gold);letter-spacing:.12em;text-transform:uppercase;margin:28px 0 14px;padding-bottom:8px;border-bottom:1px solid rgba(201,162,39,.15);}
-.q-block{background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:22px;margin-bottom:14px;}
-.q-top{display:flex;gap:12px;align-items:flex-start;margin-bottom:13px;}
-.q-num{min-width:30px;height:30px;background:rgba(201,162,39,.12);border:1px solid rgba(201,162,39,.28);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-weight:800;color:var(--gold);font-size:.82rem;flex-shrink:0;}
-.q-title{font-size:.93rem;font-weight:800;color:#fff;margin-bottom:3px;}
-.q-hint{font-size:.76rem;color:var(--muted);line-height:1.75;font-style:italic;}
-textarea{width:100%;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.1);border-radius:11px;color:var(--text);font-family:'Pretendard Variable',sans-serif;font-size:.88rem;padding:13px 15px;resize:vertical;min-height:95px;line-height:1.85;transition:border .2s;}
-textarea:focus{outline:none;border-color:var(--gold);}
-textarea::placeholder{color:rgba(236,253,245,.62);font-style:italic;}
-input[type=text],input[type=email]{width:100%;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.1);border-radius:11px;color:var(--text);font-family:'Pretendard Variable',sans-serif;font-size:.88rem;padding:12px 15px;transition:border .2s;}
-input:focus{outline:none;border-color:var(--gold);}
-input::placeholder{color:rgba(236,253,245,.62);}
-select.sel{width:100%;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.1);border-radius:11px;color:var(--text);font-family:'Pretendard Variable',sans-serif;font-size:.88rem;padding:12px 15px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23C9A227' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;cursor:pointer;transition:border .2s;}
-select.sel:focus{outline:none;border-color:var(--gold);}
-select.sel option{background:#0d1117;}
-
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:11px;}
-@media(max-width:480px){.grid2{grid-template-columns:1fr;}}
-.field{display:flex;flex-direction:column;gap:6px;}
-.field.full{grid-column:1/-1;}
-.field label{font-size:.78rem;font-weight:700;color:rgba(201,162,39,.65);letter-spacing:.04em;}
-
-/* 언어 선택 탭 */
-.lang-tabs{display:flex;gap:6px;margin-bottom:14px;}
-.ltab{padding:7px 16px;border-radius:99px;font-size:.78rem;font-weight:700;cursor:pointer;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:var(--muted);transition:all .2s;}
-.ltab.active{background:rgba(201,162,39,.12);border-color:#C9A227;color:var(--gold);}
-
-/* 제출 */
-.submit-area{text-align:center;margin-top:24px;}
-.btn-submit{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#C9A227,#f0c040);color:#0d1117;font-weight:800;font-size:1rem;border:none;border-radius:50px;padding:16px 42px;cursor:pointer;font-family:'Pretendard Variable',sans-serif;transition:opacity .2s;box-shadow:0 6px 28px rgba(201,162,39,.22);}
-.btn-submit:hover{opacity:.88;}
-.submit-note{font-size:.78rem;color:var(--muted);margin-top:12px;line-height:1.85;}
-
-/* 감사 */
-.thanks{display:none;text-align:center;background:linear-gradient(135deg,rgba(201,162,39,.1),rgba(110,231,183,.06));border:1px solid rgba(201,162,39,.3);border-radius:20px;padding:44px 28px;margin-top:20px;}
-.thanks-icon{font-size:2.6rem;margin-bottom:18px;}
-.thanks-title{font-family:'Pretendard Variable', Pretendard, Geist, -apple-system, sans-serif;font-size:1.3rem;font-weight:700;color:#fff;margin-bottom:12px;}
-.thanks-desc{font-size:.9rem;color:var(--muted);line-height:2.1;margin-bottom:20px;}
-.thanks-stamp{font-size:1rem;font-weight:800;color:var(--gold);}
-
-/* 샘플 */
-.sample-card{background:var(--surface2);border:1px solid var(--border2);border-radius:14px;padding:18px 20px;max-width:660px;margin:0 auto 24px;}
-.sample-lbl{font-size:.78rem;font-weight:800;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;}
-.sample-title{font-size:.95rem;font-weight:800;color:#fff;margin-bottom:5px;}
-.sample-desc{font-size:.8rem;color:var(--muted);line-height:1.8;margin-bottom:12px;}
-.btn-sample{display:inline-flex;align-items:center;gap:6px;color:var(--mint);font-size:.78rem;font-weight:700;text-decoration:none;border:1px solid rgba(110,231,183,.22);border-radius:20px;padding:6px 14px;}
-.btn-sample:hover{background:rgba(110,231,183,.07);}
-
-/* 동의 */
-.agree-box{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.07);border-radius:11px;padding:16px 18px;margin-bottom:20px;}
-
-footer{background:rgba(255,255,255,.02);border-top:1px solid var(--border);text-align:center;padding:24px;font-size:.78rem;color:rgba(236,253,245,.62);}
-
-  /* 손가락 크기 · 초점 (2026-11-03) */
-  button,input,select,textarea{font-family:inherit;}
-  input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select{min-height:44px;}
-  input[type=checkbox],input[type=radio]{width:20px;height:20px;}
-  label:has(> input[type=checkbox]),label:has(> input[type=radio]){min-height:44px;}
-  footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;}
-  :focus-visible{outline:3px solid #F0C040;outline-offset:2px;}
-  nav .logo,.lang-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;}
-  /* 질문 이름 — 금색을 흐리게 쓰지 않는다 (대비 3.8 → 8) */
-  .field label{color:#C9A227;}
-  .field label:has(> input[type=radio]),.field label:has(> input[type=checkbox]){color:var(--text);}
-  .btn-sample{display:inline-flex;align-items:center;min-height:44px;}
+@media (max-width:899px){.jg .prt{margin:24px 0 40px}}
 </style>
 </head>
-<body>
+<body class="jg">
+<!-- hd: -->
+<a class="vh-f" href="#main"><span class="ko">본문으로 건너뛰기</span><span class="en">Skip to content</span></a>
+<header class="hd"><div class="in hd-in">
+<a class="brand" href="/"><svg class="mark" viewBox="0 0 30 30" width="30" height="30" aria-hidden="true" focusable="false"><path d="M15,0.5 L10,10 L15,15 Z" fill="#FFC53A"/><path d="M15,0.5 L20,10 L15,15 Z" fill="#FFB120"/><path d="M29.5,15 L20,10 L15,15 Z" fill="#FF8F6E"/><path d="M29.5,15 L20,20 L15,15 Z" fill="#FF714E"/><path d="M15,29.5 L20,20 L15,15 Z" fill="#5CC79A"/><path d="M15,29.5 L10,20 L15,15 Z" fill="#3DB47D"/><path d="M0.5,15 L10,20 L15,15 Z" fill="#4AA8DC"/><path d="M0.5,15 L10,10 L15,15 Z" fill="#2D8ECF"/><rect x="12.5" y="12.5" width="5" height="5" fill="#FFFFFF"/></svg><span>HebronGuide<sup class="tm-mark">™</sup></span></a>
+<div class="hd-r"><button class="tl-b" type="button" id="lang-btn" onclick="toggleLang()" aria-label="언어 바꾸기, Change language"><span id="lang-label" lang="en">English</span></button><div class="mn"><button class="mb" type="button" id="hgBurger" onclick="toggleMenu()" aria-expanded="false" aria-controls="hgDrawer"><span class="ko">메뉴</span><span class="en">Menu</span></button>
+<div class="mp" id="hgDrawer">
+<ul><li><a class="row" href="/people/"><span><span class="ko">환대의 얼굴들</span><span class="en">Faces of Hospitality</span></span></a></li></ul>
+<p class="mt"><span class="ko">처음 오신 분</span><span class="en">Just arriving</span></p><ul>
+<li><a class="row" href="/arrive.html"><span><span class="ko">막 도착했어요</span><span class="en">Just arrived</span></span></a></li>
+<li><a class="row" href="/hospitality-board.html"><span><span class="ko">게시판</span><span class="en">Board</span></span></a></li>
+<li><a class="row" href="/faq.html"><span><span class="ko">자주 묻는 질문</span><span class="en">FAQ</span></span></a></li>
+<li><a class="row" href="/about.html"><span><span class="ko">헤브론 이야기</span><span class="en">About Hebron</span></span></a></li>
+<li><a class="row" href="/career-ready.html"><span><span class="ko">환대의 커리어</span><span class="en">Career Ready</span></span></a></li>
+</ul><p class="mt"><span class="ko">함께하는 분</span><span class="en">Joining in</span></p><ul>
+<li><a class="row" href="/ad-request.html#list"><span><span class="ko">무료 등재 신청</span><span class="en">List for free</span></span><span class="sub"><span class="ko">교회와 업소</span><span class="en">churches and businesses</span></span></a></li>
+<li><a class="row" href="/volunteer.html"><span><span class="ko">환대의 자원봉사</span><span class="en">Volunteer</span></span></a></li>
+<li><a class="row" href="/donate.html"><span><span class="ko">환대의 후원</span><span class="en">Support</span></span></a></li>
+<li><a class="row" href="https://nanuriweb.com" target="_blank" rel="noopener"><span><span class="ko">홈페이지 제작 나누리웹</span><span class="en">Websites by NanuriWeb</span></span></a></li>
+</ul><p class="mt"><span class="ko">커뮤니티</span><span class="en">Community</span></p><ul>
+<li><a class="row" href="/community.html#posts"><span><span class="ko">이웃 글</span><span class="en">Neighbor posts</span></span></a></li>
+<li><a class="row" href="/community.html#jobs"><span><span class="ko">구인구직</span><span class="en">Jobs</span></span></a></li>
+</ul></div></div></div>
+<nav class="gn" aria-label="주요 메뉴, Main menu"><a class="tl" href="/#cities"><span class="ko">도시</span><span class="en">City</span></a><a class="tl" href="/arrive.html"><span class="ko">도착</span><span class="en">Arrived</span></a><a class="tl" href="/open.html"><span class="ko">돕기</span><span class="en">Lend a hand</span></a><a class="tl" href="/people/"><span class="ko">얼굴들</span><span class="en">People</span></a><a class="tl" href="/community.html"><span class="ko">커뮤니티</span><span class="en">Community</span></a></nav>
+</div></header>
+<div class="mv" id="hgMenuOverlay" onclick="closeMenu()"></div>
+<!-- /hd -->
+<main id="main">
+<header class="in top st-h"><div><h1 class="h1 h1c"><span class="ko">당신의 이야기,<br/>전 세계로 흘러갑니다.</span><span class="en">Your Story,<br/>Carried Across the World.</span></h1>
+<p class="lead ko">시애틀에서 런던까지, 두바이에서 상파울루까지.<br> 전 세계 81개+ 도시. 환대를 경험했거나 베푼 모든 이의 이야기를 수집합니다.<br> 그 이야기를 K-드라마처럼 재구성해, 매달 새 도시의 이야기로 전합니다.</p>
+<p class="lead en">From Seattle to London. Dubai to São Paulo.<br> We collect stories from everyone who has known or offered hospitality — across 75+ cities.<br> Each story is dramatized and published monthly — bringing hope to someone arriving alone.</p>
+<a class="btn go" href="#write"><span class="ko">이야기 쓰러 가기</span><span class="en">Start writing</span></a></div>
+<div class="st-p"><svg class="pic" viewBox="0 0 300 300" width="300" height="300" aria-hidden="true" focusable="false"><rect x="0" y="0" width="150" height="120" fill="#FFF3C2"/><rect x="145" y="0" width="5" height="120" fill="#FFF0B7"/><rect x="0" y="115" width="145" height="5" fill="#FFF0B7"/><rect x="150" y="0" width="150" height="180" fill="#FFE88F"/><rect x="295" y="0" width="5" height="180" fill="#FFE37F"/><rect x="150" y="175" width="145" height="5" fill="#FFE37F"/><rect x="0" y="120" width="150" height="130" fill="#FFE88F"/><rect x="145" y="120" width="5" height="130" fill="#FFE37F"/><rect x="0" y="245" width="145" height="5" fill="#FFE37F"/><rect x="150" y="180" width="150" height="70" fill="#FFF3C2"/><rect x="295" y="180" width="5" height="70" fill="#FFF0B7"/><rect x="150" y="245" width="145" height="5" fill="#FFF0B7"/><rect x="0" y="250" width="300" height="50" fill="#FFDD78"/><rect x="295" y="250" width="5" height="50" fill="#FFD667"/><rect x="0" y="295" width="295" height="5" fill="#FFD667"/><g transform="translate(148 284) scale(1.12 1.12)"><path d="M-52,-112 L-62,-72" fill="none" stroke="#5B7478" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="-86" y="-74" width="46" height="64" fill="#FFC53A" rx="7"/><rect x="-86" y="-74" width="23" height="64" fill="#FF7F5C" rx="7"/><rect x="-70" y="-74" width="8" height="64" fill="#FF7F5C"/><rect x="-63" y="-74" width="3" height="64" fill="#E9A81E"/><circle cx="-77" cy="-6" r="6" fill="#23312F"/><circle cx="-49" cy="-6" r="6" fill="#23312F"/><path d="M18,-178 L44,-152 L74,-164" fill="none" stroke="#3E8DB8" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(74 -164) rotate(-8)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#F6C9A6"/><path d="M2,-4 L8,-11" fill="none" stroke="#F6C9A6" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M-7,-116 L-12,-64 L-38,-24" fill="none" stroke="#1E4642" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-38 -8) rotate(32)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#23312F"/></g><path d="M7,-116 L24,-66 L33,-14" fill="none" stroke="#23504C" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(33 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#23312F"/></g><path d="M-19,-222 Q-22,-251 4,-251 Q28,-250 25,-222 L24,-203 Q4,-196 -17,-202 Q-21,-206 -19,-222Z" fill="#2E2320"/><path d="M2,-208 V-190" fill="none" stroke="#E4BA9A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M-22,-192 Q2,-201 22,-192 Q30,-187 30,-172 L34,-76 Q0,-68 -34,-76 L-30,-172 Q-30,-187 -22,-192Z" fill="#4AA8DC"/><path d="M9,-190 L12,-74" fill="none" stroke="#4297C6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="3" cy="-223" rx="18" ry="21" fill="#F6C9A6"/><path d="M-15,-219 Q-18,-248 5,-248 Q25,-247 23,-227 Q10,-228 4,-238 Q-3,-227 -11,-223 L-12,-206 Q-16,-210 -15,-219Z" fill="#2E2320"/><circle cx="5.5" cy="-221" r="1.9" fill="#23312F"/><circle cx="15.5" cy="-221" r="1.9" fill="#23312F"/><path d="M6.5,-212.5 Q11,-208.5 15,-212.5" fill="none" stroke="#B4533C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1.5" cy="-214" r="3.6" fill="#F29A83" fill-opacity=".55"/><path d="M-12,-199 Q3,-190 18,-199" fill="none" stroke="#FFC53A" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M12,-194 L17,-166" fill="none" stroke="#EAB535" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-20,-179 L-40,-148 L-52,-114" fill="none" stroke="#4297C6" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-52 -114) rotate(100)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#F6C9A6"/></g></g></svg></div></header>
 
-<nav>
-  <a href="https://hebronguide.com" class="logo">HebronGuide</a>
-  <div class="nav-right">
-    <span class="nav-tag ko">이야기 스튜디오</span>
-    <span class="nav-tag en">Story Studio</span>
-    <button class="lang-btn" id="lang-btn" onclick="toggleLang()">EN</button>
-  </div>
-</nav>
-
-<!-- HERO -->
-<div class="hero">
-  <svg class="scene" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs>
-      <radialGradient id="doorGlow" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#F4C978" stop-opacity="0.5"/>
-        <stop offset="46%" stop-color="#C98A4A" stop-opacity="0.2"/>
-        <stop offset="100%" stop-color="#C98A4A" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="lampPool" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#E8B44A" stop-opacity="0.16"/>
-        <stop offset="100%" stop-color="#E8B44A" stop-opacity="0"/>
-      </radialGradient>
-      <linearGradient id="doorCrack" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#FFEBBC"/>
-        <stop offset="100%" stop-color="#F2C171"/>
-      </linearGradient>
-    </defs>
-    <!-- 오른쪽: 살짝 열린 문틈으로 새어 드는 따뜻한 빛 (호흡) -->
-    <ellipse id="doorHalo" cx="1030" cy="235" rx="360" ry="300" fill="url(#doorGlow)"/>
-    <g class="doorlight">
-      <polygon points="1018,150 1018,372 640,460 1200,460" fill="#F4C978" opacity="0.09"/>
-      <rect id="doorCrackEl" x="1013" y="86" width="9" height="292" rx="4" fill="url(#doorCrack)"/>
-    </g>
-    <!-- 저 멀리 방 밖, 켜졌다 꺼지는 창 불빛 몇 -->
-    <g fill="#F4C978">
-      <rect class="glint" style="animation-delay:0s"   x="150" y="150" width="9" height="13" rx="1"/>
-      <rect class="glint" style="animation-delay:1.8s" x="196" y="196" width="8" height="12" rx="1"/>
-      <rect class="glint" style="animation-delay:3.4s" x="86"  y="212" width="8" height="12" rx="1"/>
-      <rect class="glint" style="animation-delay:2.6s" x="252" y="132" width="8" height="12" rx="1"/>
-    </g>
-    <!-- 책상 위 등불 같은 따뜻한 웅덩이 (쓰는 자리, 일렁임) -->
-    <ellipse id="lampPoolEl" cx="440" cy="428" rx="460" ry="150" fill="url(#lampPool)"/>
-    <!-- 잔불 몇 점이 조용히 떠오른다 (여러 갈래) -->
-    <g fill="#F6CE86">
-      <circle class="ember"    style="animation-delay:0s"   cx="986"  cy="300" r="2.3"/>
-      <circle class="ember e2" style="animation-delay:1.6s" cx="1044" cy="332" r="1.7"/>
-      <circle class="ember"    style="animation-delay:3.1s" cx="1008" cy="268" r="2"/>
-      <circle class="ember e2" style="animation-delay:4.4s" cx="1062" cy="292" r="1.5"/>
-      <circle class="ember"    style="animation-delay:5.6s" cx="1024" cy="312" r="1.9"/>
-      <circle class="ember e2" style="animation-delay:6.6s" cx="998"  cy="286" r="1.4"/>
-    </g>
-  </svg>
-  <div class="veil"></div>
-  <div class="inner">
-  <div class="badge">HebronGuide Story Studio · Global</div>
-
-  <h1 class="ko">당신의 이야기,<br><em>전 세계로 흘러갑니다.</em></h1>
-  <h1 class="en">Your Story,<br><em>Carried Across the World.</em></h1>
-
-  <p class="hero-sub ko">
-    시애틀에서 런던까지, 두바이에서 상파울루까지.<br>
-    전 세계 81개+ 도시. 환대를 경험했거나 베푼 모든 이의 이야기를 수집합니다.<br>
-    그 이야기를 K-드라마처럼 재구성해 — 매달 새 도시의 이야기로 — 전합니다.
-  </p>
-  <p class="hero-sub en">
-    From Seattle to London. Dubai to São Paulo.<br>
-    We collect stories from everyone who has known or offered hospitality — across 75+ cities.<br>
-    Each story is dramatized and published monthly — bringing hope to someone arriving alone.
-  </p>
-
-  <!-- 기록의 사명 배너 -->
-  <div style="display:inline-flex;align-items:flex-start;gap:12px;background:rgba(110,231,183,.07);border:1px solid rgba(110,231,183,.2);border-radius:14px;padding:18px 20px;max-width:540px;margin:0 auto 8px;text-align:left">
-    <span style="flex-shrink:0;width:3px;align-self:stretch;min-height:64px;background:linear-gradient(180deg,var(--gold),rgba(201,162,39,.15));border-radius:2px"></span>
-    <div>
-      <div class="ko" style="font-size:.95rem;color:rgba(236,253,245,.85);line-height:2.1;font-weight:500">
-        누구에게나 이야기가 있습니다.<br>
-        <strong style="color:#ECFDF5">새 이민자, 이주자, 그들에겐 특별한 감동의 이야기가 있습니다.</strong><br>
-        <span style="color:#6EE7B7;font-weight:700">그 이야기는 기록되어야 합니다.</span><br>
-        <span style="color:rgba(201,162,39,.9);font-weight:700">헤브론이 함께 하겠습니다.</span>
-      </div>
-      <div class="en" style="font-size:.95rem;color:rgba(236,253,245,.85);line-height:2.1;font-weight:500">
-        Everyone has a story.<br>
-        <strong style="color:#ECFDF5">New immigrants and expats — they carry stories that move hearts.</strong><br>
-        <span style="color:#6EE7B7;font-weight:700">It must be told.</span><br>
-        <span style="color:rgba(201,162,39,.9);font-weight:700">HebronGuide will be with you.</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- 이번 달 주제 캠페인 -->
-  <div style="max-width:600px;margin:16px auto 6px;background:linear-gradient(160deg,rgba(201,162,39,.10) 0%,rgba(139,0,0,.06) 100%);border:1px solid rgba(201,162,39,.32);border-radius:16px;padding:22px 24px;text-align:left">
-    <div style="font-size:.78rem;font-weight:800;letter-spacing:.12em;color:rgba(232,212,139,.85);text-transform:uppercase;margin-bottom:8px" class="ko">이번 달, 우리가 함께 모으는 이야기</div>
-    <div style="font-size:.78rem;font-weight:800;letter-spacing:.12em;color:rgba(232,212,139,.85);text-transform:uppercase;margin-bottom:8px" class="en">This month, the story we gather together</div>
-    <div style="font-family:'Pretendard Variable', Pretendard, Geist, -apple-system, sans-serif;font-size:1.5rem;font-weight:700;color:#fff;line-height:1.3;margin-bottom:12px" class="ko">처음 도착한 그날 밤</div>
-    <div style="font-family:'Pretendard Variable', Pretendard, Geist, -apple-system, sans-serif;font-size:1.5rem;font-weight:700;color:#fff;line-height:1.3;margin-bottom:12px" class="en">The First Night You Arrived</div>
-    <div style="font-size:.98rem;color:rgba(236,253,245,.85);line-height:2.05" class="ko">
-      낯선 도시의 첫 밤은, 유난히 길었습니다.<br>
-      불빛은 그렇게 많은데, 나를 아는 불빛은 하나도 없던 밤.<br>
-      그런 밤에 누군가 아무것도 묻지 않고 따뜻한 밥 한 그릇을 건넸다면 —<br>
-      <span style="color:rgba(232,212,139,.95)">그건 밥이 아니라, 사람이었습니다.</span><br>
-      그 사람을, 그 밤을 기억한다면 들려주세요.<br>
-      당신의 그 밤이, 오늘 어느 도시에 막 도착한 누군가의 첫 밤을 조금 덜 외롭게 할 테니까요.
-    </div>
-    <div style="font-size:.98rem;color:rgba(236,253,245,.85);line-height:2.05" class="en">
-      The first night in a strange city was long.<br>
-      So many lights — and not one of them knew your name.<br>
-      On a night like that, if someone handed you a warm bowl of rice and asked for nothing,<br>
-      <span style="color:rgba(232,212,139,.95)">it wasn't rice they gave you. It was themselves.</span><br>
-      If you remember that person, that night — tell us.<br>
-      Because your night can make someone's first night, in some city tonight, a little less lonely.
-    </div>
-  </div>
-
-  <!-- 지역별 도시 수 — 아래 도시 선택 목록에서 자동 계산(드리프트 방지). JS 미동작 시 아래 값이 폴백 -->
-  <div class="city-count" id="cityCount">
-    <span class="city-pill-sm">미국 41개 도시</span>
+<section class="in sec"><p class="ko"><span class="ms">누구에게나 이야기가 있습니다.</span> <span class="ms">새 이민자, 이주자, 그들에겐 특별한 감동의 이야기가 있습니다.</span> <span class="ms">그 이야기는 기록되어야 합니다.</span> <span class="ms">헤브론이 함께 하겠습니다.</span></p><p class="en"><span class="ms">Everyone has a story.</span> <span class="ms">New immigrants and expats — they carry stories that move hearts.</span> <span class="ms">It must be told.</span> <span class="ms">HebronGuide will be with you.</span></p>
+<div class="nums"><p><span class="ko">전 세계 도시</span><span class="en">Cities Worldwide</span> <b><span class="hg-city-count">81</span>+</b></p><p><span class="ko">도시당 월</span><span class="en">Stories per City / Month</span> <b><span class="ko">1편 이야기</span><span class="en">1</span></b></p><p><span class="ko">제출 소요 시간</span><span class="en">Time to Submit</span> <b><span class="ko">10분</span><span class="en">10 min</span></b></p><p><span class="ko">재구성 후 확인</span><span class="en">Review Turnaround</span> <b>48h</b></p></div>
+<!-- 지역별 도시 수는 아래 도시 고르는 목록에서 스크립트가 센다. 스크립트가 안 돌면 이 값이 보인다 -->
+<div class="city-count" id="cityCount" lang="ko">
+<span class="city-pill-sm">미국 41개 도시</span>
     <span class="city-pill-sm">캐나다 7개</span>
     <span class="city-pill-sm">중남미 5개</span>
     <span class="city-pill-sm">유럽 4개</span>
     <span class="city-pill-sm">오세아니아 5개</span>
     <span class="city-pill-sm">일본 2개</span>
     <span class="city-pill-sm">한국 11개</span>
-    <span class="city-pill-sm">동남아·중동 4개</span>
-  </div>
-  <div class="divider"></div>
-  </div><!-- /.inner -->
+    <span class="city-pill-sm">동남아, 중동 4개</span>
+</div></section>
+
+<section class="in sec"><div class="cloth-n c-sun th"><div><p class="nt"><span class="ko">이번 달, 우리가 함께 모으는 이야기</span><span class="en">This month, the story we gather together</span></p>
+<h2 class="th-t"><span class="ko">처음 도착한 그날 밤</span><span class="en">The First Night You Arrived</span></h2></div>
+<p class="b ko">낯선 도시의 첫 밤은, 유난히 길었습니다.<br/>불빛은 그렇게 많은데, 나를 아는 불빛은 하나도 없던 밤.<br/>그런 밤에 누군가 아무것도 묻지 않고 따뜻한 밥 한 그릇을 건넸다면,<br/>그건 밥이 아니라, 사람이었습니다.<br/>그 사람을, 그 밤을 기억한다면 들려주세요.<br/>당신의 그 밤이, 오늘 어느 도시에 막 도착한 누군가의 첫 밤을 조금 덜 외롭게 할 테니까요.</p>
+<p class="b en">The first night in a strange city was long.<br/>So many lights — and not one of them knew your name.<br/>On a night like that, if someone handed you a warm bowl of rice and asked for nothing,<br/>it wasn't rice they gave you. It was themselves.<br/>If you remember that person, that night — tell us.<br/>Because your night can make someone's first night, in some city tonight, a little less lonely.</p></div></section>
+
+<section class="in sec duo"><h2 class="h2"><span class="ko">이렇게 진행됩니다</span><span class="en">How It Works</span></h2>
+<div><ol class="hw">
+<li><div><h3 class="h3"><span class="ko">5개 질문에 답해주세요 (10분)</span><span class="en">Answer 5 questions (10 min)</span></h3><p><span class="ko">문장이 완벽하지 않아도 됩니다. 기억나는 대로면 충분합니다. 한국어, 영어 모두 가능합니다.</span><span class="en">Perfect sentences are not required. Korean or English — write however is comfortable.</span></p></div></li>
+<li><div><h3 class="h3"><span class="ko">HebronGuide팀이 K-드라마 5막으로 재구성 (48시간)</span><span class="en">Our team dramatizes into 5-act structure (48 hrs)</span></h3><p><span class="ko">이름과 장소 변경, 감동 유지, 희망으로 마무리. 한/영 두 버전으로 완성합니다.</span><span class="en">Names and locations changed. Emotion preserved. Ends with hope. Both Korean and English versions.</span></p></div></li>
+<li><div><h3 class="h3"><span class="ko">편집팀이 최종 확인합니다</span><span class="en">Final editorial check</span></h3><p><span class="ko">이 이야기의 사실성을 확인한 후 글을 올립니다.</span><span class="en">We verify the story's authenticity, then publish.</span></p></div></li>
+<li><div><h3 class="h3"><span class="ko">해당 도시 HebronGuide에 게시됩니다</span><span class="en">Published on that city's HebronGuide page</span></h3><p><span class="ko">낯선 도시에 도착한 누군가가 이 이야기를 읽고 덜 외로워집니다. 카카오톡, SNS로 공유됩니다.</span><span class="en">Someone arriving alone in that city reads this story and feels less alone. Shared via KakaoTalk and social media.</span></p></div></li>
+</ol>
+<details class="fold"><summary><span><span class="ko">K-드라마 5막 구조, 모든 이야기에 적용</span><span class="en">5-Act K-Drama Structure — Applied to Every Story</span></span><span class="pm" aria-hidden="true"></span></summary>
+<ol class="ac">
+<li><p class="ac-n"><span class="ko">1막</span><span class="en">Act 1</span></p><div><h3 class="h3"><span class="ko">도착 (Arrival)</span><span class="en">Arrival</span></h3><p><span class="ko">낯선 땅, 첫 순간 — 독자가 그 공간 안으로</span><span class="en">Unfamiliar land, first moment — reader steps inside that scene</span></p></div></li>
+<li><p class="ac-n"><span class="ko">2막</span><span class="en">Act 2</span></p><div><h3 class="h3"><span class="ko">막막함 (The Wall)</span><span class="en">The Wall</span></h3><p><span class="ko">가장 힘든 순간 — "나도 그랬다"는 공감</span><span class="en">Hardest moment — "I've been there too"</span></p></div></li>
+<li><p class="ac-n"><span class="ko">3막</span><span class="en">Act 3</span></p><div><h3 class="h3"><span class="ko">만남 (The Encounter)</span><span class="en">The Encounter</span></h3><p><span class="ko">예상치 못한 연결 — 짧지만 가장 강렬</span><span class="en">Unexpected connection — brief but most powerful</span></p></div></li>
+<li><p class="ac-n"><span class="ko">4막</span><span class="en">Act 4</span></p><div><h3 class="h3"><span class="ko">변화 (The Turn)</span><span class="en">The Turn</span></h3><p><span class="ko">무언가 달라진 순간 — 작아도 된다</span><span class="en">Something shifts — even small changes count</span></p></div></li>
+<li><p class="ac-n"><span class="ko">5막</span><span class="en">Act 5</span></p><div><h3 class="h3"><span class="ko">희망 (The Hope), 필수</span><span class="en">The Hope (required)</span></h3><p><span class="ko">"당신도 그 사람이 될 수 있습니다" — 항상 희망으로</span><span class="en">"You could be that person" — always ends with hope</span></p></div></li>
+</ol></details></div></section>
+
+<section class="in sec duo smp"><h2 class="h2"><span class="ko">완성된 이야기 예시</span><span class="en">Example of a completed story</span></h2>
+<div><h3 class="h3"><span class="ko">"반기는 사람이 없었습니다", 시애틀</span><span class="en">"There Was No One to Welcome Me" — Seattle</span></h3><p class="sub"><span class="ko">시애틀지구촌교회 김성수 목사님의 실제 칼럼을 바탕으로 재구성한 첫 번째 헤브론 이야기.</span><span class="en">The first HebronGuide story, reconstructed from the real pastoral column of Rev. Kim Sung-su, Seattle.</span></p>
+<a class="btn" href="https://hebronguide.com/story-seattle-01.html"><span class="ko">이야기 읽기</span><span class="en">Read the Story</span></a></div></section>
+
+<section class="in sec sf jump" id="write"><h2 class="h2"><span class="ko">이야기 제출, 5개 질문</span><span class="en">Story Submission — 5 Questions</span></h2>
+<aside class="sf-s"><div class="prt"><h2 class="h3 ko">이름과 세부 사항은 반드시 보호됩니다.</h2><p class="ko">이름과 장소는 변경하고, 감정과 사건의 본질만 살립니다. 글을 올리기 전 편집팀이 감수한 후에 올립니다.</p><h2 class="h3 en">Names and details are always protected.</h2><p class="en">We change names and locations, but preserve the emotional truth. Our editorial team reviews before publishing.</p></div>
+<nav class="qnav" aria-label="질문 / Questions"><ol class="ls" style="list-style:none;margin:0;padding:0"><li><a class="row" href="#ask1"><span><span class="ko">도착의 장면</span><span class="en">The Arrival Scene</span></span></a></li><li><a class="row" href="#ask2"><span><span class="ko">가장 막막했던 순간</span><span class="en">The Hardest Moment</span></span></a></li><li><a class="row" href="#ask3"><span><span class="ko">연결의 순간</span><span class="en">The Encounter</span></span></a></li><li><a class="row" href="#ask4"><span><span class="ko">무엇이 달라졌나요</span><span class="en">What Changed</span></span></a></li><li><a class="row" href="#ask5"><span><span class="ko">지금 그 이야기는 어디로 흘러가고 있나요</span><span class="en">Where Is the Story Now</span></span></a></li></ol></nav></aside>
+<div>
+<form id="storyForm" onsubmit="submitStory(event)">
+<div class="gr" role="group" aria-labelledby="wl_t"><h3 class="h3" id="wl_t"><span class="ko">작성 언어 선택</span><span class="en">Preferred Writing Language</span></h3>
+<p class="sub"><span class="ko">한국어, 영어 어느 쪽이든 편한 언어로 작성해 주세요.</span><span class="en">Write in whichever language is more comfortable for you.</span></p>
+<div class="ltabs"><button type="button" class="tab ltab on" aria-pressed="true" lang="ko" onclick="setWriteLang('ko',this)">한국어</button>
+<button type="button" class="tab ltab" aria-pressed="false" lang="en" onclick="setWriteLang('en',this)">English</button>
+<button type="button" class="tab ltab" aria-pressed="false" onclick="setWriteLang('both',this)"><span class="ko">둘 다</span><span class="en">Both</span></button></div>
+<input type="hidden" id="s_writelang" value="ko"/></div>
+
+<h3 class="h3 gr"><span class="ko">기본 정보</span><span class="en">Basic Information</span></h3>
+<fieldset class="fs1 f2-r" style="margin-top:16px"><legend><span class="ko">나는 누구인가요?</span><span class="en">Who are you?</span> <span class="rq"><span class="ko">필수</span><span class="en">Required</span></span></legend>
+<div class="ops" id="role-group">
+<label class="ckr"><input type="radio" name="s_role" value="pastor"/><span><span class="ko">목사, 사역자</span><span class="en">Pastor / Minister</span></span></label>
+<label class="ckr"><input type="radio" name="s_role" value="layperson"/><span><span class="ko">평신도, 성도</span><span class="en">Layperson / Member</span></span></label>
+<label class="ckr"><input type="radio" name="s_role" value="immigrant"/><span><span class="ko">이민자, 유학생, 주재원</span><span class="en">Immigrant / Student / Expat</span></span></label>
+<label class="ckr"><input type="radio" name="s_role" value="other"/><span><span class="ko">기타</span><span class="en">Other</span></span></label>
+</div></fieldset>
+<fieldset class="fs1" style="margin-top:28px" aria-describedby="pv_h"><legend><span class="ko">이름 공개 방식</span><span class="en">How to display your name</span> <span class="rq"><span class="ko">필수</span><span class="en">Required</span></span></legend>
+<div class="ops">
+<label class="ckr"><input type="radio" name="s_privacy" value="anonymous" checked/><span><span class="ko">완전 익명</span><span class="en">Anonymous</span></span></label>
+<label class="ckr"><input type="radio" name="s_privacy" value="pseudonym"/><span><span class="ko">가명 사용</span><span class="en">Use Pseudonym</span></span></label>
+<label class="ckr"><input type="radio" name="s_privacy" value="real"/><span><span class="ko">실명 공개</span><span class="en">Real Name</span></span></label>
+</div>
+<p class="sm" id="pv_h"><span class="ko">기본값은 익명입니다. 어떤 선택이든 이야기의 가치는 동일합니다.</span><span class="en">Default is anonymous. Every choice is equally valid.</span></p></fieldset>
+
+<div class="fg f2">
+<div><label for="s_name"><span class="ko">연락용 이름 (내부용만)</span><span class="en">Contact Name (internal only)</span></label><input class="inp" type="text" id="s_name" autocomplete="name" placeholder="독자에게 공개되지 않습니다" data-ph-ko="독자에게 공개되지 않습니다" data-ph-en="Not shown publicly"/></div>
+<div><label for="s_email"><span class="ko">이메일 (결과 확인용)</span><span class="en">Email (for review)</span> <span class="rq"><span class="ko">필수</span><span class="en">Required</span></span></label><input class="inp" type="email" id="s_email" placeholder="you@email.com" required autocomplete="email"/></div>
+<div><label for="s_church"><span class="ko">소속 교회 (선택)</span><span class="en">Church (optional)</span></label><input class="inp" type="text" id="s_church" placeholder="○○ 교회" data-ph-ko="○○ 교회" data-ph-en="○○ Church"/></div>
+<div><label for="s_when"><span class="ko">시기 (대략)</span><span class="en">Approximate Time Period</span></label><input class="inp" type="text" id="s_when" placeholder="예: 2019년경" data-ph-ko="예: 2019년경" data-ph-en="around 2019..."/></div>
+<div class="full"><label for="s_city"><span class="ko">이야기 속 도시</span><span class="en">City of the Story</span> <span class="rq"><span class="ko">필수</span><span class="en">Required</span></span></label><select class="inp" id="s_city" required>
+<option value="">도시 선택 / Select a city</option>
+<optgroup label="미국 서부 US West">
+<option>시애틀 Seattle, WA</option>
+<option>페더럴웨이 Federal Way, WA</option>
+<option>로스앤젤레스 Los Angeles, CA</option>
+<option>인랜드 엠파이어 Inland Empire, CA</option>
+<option>페어필드 Fairfield, CA</option>
+<option>샌프란시스코 San Francisco, CA</option>
+<option>오렌지카운티 Orange County, CA</option>
+<option>샌디에고 San Diego, CA</option>
+<option>포틀랜드 Portland, OR</option>
+<option>라스베이거스 Las Vegas, NV</option>
+<option>피닉스 Phoenix, AZ</option>
+<option>덴버 Denver, CO</option>
+<option>호놀룰루 Honolulu, HI</option>
+<option>앵커리지 Anchorage, AK</option>
+</optgroup>
+<optgroup label="미국 중·남부 US South &amp; Midwest">
+<option>달라스 Dallas, TX</option>
+<option>휴스턴 Houston, TX</option>
+<option>오스틴 Austin, TX</option>
+<option>뉴올리언스 New Orleans, LA</option>
+<option>탬파 Tampa, FL</option>
+<option>웨인즈빌 Waynesville, NC</option>
+<option>시카고 Chicago, IL</option>
+<option>애틀랜타 Atlanta, GA</option>
+<option>마이애미 Miami, FL</option>
+<option>내쉬빌 Nashville, TN</option>
+<option>멤피스 Memphis, TN</option>
+<option>헌츠빌 Huntsville, AL</option>
+<option>샬럿 Charlotte, NC</option>
+<option>롤리 Raleigh, NC</option>
+<option>콜럼버스 Columbus, OH</option>
+<option>미니애폴리스 Minneapolis, MN</option>
+<option>캔자스시티 Kansas City, MO</option>
+<option>루이빌 Louisville, KY</option>
+<option>올랜도 Orlando, FL</option>
+<option>투손 Tucson, AZ</option>
+<option>페이엣빌 Fayetteville, NC</option>
+<option>킬린 Killeen, TX</option>
+</optgroup>
+<optgroup label="미국 동부 US East">
+<option>뉴욕 New York, NY</option>
+<option>뉴저지 New Jersey, NJ</option>
+<option>워싱턴 DC Washington DC</option>
+<option>버지니아 Virginia, VA</option>
+<option>보스턴 Boston, MA</option>
+<option>필라델피아 Philadelphia, PA</option>
+<option>메릴랜드 Maryland, MD</option>
+</optgroup>
+<optgroup label="캐나다 Canada">
+<option>토론토 Toronto, ON</option>
+<option>밴쿠버 Vancouver, BC</option>
+<option>프린스조지 Prince George, BC</option>
+<option>캘거리 Calgary, AB</option>
+<option>에드먼턴 Edmonton, AB</option>
+<option>오타와 Ottawa, ON</option>
+<option>위니펙 Winnipeg, MB</option>
+</optgroup>
+<optgroup label="중남미 Latin America">
+<option>멕시코시티 Mexico City</option>
+<option>과달라하라 Guadalajara</option>
+<option>몬테레이 Monterrey</option>
+<option>상파울루 São Paulo, Brazil</option>
+<option>보고타 Bogotá, Colombia</option>
+</optgroup>
+<optgroup label="유럽 Europe">
+<option>런던 London, UK</option>
+<option>파리 Paris, France</option>
+<option>베를린 Berlin, Germany</option>
+<option>프랑크푸르트 Frankfurt, Germany</option>
+</optgroup>
+<optgroup label="오세아니아 Oceania">
+<option>시드니 Sydney, Australia</option>
+<option>멜버른 Melbourne, Australia</option>
+<option>브리즈번 Brisbane, Australia</option>
+<option>퍼스 Perth, Australia</option>
+<option>오클랜드 Auckland, NZ</option>
+</optgroup>
+<optgroup label="일본 Japan">
+<option>도쿄 Tokyo</option>
+<option>오사카 Osaka</option>
+</optgroup>
+<optgroup label="한국 Korea">
+<option>서울 Seoul</option>
+<option>부산 Busan</option>
+<option>인천 Incheon</option>
+<option>대구 Daegu</option>
+<option>광주 Gwangju</option>
+<option>대전 Daejeon</option>
+<option>제주 Jeju</option>
+<option>안산 Ansan</option>
+<option>창원 Changwon</option>
+<option>천안·아산 Cheonan·Asan</option>
+<option>분당 Bundang</option>
+</optgroup>
+<optgroup label="동남아·중동 SE Asia &amp; Middle East">
+<option>싱가포르 Singapore</option>
+<option>방콕 Bangkok, Thailand</option>
+<option>호치민 Ho Chi Minh City, Vietnam</option>
+<option>두바이 Dubai, UAE</option>
+</optgroup>
+<optgroup label="기타 Other">
+<option>목록에 없는 도시 (아래에 직접 기재)</option>
+</optgroup>
+</select></div>
+<div class="full"><label for="s_type"><span class="ko">이야기 속 인물 유형</span><span class="en">Type of Person in the Story</span> <span class="rq"><span class="ko">필수</span><span class="en">Required</span></span></label><select class="inp" id="s_type" required>
+<option value="">선택해주세요 / Select</option>
+<option>새로 도착한 이민자 / Newly arrived immigrant</option>
+<option>유학생 / International student</option>
+<option>주재원 가정 / Corporate expat family</option>
+<option>역이민 (한국 귀환) / Return migration to Korea</option>
+<option>비신자 이웃 / Non-believing neighbor</option>
+<option>2세 한인 / Second-generation Korean</option>
+<option>다른 민족 이민자 / Non-Korean immigrant</option>
+<option>난민·망명 신청자 / Refugee / Asylum seeker</option>
+<option>기타 / Other</option>
+</select></div>
 </div>
 
-<!-- 통계 -->
-<div class="world-stats">
-  <div class="stat-item">
-    <div class="stat-num"><span class="hg-city-count">81</span><span style="font-size:1.1rem;">+</span></div>
-    <div class="stat-label ko">전 세계 도시</div>
-    <div class="stat-label en">Cities Worldwide</div>
-  </div>
-  <div class="stat-item">
-    <div class="stat-num">1</div>
-    <div class="stat-label ko">도시당 월 1편 이야기</div>
-    <div class="stat-label en">Story per City / Month</div>
-  </div>
-  <div class="stat-item">
-    <div class="stat-num">10<span style="font-size:1.1rem;">분</span></div>
-    <div class="stat-label ko">제출 소요 시간</div>
-    <div class="stat-label en">Time to Submit</div>
-  </div>
-  <div class="stat-item">
-    <div class="stat-num">48<span style="font-size:1.1rem;">h</span></div>
-    <div class="stat-label ko">재구성 후 확인</div>
-    <div class="stat-label en">Review Turnaround</div>
-  </div>
-</div>
+<section class="qs jump" id="ask1"><p class="qn" aria-hidden="true">1</p><div>
+<label class="qt" for="s_q1"><span class="ko">도착의 장면</span><span class="en">The Arrival Scene</span> <span class="rq"><span class="ko">필수</span><span class="en">Required</span></span></label>
+<p class="hint" id="s_q1_h"><span class="ko">그 사람이 처음 그 도시에 왔을 때의 구체적인 상황은?<br>언제? 혼자였나요, 가족과 함께였나요? 어떤 표정이었나요?</span><span class="en">What was the specific situation when this person first arrived in that city?<br>When? Alone or with family? What did their face look like?</span></p>
+<textarea class="inp" id="s_q1" rows="4" required aria-describedby="s_q1_h" placeholder="예: 2017년 여름, 한 여성이 두바이 공항에서 나왔을 때 남편은 선발대로 먼저 가 있었고 세 살짜리 아이를 혼자 안고 있었습니다..." data-ph-ko="예: 2017년 여름, 한 여성이 두바이 공항에서 나왔을 때 남편은 선발대로 먼저 가 있었고 세 살짜리 아이를 혼자 안고 있었습니다..." data-ph-en="In the summer of 2017, a woman came out of Dubai airport holding her three-year-old alone — her husband had gone ahead as an advance party..."></textarea></div></section>
+<section class="qs jump" id="ask2"><p class="qn" aria-hidden="true">2</p><div>
+<label class="qt" for="s_q2"><span class="ko">가장 막막했던 순간</span><span class="en">The Hardest Moment</span> <span class="rq"><span class="ko">필수</span><span class="en">Required</span></span></label>
+<p class="hint" id="s_q2_h"><span class="ko">그 사람에게 가장 힘들었던 구체적인 순간 하나를.<br>무엇이 없어서? 어떤 감정이었나요?</span><span class="en">One specific moment that was hardest for this person.<br>What was missing? What did they feel?</span></p>
+<textarea class="inp" id="s_q2" rows="4" required aria-describedby="s_q2_h" placeholder="예: 아이가 열이 40도였는데 어느 병원을 가야 하는지, 영어로 어떻게 말해야 하는지 아무것도 몰랐습니다..." data-ph-ko="예: 아이가 열이 40도였는데 어느 병원을 가야 하는지, 영어로 어떻게 말해야 하는지 아무것도 몰랐습니다..." data-ph-en="The child had a fever of 40°C and she had no idea which hospital to go to or how to explain it in English..."></textarea></div></section>
+<section class="qs jump" id="ask3"><p class="qn" aria-hidden="true">3</p><div>
+<label class="qt" for="s_q3"><span class="ko">연결의 순간</span><span class="en">The Encounter</span> <span class="rq"><span class="ko">필수</span><span class="en">Required</span></span></label>
+<p class="hint" id="s_q3_h"><span class="ko">어떻게 처음 연결이 시작되었나요?<br>누가 먼저 다가갔나요? 어떤 말 한마디가 마음을 열었나요?</span><span class="en">How did the first connection begin?<br>Who approached first? What single sentence opened the door?</span></p>
+<textarea class="inp" id="s_q3" rows="4" required aria-describedby="s_q3_h" placeholder="예: 교회 성도 한 분이 한국 마트에서 우연히 만나 무작정 병원까지 같이 운전해 주셨습니다. 아무것도 물어보지 않고..." data-ph-ko="예: 교회 성도 한 분이 한국 마트에서 우연히 만나 무작정 병원까지 같이 운전해 주셨습니다. 아무것도 물어보지 않고..." data-ph-en="A church member happened to meet her at the Korean market and simply drove her to the hospital — without asking anything..."></textarea></div></section>
+<section class="qs jump" id="ask4"><p class="qn" aria-hidden="true">4</p><div>
+<label class="qt" for="s_q4"><span class="ko">무엇이 달라졌나요</span><span class="en">What Changed</span> <span class="rq"><span class="ko">필수</span><span class="en">Required</span></span></label>
+<p class="hint" id="s_q4_h"><span class="ko">그 만남 이후 무엇이 변했나요? 작은 것도 괜찮습니다.</span><span class="en">What changed after that encounter? Small things count.</span></p>
+<textarea class="inp" id="s_q4" rows="4" required aria-describedby="s_q4_h" placeholder="예: 그 다음 주 처음으로 교회에 왔습니다. 아직 예배의 의미는 몰랐지만 그 분이 있어서 왔다고 했습니다..." data-ph-ko="예: 그 다음 주 처음으로 교회에 왔습니다. 아직 예배의 의미는 몰랐지만 그 분이 있어서 왔다고 했습니다..." data-ph-en="The following week she came to church for the first time. She said she didn't understand worship yet — but she came because that person was there..."></textarea></div></section>
+<section class="qs jump" id="ask5"><p class="qn" aria-hidden="true">5</p><div>
+<label class="qt" for="s_q5"><span class="ko">지금 그 이야기는 어디로 흘러가고 있나요</span><span class="en">Where Is the Story Now</span> <span class="rq"><span class="ko">필수</span><span class="en">Required</span></span></label>
+<p class="hint" id="s_q5_h"><span class="ko">지금 그 사람은 어떻게 살고 있나요?<br>교회를 다니나요? 다른 사람을 돕고 있나요?</span><span class="en">How is this person living now?<br>Are they attending church? Helping others?</span></p>
+<textarea class="inp" id="s_q5" rows="4" required aria-describedby="s_q5_h" placeholder="예: 지금은 두바이 한인교회 새신자 담당 간사로 섬기고 있습니다. 공항에서 처음 도착하는 한국 사람을 픽업하는 일을 자원해서 합니다..." data-ph-ko="예: 지금은 두바이 한인교회 새신자 담당 간사로 섬기고 있습니다. 공항에서 처음 도착하는 한국 사람을 픽업하는 일을 자원해서 합니다..." data-ph-en="She now serves as the new members coordinator at the Korean church in Dubai. She volunteers to pick up newly arrived Koreans at the airport..."></textarea></div></section>
+<section class="qs"><p class="qn" aria-hidden="true">+</p><div>
+<label class="qt" for="s_extra"><span class="ko">더 전하고 싶은 것 (선택)</span><span class="en">Anything Else (Optional)</span></label>
+<p class="hint" id="s_extra_h"><span class="ko">꼭 포함되었으면 하는 문장, 주의사항, 또는 이 이야기에서 가장 중요한 것.</span><span class="en">A sentence you want preserved, privacy notes, or what matters most in this story.</span></p>
+<textarea class="inp" id="s_extra" rows="3" aria-describedby="s_extra_h" placeholder="예: 이 분은 현재도 우리 교회 성도이니 특히 도시명도 바꿔주세요" data-ph-ko="예: 이 분은 현재도 우리 교회 성도이니 특히 도시명도 바꿔주세요" data-ph-en="Please change even the city name as this person is still in our congregation..."></textarea></div></section>
 
-<div style="max-width:660px;margin:0 auto;padding:36px 24px 0;">
+<div class="ag">
+<label class="ckr"><input type="checkbox" id="s_agree" required/><span><span class="ko">제출한 내용이 HebronGuide 이야기 스튜디오에 의해 재구성되는 것에 동의합니다. 이름, 장소 등 식별 정보는 변경되며, 출판 전 최종 확인 이메일이 발송됩니다.</span><span class="en">I agree that the submitted content may be dramatized by the HebronGuide Story Studio. Names and identifying details will be changed. A review email will be sent before publication.</span> <span class="rq"><span class="ko">필수</span><span class="en">Required</span></span></span></label>
+<label class="ckr"><input type="checkbox" id="s_ebook"/><span><span class="ko">당신의 그 밤을, 다른 이들의 밤과 함께 묶어 <strong>「환대 이야기집」</strong>이라는 한 권으로 엮어도 좋습니다.<br> 어느 도시에서 오늘도 잠 못 드는 누군가가 이 책의 한 페이지에서 당신을 만나, 이렇게 생각하기를 — “아, 나만 그런 밤을 지나온 게 아니었구나.”<span class="cr">저작권은 언제나 당신의 것이고, 팔지 않으며, 원치 않으시면 넣지 않습니다.</span></span><span class="en">Your night — bound together with others into one book, <strong>“Stories of Welcome.”</strong><br> So that someone lying awake tonight, in some city, might meet you on a single page and think — “So I wasn't the only one who lived through a night like that.”<span class="cr">The copyright is always yours; it is never sold, and never included against your wish.</span></span></span></label>
+<button type="submit" class="btn go"><span class="ko">이야기 제출하기</span><span class="en">Submit My Story</span></button>
+<p class="err" id="storyErr" role="alert" hidden></p>
+<p class="sn"><span class="ko">48시간 이내 HebronGuide팀이 연락드립니다. 당신의 이야기 하나가 전 세계 나그네에게 희망이 됩니다.</span><span class="en">Our team will contact you within 48 hours. Your one story becomes hope for immigrants arriving around the world.</span></p></div>
+</form>
 
-  <!-- 보호 안내 -->
-  <div class="protect-bar">
-    <div class="protect-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg></div>
-    <div class="protect-text ko">
-      <strong>이름과 세부 사항은 반드시 보호됩니다.</strong><br>
-      이름·장소는 변경하고, 감정·사건의 본질만 살립니다.
-      글을 올리기 전 편집팀이 감수한 후에 올립니다.
-    </div>
-    <div class="protect-text en">
-      <strong>Names and details are always protected.</strong><br>
-      We change names and locations, but preserve the emotional truth.
-      Our editorial team reviews before publishing.
-    </div>
-  </div>
-
-  <!-- 진행 과정 -->
-  <div class="how" style="padding-top:0;">
-    <div class="sec-title ko">이렇게 진행됩니다</div>
-    <div class="sec-title en">How It Works</div>
-    <div class="steps">
-      <div class="step">
-        <div class="step-num">1</div>
-        <div>
-          <div class="step-title ko">5개 질문에 답해주세요 (10분)</div>
-          <div class="step-title en">Answer 5 questions (10 min)</div>
-          <div class="step-desc ko">문장이 완벽하지 않아도 됩니다. 기억나는 대로면 충분합니다. 한국어·영어 모두 가능합니다.</div>
-          <div class="step-desc en">Perfect sentences are not required. Korean or English — write however is comfortable.</div>
-        </div>
-      </div>
-      <div class="step">
-        <div class="step-num">2</div>
-        <div>
-          <div class="step-title ko">HebronGuide팀이 K-드라마 5막으로 재구성 (48시간)</div>
-          <div class="step-title en">Our team dramatizes into 5-act structure (48 hrs)</div>
-          <div class="step-desc ko">이름·장소 변경, 감동 유지, 희망으로 마무리. 한/영 두 버전으로 완성합니다.</div>
-          <div class="step-desc en">Names and locations changed. Emotion preserved. Ends with hope. Both Korean and English versions.</div>
-        </div>
-      </div>
-      <div class="step">
-        <div class="step-num">3</div>
-        <div>
-          <div class="step-title ko">편집팀이 최종 확인합니다</div>
-          <div class="step-title en">Final editorial check</div>
-          <div class="step-desc ko">이 이야기의 사실성을 확인한 후 글을 올립니다.</div>
-          <div class="step-desc en">We verify the story's authenticity, then publish.</div>
-        </div>
-      </div>
-      <div class="step">
-        <div class="step-num">4</div>
-        <div>
-          <div class="step-title ko">해당 도시 HebronGuide에 게시됩니다</div>
-          <div class="step-title en">Published on that city's HebronGuide page</div>
-          <div class="step-desc ko">낯선 도시에 도착한 누군가가 이 이야기를 읽고 덜 외로워집니다. 카카오톡·SNS로 공유됩니다.</div>
-          <div class="step-desc en">Someone arriving alone in that city reads this story and feels less alone. Shared via KakaoTalk and social media.</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 5막 구조 -->
-  <div class="arc-box">
-    <div class="arc-title ko">K-드라마 5막 구조 — 모든 이야기에 적용</div>
-    <div class="arc-title en">5-Act K-Drama Structure — Applied to Every Story</div>
-    <div class="arc-list">
-      <div class="arc-row"><div class="arc-n">1막</div><div><div class="arc-name ko">도착 (Arrival)</div><div class="arc-name en">Arrival</div><div class="arc-hint ko">낯선 땅, 첫 순간 — 독자가 그 공간 안으로</div><div class="arc-hint en">Unfamiliar land, first moment — reader steps inside that scene</div></div></div>
-      <div class="arc-row"><div class="arc-n">2막</div><div><div class="arc-name ko">막막함 (The Wall)</div><div class="arc-name en">The Wall</div><div class="arc-hint ko">가장 힘든 순간 — "나도 그랬다"는 공감</div><div class="arc-hint en">Hardest moment — "I've been there too"</div></div></div>
-      <div class="arc-row"><div class="arc-n">3막</div><div><div class="arc-name ko">만남 (The Encounter)</div><div class="arc-name en">The Encounter</div><div class="arc-hint ko">예상치 못한 연결 — 짧지만 가장 강렬</div><div class="arc-hint en">Unexpected connection — brief but most powerful</div></div></div>
-      <div class="arc-row"><div class="arc-n">4막</div><div><div class="arc-name ko">변화 (The Turn)</div><div class="arc-name en">The Turn</div><div class="arc-hint ko">무언가 달라진 순간 — 작아도 된다</div><div class="arc-hint en">Something shifts — even small changes count</div></div></div>
-      <div class="arc-row"><div class="arc-n">5막</div><div><div class="arc-name ko">희망 (The Hope) <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 3l1.7 5.6L19 10l-5.3 1.4L12 17l-1.7-5.6L5 10l5.3-1.4z"/></svg> 필수</div><div class="arc-name en">The Hope <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 3l1.7 5.6L19 10l-5.3 1.4L12 17l-1.7-5.6L5 10l5.3-1.4z"/></svg> Required</div><div class="arc-hint ko">"당신도 그 사람이 될 수 있습니다" — 항상 희망으로</div><div class="arc-hint en">"You could be that person" — always ends with hope</div></div></div>
-    </div>
-  </div>
-
-  <!-- 샘플 -->
-  <div class="sample-card">
-    <div class="sample-lbl ko"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M5 4.5A2 2 0 0 1 7 3h11v15H7a2 2 0 0 0-2 2z"/><path d="M5 18.5A2 2 0 0 1 7 21h11"/></svg> 완성된 이야기 예시</div>
-    <div class="sample-lbl en"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M5 4.5A2 2 0 0 1 7 3h11v15H7a2 2 0 0 0-2 2z"/><path d="M5 18.5A2 2 0 0 1 7 21h11"/></svg> Example of a completed story</div>
-    <div class="sample-title ko">"반기는 사람이 없었습니다" — 시애틀</div>
-    <div class="sample-title en">"There Was No One to Welcome Me" — Seattle</div>
-    <div class="sample-desc ko">시애틀지구촌교회 김성수 목사님의 실제 칼럼을 바탕으로 재구성한 첫 번째 헤브론 이야기.</div>
-    <div class="sample-desc en">The first HebronGuide story, reconstructed from the real pastoral column of Rev. Kim Sung-su, Seattle.</div>
-    <a href="https://hebronguide.com/story-seattle-01.html" class="btn-sample">
-      <span class="ko">이야기 읽기 →</span>
-      <span class="en">Read the Story →</span>
-    </a>
-  </div>
-
-</div>
-
-<!-- FORM -->
-<div class="form-wrap">
-  <div class="sec-head ko"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9.5 5V4a2.5 2.5 0 0 1 5 0v1"/><path d="M9 4.5h6"/></svg> 이야기 제출 — 5개 질문</div>
-  <div class="sec-head en"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9.5 5V4a2.5 2.5 0 0 1 5 0v1"/><path d="M9 4.5h6"/></svg> Story Submission — 5 Questions</div>
-
-  <form id="storyForm" onsubmit="submitStory(event)">
-
-    <!-- 언어 선택 -->
-    <div class="q-block">
-      <div class="q-top">
-        <div class="q-num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 3l1.7 5.6L19 10l-5.3 1.4L12 17l-1.7-5.6L5 10l5.3-1.4z"/></svg></div>
-        <div>
-          <div class="q-title ko">작성 언어 선택</div>
-          <div class="q-title en">Preferred Writing Language</div>
-          <div class="q-hint ko">한국어·영어 어느 쪽이든 편한 언어로 작성해 주세요.</div>
-          <div class="q-hint en">Write in whichever language is more comfortable for you.</div>
-        </div>
-      </div>
-      <div class="lang-tabs">
-        <div class="ltab active" onclick="setWriteLang('ko',this)">한국어</div>
-        <div class="ltab" onclick="setWriteLang('en',this)">English</div>
-        <div class="ltab" onclick="setWriteLang('both',this)">
-          <span class="ko">둘 다</span><span class="en">Both</span>
-        </div>
-      </div>
-      <input type="hidden" id="s_writelang" value="ko">
-    </div>
-
-    <!-- 기본 정보 -->
-    <div class="q-block">
-      <div class="q-top">
-        <div class="q-num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 3l1.7 5.6L19 10l-5.3 1.4L12 17l-1.7-5.6L5 10l5.3-1.4z"/></svg></div>
-        <div>
-          <div class="q-title ko">기본 정보</div>
-          <div class="q-title en">Basic Information</div>
-        </div>
-      </div>
-      <div class="grid2">
-
-        <!-- 제출자 유형 -->
-        <div class="field full" style="grid-column:1/-1">
-          <label class="ko">나는 누구인가요? *</label>
-          <label class="en">Who are you? *</label>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px" id="role-group">
-            <label style="display:flex;align-items:center;gap:6px;background:var(--surface);border:1.5px solid var(--border2);border-radius:10px;padding:8px 14px;cursor:pointer;transition:.15s;font-size:.82rem;font-weight:600">
-              <input type="radio" name="s_role" value="pastor" style="accent-color:var(--gold)">
-              <span class="ko"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 2v5"/><path d="M9.5 4.5h5"/><path d="M6 22V11l6-4 6 4v11"/><path d="M10 22v-5h4v5"/></svg> 목사·사역자</span><span class="en"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 2v5"/><path d="M9.5 4.5h5"/><path d="M6 22V11l6-4 6 4v11"/><path d="M10 22v-5h4v5"/></svg> Pastor / Minister</span>
-            </label>
-            <label style="display:flex;align-items:center;gap:6px;background:var(--surface);border:1.5px solid var(--border2);border-radius:10px;padding:8px 14px;cursor:pointer;transition:.15s;font-size:.82rem;font-weight:600">
-              <input type="radio" name="s_role" value="layperson" style="accent-color:var(--gold)">
-              <span class="ko"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 3v7"/><path d="M9 6l3 4 3-4"/><path d="M7 21c0-4 2-7 5-7s5 3 5 7z"/></svg> 평신도·성도</span><span class="en"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 3v7"/><path d="M9 6l3 4 3-4"/><path d="M7 21c0-4 2-7 5-7s5 3 5 7z"/></svg> Layperson / Member</span>
-            </label>
-            <label style="display:flex;align-items:center;gap:6px;background:var(--surface);border:1.5px solid var(--border2);border-radius:10px;padding:8px 14px;cursor:pointer;transition:.15s;font-size:.82rem;font-weight:600">
-              <input type="radio" name="s_role" value="immigrant" style="accent-color:var(--gold)">
-              <span class="ko"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4 14l16-7-5 12-3-4-4 3z"/></svg> 이민자·유학생·주재원</span><span class="en"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4 14l16-7-5 12-3-4-4 3z"/></svg> Immigrant / Student / Expat</span>
-            </label>
-            <label style="display:flex;align-items:center;gap:6px;background:var(--surface);border:1.5px solid var(--border2);border-radius:10px;padding:8px 14px;cursor:pointer;transition:.15s;font-size:.82rem;font-weight:600">
-              <input type="radio" name="s_role" value="other" style="accent-color:var(--gold)">
-              <span class="ko"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5a13 13 0 0 1 0 17 13 13 0 0 1 0-17z"/></svg> 기타</span><span class="en"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5a13 13 0 0 1 0 17 13 13 0 0 1 0-17z"/></svg> Other</span>
-            </label>
-          </div>
-        </div>
-
-        <!-- 공개 범위 선택 -->
-        <div class="field full" style="grid-column:1/-1">
-          <label class="ko">이름 공개 방식 *</label>
-          <label class="en">How to display your name *</label>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">
-            <label style="display:flex;align-items:center;gap:6px;background:var(--surface);border:1.5px solid var(--border2);border-radius:10px;padding:8px 14px;cursor:pointer;font-size:.82rem;font-weight:600">
-              <input type="radio" name="s_privacy" value="anonymous" checked style="accent-color:var(--gold)">
-              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg> <span class="ko">완전 익명</span><span class="en">Anonymous</span></span>
-            </label>
-            <label style="display:flex;align-items:center;gap:6px;background:var(--surface);border:1.5px solid var(--border2);border-radius:10px;padding:8px 14px;cursor:pointer;font-size:.82rem;font-weight:600">
-              <input type="radio" name="s_privacy" value="pseudonym" style="accent-color:var(--gold)">
-              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> <span class="ko">가명 사용</span><span class="en">Use Pseudonym</span></span>
-            </label>
-            <label style="display:flex;align-items:center;gap:6px;background:var(--surface);border:1.5px solid var(--border2);border-radius:10px;padding:8px 14px;cursor:pointer;font-size:.82rem;font-weight:600">
-              <input type="radio" name="s_privacy" value="real" style="accent-color:var(--gold)">
-              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9.5 5V4a2.5 2.5 0 0 1 5 0v1"/><path d="M9 4.5h6"/></svg> <span class="ko">실명 공개</span><span class="en">Real Name</span></span>
-            </label>
-          </div>
-          <div style="font-size:.75rem;color:var(--muted);margin-top:8px" class="ko">기본값은 익명입니다. 어떤 선택이든 이야기의 가치는 동일합니다.</div>
-          <div style="font-size:.75rem;color:var(--muted);margin-top:8px" class="en">Default is anonymous. Every choice is equally valid.</div>
-        </div>
-
-        <div class="field">
-          <label ko class="ko">연락용 이름 (내부용만)</label>
-          <label class="en">Contact Name (internal only)</label>
-          <input type="text" id="s_name" placeholder="독자에게 공개되지 않습니다 / Not shown publicly" autocomplete="name">
-        </div>
-        <div class="field">
-          <label class="ko">이메일 * (결과 확인용)</label>
-          <label class="en">Email * (for review)</label>
-          <input type="email" id="s_email" placeholder="you@email.com" required autocomplete="email">
-        </div>
-        <div class="field">
-          <label class="ko">소속 교회 <span style="font-weight:400;color:var(--muted);font-size:.75rem">(선택)</span></label>
-          <label class="en">Church <span style="font-weight:400;color:var(--muted);font-size:.75rem">(optional)</span></label>
-          <input type="text" id="s_church" placeholder="○○ Church / 교회">
-        </div>
-        <div class="field">
-          <label class="ko">이야기 속 도시 *</label>
-          <label class="en">City of the Story *</label>
-          <select class="sel" id="s_city" required>
-            <option value="" class="ko">── 도시 선택 ──</option>
-            <option value="" class="en">── Select a city ──</option>
-            <optgroup label=" 미국 서부 US West">
-              <option>시애틀 Seattle, WA</option>
-              <option>페더럴웨이 Federal Way, WA</option>
-              <option>로스앤젤레스 Los Angeles, CA</option>
-              <option>인랜드 엠파이어 Inland Empire, CA</option>
-              <option>페어필드 Fairfield, CA</option>
-              <option>샌프란시스코 San Francisco, CA</option>
-              <option>오렌지카운티 Orange County, CA</option>
-              <option>샌디에고 San Diego, CA</option>
-              <option>포틀랜드 Portland, OR</option>
-              <option>라스베이거스 Las Vegas, NV</option>
-              <option>피닉스 Phoenix, AZ</option>
-              <option>덴버 Denver, CO</option>
-              <option>호놀룰루 Honolulu, HI</option>
-              <option>앵커리지 Anchorage, AK</option>
-            </optgroup>
-            <optgroup label=" 미국 중·남부 US South &amp; Midwest">
-              <option>달라스 Dallas, TX</option>
-              <option>휴스턴 Houston, TX</option>
-              <option>오스틴 Austin, TX</option>
-              <option>뉴올리언스 New Orleans, LA</option>
-              <option>탬파 Tampa, FL</option>
-              <option>웨인즈빌 Waynesville, NC</option>
-              <option>시카고 Chicago, IL</option>
-              <option>애틀랜타 Atlanta, GA</option>
-              <option>마이애미 Miami, FL</option>
-              <option>내쉬빌 Nashville, TN</option>
-              <option>멤피스 Memphis, TN</option>
-              <option>헌츠빌 Huntsville, AL</option>
-              <option>샬럿 Charlotte, NC</option>
-              <option>롤리 Raleigh, NC</option>
-              <option>콜럼버스 Columbus, OH</option>
-              <option>미니애폴리스 Minneapolis, MN</option>
-              <option>캔자스시티 Kansas City, MO</option>
-              <option>루이빌 Louisville, KY</option>
-              <option>올랜도 Orlando, FL</option>
-              <option>투손 Tucson, AZ</option>
-              <option>페이엣빌 Fayetteville, NC</option>
-              <option>킬린 Killeen, TX</option>
-            </optgroup>
-            <optgroup label=" 미국 동부 US East">
-              <option>뉴욕 New York, NY</option>
-              <option>뉴저지 New Jersey, NJ</option>
-              <option>워싱턴 DC Washington DC</option>
-              <option>버지니아 Virginia, VA</option>
-              <option>보스턴 Boston, MA</option>
-              <option>필라델피아 Philadelphia, PA</option>
-              <option>메릴랜드 Maryland, MD</option>
-            </optgroup>
-            <optgroup label=" 캐나다 Canada">
-              <option>토론토 Toronto, ON</option>
-              <option>밴쿠버 Vancouver, BC</option>
-              <option>프린스조지 Prince George, BC</option>
-              <option>캘거리 Calgary, AB</option>
-              <option>에드먼턴 Edmonton, AB</option>
-              <option>오타와 Ottawa, ON</option>
-              <option>위니펙 Winnipeg, MB</option>
-            </optgroup>
-            <optgroup label=" 중남미 Latin America">
-              <option>멕시코시티 Mexico City</option>
-              <option>과달라하라 Guadalajara</option>
-              <option>몬테레이 Monterrey</option>
-              <option>상파울루 São Paulo, Brazil</option>
-              <option>보고타 Bogotá, Colombia</option>
-            </optgroup>
-            <optgroup label=" 유럽 Europe">
-              <option>런던 London, UK</option>
-              <option>파리 Paris, France</option>
-              <option>베를린 Berlin, Germany</option>
-              <option>프랑크푸르트 Frankfurt, Germany</option>
-            </optgroup>
-            <optgroup label=" 오세아니아 Oceania">
-              <option>시드니 Sydney, Australia</option>
-              <option>멜버른 Melbourne, Australia</option>
-              <option>브리즈번 Brisbane, Australia</option>
-              <option>퍼스 Perth, Australia</option>
-              <option>오클랜드 Auckland, NZ</option>
-            </optgroup>
-            <optgroup label=" 일본 Japan">
-              <option>도쿄 Tokyo</option>
-              <option>오사카 Osaka</option>
-            </optgroup>
-            <optgroup label=" 한국 Korea">
-              <option>서울 Seoul</option>
-              <option>부산 Busan</option>
-              <option>인천 Incheon</option>
-              <option>대구 Daegu</option>
-              <option>광주 Gwangju</option>
-              <option>대전 Daejeon</option>
-              <option>제주 Jeju</option>
-              <option>안산 Ansan</option>
-              <option>창원 Changwon</option>
-              <option>천안·아산 Cheonan·Asan</option>
-              <option>분당 Bundang</option>
-            </optgroup>
-            <optgroup label=" 동남아·중동 SE Asia &amp; Middle East">
-              <option>싱가포르 Singapore</option>
-              <option>방콕 Bangkok, Thailand</option>
-              <option>호치민 Ho Chi Minh City, Vietnam</option>
-              <option>두바이 Dubai, UAE</option>
-            </optgroup>
-            <optgroup label="기타 Other">
-              <option>목록에 없는 도시 (아래에 직접 기재)</option>
-            </optgroup>
-          </select>
-        </div>
-        <div class="field">
-          <label class="ko">시기 (대략)</label>
-          <label class="en">Approximate Time Period</label>
-          <input type="text" id="s_when" placeholder="예: 2019년경 / around 2019...">
-        </div>
-        <div class="field full">
-          <label class="ko">이야기 속 인물 유형 *</label>
-          <label class="en">Type of Person in the Story *</label>
-          <select class="sel" id="s_type" required>
-            <option value="">
-              <span class="ko">선택해주세요</span>
-              <span class="en">Select</span>
-            </option>
-            <option>새로 도착한 이민자 / Newly arrived immigrant</option>
-            <option>유학생 / International student</option>
-            <option>주재원 가정 / Corporate expat family</option>
-            <option>역이민 (한국 귀환) / Return migration to Korea</option>
-            <option>비신자 이웃 / Non-believing neighbor</option>
-            <option>2세 한인 / Second-generation Korean</option>
-            <option>다른 민족 이민자 / Non-Korean immigrant</option>
-            <option>난민·망명 신청자 / Refugee / Asylum seeker</option>
-            <option>기타 / Other</option>
-          </select>
-        </div>
-      </div>
-    </div>
-
-    <!-- Q1 -->
-    <div class="q-block">
-      <div class="q-top">
-        <div class="q-num">1</div>
-        <div>
-          <div class="q-title ko">도착의 장면</div>
-          <div class="q-title en">The Arrival Scene</div>
-          <div class="q-hint ko">그 사람이 처음 그 도시에 왔을 때의 구체적인 상황은?<br>언제? 혼자였나요, 가족과 함께였나요? 어떤 표정이었나요?</div>
-          <div class="q-hint en">What was the specific situation when this person first arrived in that city?<br>When? Alone or with family? What did their face look like?</div>
-        </div>
-      </div>
-      <textarea id="s_q1" rows="4" required
-        placeholder="예: 2017년 여름, 한 여성이 두바이 공항에서 나왔을 때 남편은 선발대로 먼저 가 있었고 세 살짜리 아이를 혼자 안고 있었습니다...
-Ex: In the summer of 2017, a woman came out of Dubai airport holding her three-year-old alone — her husband had gone ahead as an advance party..."></textarea>
-    </div>
-
-    <!-- Q2 -->
-    <div class="q-block">
-      <div class="q-top">
-        <div class="q-num">2</div>
-        <div>
-          <div class="q-title ko">가장 막막했던 순간</div>
-          <div class="q-title en">The Hardest Moment</div>
-          <div class="q-hint ko">그 사람에게 가장 힘들었던 구체적인 순간 하나를.<br>무엇이 없어서? 어떤 감정이었나요?</div>
-          <div class="q-hint en">One specific moment that was hardest for this person.<br>What was missing? What did they feel?</div>
-        </div>
-      </div>
-      <textarea id="s_q2" rows="4" required
-        placeholder="예: 아이가 열이 40도였는데 어느 병원을 가야 하는지, 영어로 어떻게 말해야 하는지 아무것도 몰랐습니다...
-Ex: The child had a fever of 40°C and she had no idea which hospital to go to or how to explain it in English..."></textarea>
-    </div>
-
-    <!-- Q3 -->
-    <div class="q-block">
-      <div class="q-top">
-        <div class="q-num">3</div>
-        <div>
-          <div class="q-title ko">연결의 순간</div>
-          <div class="q-title en">The Encounter</div>
-          <div class="q-hint ko">어떻게 처음 연결이 시작되었나요?<br>누가 먼저 다가갔나요? 어떤 말 한마디가 마음을 열었나요?</div>
-          <div class="q-hint en">How did the first connection begin?<br>Who approached first? What single sentence opened the door?</div>
-        </div>
-      </div>
-      <textarea id="s_q3" rows="4" required
-        placeholder="예: 교회 성도 한 분이 한국 마트에서 우연히 만나 무작정 병원까지 같이 운전해 주셨습니다. 아무것도 물어보지 않고...
-Ex: A church member happened to meet her at the Korean market and simply drove her to the hospital — without asking anything..."></textarea>
-    </div>
-
-    <!-- Q4 -->
-    <div class="q-block">
-      <div class="q-top">
-        <div class="q-num">4</div>
-        <div>
-          <div class="q-title ko">무엇이 달라졌나요</div>
-          <div class="q-title en">What Changed</div>
-          <div class="q-hint ko">그 만남 이후 무엇이 변했나요? 작은 것도 괜찮습니다.</div>
-          <div class="q-hint en">What changed after that encounter? Small things count.</div>
-        </div>
-      </div>
-      <textarea id="s_q4" rows="4" required
-        placeholder="예: 그 다음 주 처음으로 교회에 왔습니다. 아직 예배의 의미는 몰랐지만 그 분이 있어서 왔다고 했습니다...
-Ex: The following week she came to church for the first time. She said she didn't understand worship yet — but she came because that person was there..."></textarea>
-    </div>
-
-    <!-- Q5 -->
-    <div class="q-block">
-      <div class="q-top">
-        <div class="q-num">5</div>
-        <div>
-          <div class="q-title ko">지금 그 이야기는 어디로 흘러가고 있나요</div>
-          <div class="q-title en">Where Is the Story Now</div>
-          <div class="q-hint ko">지금 그 사람은 어떻게 살고 있나요?<br>교회를 다니나요? 다른 사람을 돕고 있나요?</div>
-          <div class="q-hint en">How is this person living now?<br>Are they attending church? Helping others?</div>
-        </div>
-      </div>
-      <textarea id="s_q5" rows="4" required
-        placeholder="예: 지금은 두바이 한인교회 새신자 담당 간사로 섬기고 있습니다. 공항에서 처음 도착하는 한국 사람을 픽업하는 일을 자원해서 합니다...
-Ex: She now serves as the new members coordinator at the Korean church in Dubai. She volunteers to pick up newly arrived Koreans at the airport..."></textarea>
-    </div>
-
-    <!-- 추가 -->
-    <div class="q-block">
-      <div class="q-top">
-        <div class="q-num">+</div>
-        <div>
-          <div class="q-title ko">더 전하고 싶은 것 (선택)</div>
-          <div class="q-title en">Anything Else (Optional)</div>
-          <div class="q-hint ko">꼭 포함되었으면 하는 문장, 주의사항, 또는 이 이야기에서 가장 중요한 것.</div>
-          <div class="q-hint en">A sentence you want preserved, privacy notes, or what matters most in this story.</div>
-        </div>
-      </div>
-      <textarea id="s_extra" rows="3"
-        placeholder="예: 이 분은 현재도 우리 교회 성도이니 특히 도시명도 바꿔주세요 / Please change even the city name as this person is still in our congregation..."></textarea>
-    </div>
-
-    <!-- 동의 -->
-    <div class="agree-box">
-      <label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer;">
-        <input type="checkbox" id="s_agree" required style="width:18px;height:18px;margin-top:3px;flex-shrink:0;accent-color:var(--gold);">
-        <span style="font-size:.82rem;color:var(--muted);line-height:1.85;">
-          <span class="ko">제출한 내용이 HebronGuide 이야기 스튜디오에 의해 재구성되는 것에 동의합니다.
-          이름·장소 등 식별 정보는 변경되며, 출판 전 최종 확인 이메일이 발송됩니다.</span>
-          <span class="en">I agree that the submitted content may be dramatized by the HebronGuide Story Studio.
-          Names and identifying details will be changed. A review email will be sent before publication.</span>
-        </span>
-      </label>
-    </div>
-
-    <!-- 선집(eBook) 수록 동의 — 따뜻한 초대, 선택 -->
-    <div class="agree-box" style="background:linear-gradient(160deg,rgba(201,162,39,.08),rgba(0,0,0,0));border-color:#C9A227">
-      <label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer;">
-        <input type="checkbox" id="s_ebook" style="width:18px;height:18px;margin-top:3px;flex-shrink:0;accent-color:var(--gold);">
-        <span style="font-size:.85rem;color:rgba(236,253,245,.82);line-height:1.95;">
-          <span class="ko">당신의 그 밤을, 다른 이들의 밤과 함께 묶어 <strong style="color:rgba(232,212,139,.95)">「환대 이야기집」</strong>이라는 한 권으로 엮어도 좋습니다.<br>
-          어느 도시에서 오늘도 잠 못 드는 누군가가 이 책의 한 페이지에서 당신을 만나, 이렇게 생각하기를 — “아, 나만 그런 밤을 지나온 게 아니었구나.”<br>
-          <span style="color:var(--muted);font-size:.78rem">저작권은 언제나 당신의 것이고, 팔지 않으며, 원치 않으시면 넣지 않습니다.</span></span>
-          <span class="en">Your night — bound together with others into one book, <strong style="color:rgba(232,212,139,.95)">“Stories of Welcome.”</strong><br>
-          So that someone lying awake tonight, in some city, might meet you on a single page and think — “So I wasn't the only one who lived through a night like that.”<br>
-          <span style="color:var(--muted);font-size:.78rem">The copyright is always yours; it is never sold, and never included against your wish.</span></span>
-        </span>
-      </label>
-    </div>
-
-    <div class="submit-area">
-      <button type="submit" class="btn-submit">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 3l1.7 5.6L19 10l-5.3 1.4L12 17l-1.7-5.6L5 10l5.3-1.4z"/></svg> <span class="ko">이야기 제출하기</span><span class="en">Submit My Story</span>
-      </button>
-      <p class="submit-note ko">
-        48시간 이내 HebronGuide팀이 연락드립니다.<br>
-        당신의 이야기 하나가 전 세계 나그네에게 희망이 됩니다.
-      </p>
-      <p class="submit-note en">
-        Our team will contact you within 48 hours.<br>
-        Your one story becomes hope for immigrants arriving around the world.
-      </p>
-    </div>
-
-  </form>
-
-  <!-- 감사 -->
-  <div id="thankYou" class="thanks">
-    <div class="thanks-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 3v7"/><path d="M9 6l3 4 3-4"/><path d="M7 21c0-4 2-7 5-7s5 3 5 7z"/></svg></div>
-    <div class="thanks-title ko">이야기를 나눠주셔서 감사합니다.</div>
-    <div class="thanks-title en">Thank you for sharing your story.</div>
-    <div class="thanks-desc ko">
-      48시간 이내에 재구성된 이야기 초안을 이메일로 보내드립니다.<br>
-      확인하신 후 출판됩니다.<br><br>
-      당신의 이야기 하나가<br>
-      낯선 도시에 혼자 도착한 누군가의 손을 잡아줄 것입니다.
-    </div>
-    <div class="thanks-desc en">
-      We'll send you a draft of the dramatized story within 48 hours.<br>
-      It will be published only after your review and approval.<br><br>
-      Your story will reach out and hold the hand<br>
-      of someone arriving alone in an unfamiliar city.
-    </div>
-    <div class="thanks-stamp">HebronGuide · Global Hospitality Platform</div>
-  </div>
-
-</div>
-
-<footer>
-  <div>HebronGuide Story Studio · © 2026 HebronGuide · <span class="ko">전 세계 <span class="hg-city-count">81</span>개+ 도시</span><span class="en"><span class="hg-city-count-plus">81+</span> Cities Worldwide</span></div>
-  <div style="margin-top:5px;opacity:.85;">hebronplatform@gmail.com · hebronguide.com</div>
-</footer>
-
-<!-- 도시 수 단일 진실 공급원 — .hg-city-count / .hg-city-count-plus 자동 갱신 -->
+<div id="thankYou" class="ok" tabindex="-1" role="status"><h2 class="h2"><span class="ko">이야기를 나눠주셔서 감사합니다.</span><span class="en">Thank you for sharing your story.</span></h2>
+<p class="ko">48시간 이내에 재구성된 이야기 초안을 이메일로 보내드립니다. 확인하신 후 출판됩니다.</p><p class="ko">당신의 이야기 하나가 낯선 도시에 혼자 도착한 누군가의 손을 잡아줄 것입니다.</p>
+<p class="en">We'll send you a draft of the dramatized story within 48 hours. It will be published only after your review and approval.</p><p class="en">Your story will reach out and hold the hand of someone arriving alone in an unfamiliar city.</p></div>
+</div></section>
+<div class="in sec"><p class="sm">HebronGuide Story Studio. <span class="ko">전 세계 <span class="hg-city-count">81</span>개+ 도시</span><span class="en"><span class="hg-city-count-plus">81+</span> Cities Worldwide</span>. <a class="ln" href="mailto:hebronplatform@gmail.com">hebronplatform@gmail.com</a></p></div>
+</main>
+<!-- ft -->
+<footer class="ft"><div class="in">
+<div class="ft-b"><p class="ft-l"><span class="ko">어디에 도착하든, 첫 밤이 혼자가 아니도록.</span><span class="en">Wherever you land, so the first night isn’t spent alone.</span></p>
+<p class="ft-k"><a class="tl" href="mailto:Hebronplatform@gmail.com">Hebronplatform@gmail.com</a><a class="tl" href="/privacy.html"><span class="ko">개인정보</span><span class="en">Privacy</span></a><a class="tl" href="/terms.html"><span class="ko">이용약관</span><span class="en">Terms</span></a></p>
+<p class="sm">© 2026 HebronGuide™ Hebron Platform LLC, <span class="ko">무단 전재와 복제 금지</span><span class="en">All rights reserved</span></p></div>
+</div></footer>
+<!-- /ft -->
+<script src="/jogakbo.js"></script>
+<!-- 도시 수는 이 파일 한 곳에서만 정한다: .hg-city-count, .hg-city-count-plus -->
 <script src="/js/hg-config.js"></script>
-
 <script>
 /* 지역별 도시 수 — 도시 선택 목록(optgroup)에서 직접 세어 표시.
    목록에 도시를 추가하면 칩 숫자가 자동으로 따라온다(수동 동기화 불필요). */
@@ -842,27 +421,15 @@ Ex: She now serves as the new members coordinator at the Korean church in Dubai.
   var html = '';
   if (us) html += '<span class="city-pill-sm">미국 ' + us + '개 도시</span>';
   for (var j = 0; j < out.length; j++) {
-    html += '<span class="city-pill-sm">' + out[j].ko + ' ' + out[j].n + '개</span>';
+    html += '<span class="city-pill-sm">' + out[j].ko.replace('·', ', ') + ' ' + out[j].n + '개</span>';
   }
   if (html) box.innerHTML = html;
 })();
 
-/* 언어 전환 */
-function toggleLang(){
-  var html=document.documentElement,btn=document.getElementById('lang-btn');
-  if(html.lang==='ko'){html.lang='en';btn.textContent='한국어';}
-  else{html.lang='ko';btn.textContent='EN';}
-  localStorage.setItem('hg_lang',html.lang);
-}
-(function(){
-  var s=localStorage.getItem('hg_lang');
-  if(s==='en'){document.documentElement.lang='en';var b=document.getElementById('lang-btn');if(b)b.textContent='한국어';}
-})();
-
 /* 작성 언어 탭 */
 function setWriteLang(lang,el){
-  document.querySelectorAll('.ltab').forEach(function(t){t.classList.remove('active');});
-  el.classList.add('active');
+  document.querySelectorAll('.ltab').forEach(function(t){t.classList.remove('on');t.setAttribute('aria-pressed','false');});
+  el.classList.add('on');el.setAttribute('aria-pressed','true');
   document.getElementById('s_writelang').value=lang;
 }
 
@@ -904,15 +471,20 @@ function submitStory(e){
   var subject = '[HebronGuide Story] ' + city + ' — ' + (name || '익명');
 
   var btn = document.querySelector('#storyForm [type="submit"]');
-  var btnLabel = btn ? btn.textContent : '';
-  if (btn) { btn.disabled = true; btn.textContent = '보내는 중…'; }
+  var btnLabel = btn ? btn.innerHTML : '';
+  var err = document.getElementById('storyErr');
+  var en = document.documentElement.lang === 'en';
+  function fail(t){ err.textContent = t; err.hidden = false; reset(); }
+  err.hidden = true;
+  if (btn) { btn.disabled = true; btn.textContent = en ? 'Sending…' : '보내는 중…'; }
 
-  function reset(){ if (btn) { btn.disabled = false; btn.textContent = btnLabel; } }
+  function reset(){ if (btn) { btn.disabled = false; btn.innerHTML = btnLabel; } }
   function showThanks(){
     document.getElementById('storyForm').style.display='none';
     var t=document.getElementById('thankYou');
     t.style.display='block';
-    t.scrollIntoView({behavior:'smooth'});
+    t.scrollIntoView({block:'center'});
+    t.focus({preventScroll:true});
   }
 
   // mailto → /api/submit-story (AI 게이트 + Supabase 저장 + 관리자 이메일).
@@ -933,30 +505,12 @@ function submitStory(e){
   })
   .then(function(r){ return r.json().catch(function(){ return {}; }); })
   .then(function(d){
-    if (d && d.rejected) { alert(d.message || '이 내용은 지금 게시하기 어렵습니다.'); reset(); return; }
+    if (d && d.rejected) { fail(d.message || (en ? 'We cannot publish this right now.' : '이 내용은 지금 게시하기 어렵습니다.')); return; }
     if (d && (d.ok || d.saved)) { showThanks(); }
-    else { alert((d && d.error) || '제출에 문제가 있었습니다. 잠시 후 다시 시도해 주세요.'); reset(); }
+    else { fail((d && d.error) || (en ? 'Something went wrong. Please try again in a moment.' : '제출에 문제가 있었습니다. 잠시 후 다시 시도해 주세요.')); }
   })
-  .catch(function(){ alert('네트워크 오류입니다. 잠시 후 다시 시도해 주세요.'); reset(); });
+  .catch(function(){ fail(en ? 'Network error. Please try again in a moment.' : '네트워크 오류입니다. 잠시 후 다시 시도해 주세요.'); });
 }
-
-/* 히어로 장면 미세 패럴랙스 — 스크롤·포인터에 빛이 살짝 따라 움직인다 (모션 최소화 존중) */
-(function(){
-  var hero=document.querySelector('.hero'), scene=document.querySelector('.hero .scene');
-  if(!hero||!scene) return;
-  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  var px=0,py=0,sy=0,raf=0;
-  function apply(){ raf=0; scene.style.transform='translate3d('+px.toFixed(1)+'px,'+(py+sy).toFixed(1)+'px,0)'; }
-  function schedule(){ if(!raf) raf=requestAnimationFrame(apply); }
-  hero.addEventListener('pointermove',function(e){
-    var r=hero.getBoundingClientRect();
-    px=((e.clientX-r.left)/r.width-0.5)*10;
-    py=((e.clientY-r.top)/r.height-0.5)*8;
-    schedule();
-  });
-  hero.addEventListener('pointerleave',function(){ px=0; py=0; schedule(); });
-  window.addEventListener('scroll',function(){ sy=Math.min(window.scrollY,420)*0.032; schedule(); },{passive:true});
-})();
 </script>
 </body>
 </html>

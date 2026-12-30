@@ -1,6 +1,22 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>
+/* 언어 결정 — 고른 것 > 윈도우·브라우저 언어 > 영어. 우선 두 언어만.
+   검색 로봇은 늘 바탕 언어(한국어)로 — 로봇 브라우저는 영어라 영어 제목이 검색에 뜨는 것을 막는다 (목사님 2026-11-08 「한국어를 첫째로」 · 웹 노출 정본 2-A). 보여 주는 글은 사람과 같다. */
+(function(){
+  var bot=/bot|crawl|spider|slurp|yeti|daum|bingpreview|facebookexternalhit|embedly|headless|lighthouse/i.test(navigator.userAgent||'')||navigator.webdriver===true;
+  if(bot){ document.documentElement.lang='ko'; return; }
+  var lang=null;
+  try{ var s=localStorage.getItem('hg_lang'); if(s==='ko'||s==='en') lang=s; }catch(e){}
+  if(!lang){
+    var p=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];
+    lang='en';
+    for(var i=0;i<p.length;i++){ if(String(p[i]||'').toLowerCase().indexOf('ko')===0){ lang='ko'; break; } }
+  }
+  document.documentElement.lang=lang;
+})();
+</script>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>무료 등재 신청 — HebronGuide</title>
@@ -9,222 +25,138 @@
 <meta property="og:description" content="등재는 무료입니다 · HebronGuide는 광고를 받지 않습니다"/>
 <meta property="og:locale" content="ko_KR"/>
 <meta property="og:locale:alternate" content="en_US"/>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap" rel="stylesheet"/>
+<meta name="theme-color" content="#FFFFFF"/>
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"/>
+<link rel="stylesheet" href="/jogakbo.css"/>
 <style>
-  :root{
-    --bg:#0d1117;--bg2:#161b26;--bg3:#1F2733;
-    --line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.18);
-    --text:#ECFDF5;--muted:rgba(236,253,245,.62);--muted2:rgba(236,253,245,.6);
-    --origin:#2E7D5B;--spectrum-01:#F4B59A;--spectrum-02:#D9A054;--spectrum-04:#4A6B8C;
-    --gold:#D9A054;--gold2:#F4B59A;--mint:#6EE7B7;
-    /* 글자·단추용 밝은 짝 (2026-11-03): 어두운 바탕에서 #2E7D5B 3.4 · #4A6B8C 3.1 → 6.6 · 6.5 */
-    --origin-text:#4FB286;--blue-text:#7FA3C7;
-  }
-  *{box-sizing:border-box;margin:0;padding:0;}
-  body{font-family:'Pretendard Variable',-apple-system,sans-serif;background:var(--bg);color:var(--text);
-       line-height:1.75;padding-bottom:70px;word-break:keep-all;}
-  .serif{font-family:'Pretendard Variable', Pretendard, Geist, -apple-system, sans-serif;letter-spacing:-.3px;}
-  .wrap{max-width:620px;margin:0 auto;padding:0 20px;}
-
-  .top{border-bottom:1px solid var(--line);}
-  .top a{display:inline-flex;align-items:center;gap:8px;color:var(--muted);text-decoration:none;
-         font-size:.88rem;padding:15px 20px;min-height:44px;}
-  .top a:hover{color:var(--gold2);}
-
-  header{padding:50px 0 24px;text-align:center;}
-  h1{font-size:clamp(1.6rem,5vw,2.1rem);font-weight:500;line-height:1.35;}
-  h1 em{font-style:normal;font-weight:500;
-        background:linear-gradient(135deg, var(--origin), var(--gold));
-        -webkit-background-clip:text;background-clip:text;color:transparent;}
-  .sub{color:var(--muted);font-weight:300;margin-top:12px;font-size:.97rem;max-width:480px;margin-left:auto;margin-right:auto;}
-
-  /* ────── 두 큰 선택 카드 (핵심 UX) ────── */
-  .choice-head{margin:30px 0 14px;text-align:center;}
-  .choice-head .label{display:inline-block;font-size:.78rem;letter-spacing:3px;color:var(--muted2);
-                      padding:5px 14px;border:1px solid var(--line);border-radius:999px;}
-  .choice-head h2{font-size:1.3rem;font-weight:400;margin-top:14px;letter-spacing:-.5px;}
-  .choice-head p{color:var(--muted);font-size:.9rem;margin-top:6px;}
-
-  .choices{display:grid;gap:14px;margin:18px 0 28px;}
-  .choice{position:relative;background:var(--bg2);border:1.5px solid var(--line);border-radius:18px;
-          padding:22px 22px 20px;cursor:pointer;transition:all .2s ease;overflow:hidden;}
-  .choice::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent);}
-  .choice:hover{border-color:var(--line2);transform:translateY(-1px);}
-  .choice.active{border-color:var(--accent);background:color-mix(in srgb, var(--accent) 8%, var(--bg2));}
-  .choice .check{position:absolute;top:16px;right:16px;width:22px;height:22px;border:2px solid var(--line2);
-                 border-radius:50%;transition:all .2s;}
-  .choice.active .check{border-color:var(--accent);background:var(--accent);
-                        box-shadow:inset 0 0 0 3px var(--bg2);}
-  .choice .tag{display:inline-block;font-size:.78rem;letter-spacing:1.5px;color:var(--accent-text,var(--accent));
-               padding:3px 10px;border:1px solid color-mix(in srgb, var(--accent) 40%, transparent);
-               border-radius:99px;margin-bottom:10px;}
-  .choice h3{font-size:1.1rem;font-weight:500;margin-bottom:4px;color:var(--text);}
-  .choice .price{color:var(--accent-text,var(--accent));font-weight:600;font-size:1.08rem;margin-left:6px;}
-  .choice p{color:var(--muted);font-size:.9rem;line-height:1.65;margin-top:8px;}
-  .choice ul{list-style:none;margin-top:10px;}
-  .choice li{color:var(--muted);font-size:.84rem;line-height:1.7;padding-left:16px;position:relative;}
-  .choice li::before{content:'·';position:absolute;left:4px;color:var(--accent);}
-
-  .choice[data-type="list"]  {--accent:var(--origin);--accent-text:var(--origin-text);}
-  .choice[data-type="ad"]    {--accent:var(--gold);}
-  .choice[data-type="ask"]   {--accent:var(--spectrum-04);--accent-text:var(--blue-text);}
-  .choice:focus-visible,.outside:focus-visible,.go:focus-visible,.top a:focus-visible,.foot a:focus-visible{outline:3px solid var(--gold2);outline-offset:2px;}
-
-  /* ────── 양식 ────── */
-  .card{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:24px 22px;margin:16px 0;}
-  .card .section-h{font-size:.78rem;letter-spacing:2.5px;color:var(--muted2);margin-bottom:14px;}
-
-  label{display:block;font-size:.88rem;color:var(--muted);margin:16px 0 7px;font-weight:300;}
-  input,select,textarea{width:100%;background:#0b0f16;border:1px solid var(--line);border-radius:12px;
-        padding:13px 15px;color:var(--text);font-family:inherit;font-size:1rem;}
-  textarea{min-height:88px;resize:vertical;}
-  input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:transparent;}
-
-  .go{width:100%;background:var(--mode-color, var(--gold));color:#0d1117;border:0;border-radius:99px;
-      padding:15px;font-family:inherit;font-size:1.02rem;font-weight:700;cursor:pointer;margin-top:22px;min-height:48px;
-      transition:background .2s;}
-  .go:disabled{background:var(--line2);color:var(--muted2);cursor:not-allowed;}
-  .err{color:#FCA5A5;font-size:.88rem;margin-top:12px;line-height:1.7;}
-  .hide{display:none !important;}
-
-  .note{border-top:1px dashed var(--line);margin-top:20px;padding-top:16px;
-        color:var(--muted);font-size:.86rem;font-weight:300;line-height:1.9;}
-  .note b{color:var(--mint);font-weight:500;}
-
-  /* 광고 선택 시에만 보이는 결제 안내 */
-  .pay-info{background:color-mix(in srgb, var(--gold) 10%, var(--bg3));
-            border:1px solid color-mix(in srgb, var(--gold) 25%, transparent);
-            border-radius:14px;padding:18px 20px;margin:20px 0 0;}
-  .pay-info h4{color:var(--gold2);font-size:.95rem;font-weight:500;margin-bottom:8px;}
-  .pay-info ul{margin:10px 0 4px 18px;line-height:1.75;color:var(--muted);font-size:.88rem;}
-  .pay-info ul li{margin-bottom:3px;}
-  .pay-info ul li b{color:var(--text);font-weight:500;}
-  .pay-info .fine{color:var(--muted2);font-size:.84rem;margin-top:10px;line-height:1.7;}
-
-  .done{text-align:center;padding:26px 0;}
-  .mark{width:56px;height:56px;border-radius:50%;background:rgba(110,231,183,.12);
-        border:1px solid rgba(110,231,183,.4);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;}
-  .foot{color:var(--muted2);font-size:.82rem;text-align:center;margin-top:22px;line-height:1.9;font-weight:300;}
-  .foot a{color:var(--muted);display:inline-flex;align-items:center;min-height:44px;padding:0 6px;}
-
-  /* 하단 추가 안내 — 홈페이지 제작 외부 링크 */
-  .outside{margin-top:18px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;
-           padding:18px 20px;display:flex;align-items:center;justify-content:space-between;
-           text-decoration:none;color:inherit;gap:14px;}
-  .outside:hover{border-color:var(--line2);}
-  .outside .l b{display:block;font-size:.98rem;font-weight:500;}
-  .outside .l small{color:var(--muted);font-size:.84rem;font-weight:300;}
-  .outside .r{color:var(--blue-text);font-size:.86rem;font-weight:500;}
+.jg main{word-break:keep-all}
+.jg .fx{padding-top:28px}
+.jg .wy{margin-top:28px;border-bottom:1px solid var(--line)}
+.jg .wy>div{padding:14px 0;border-top:1px solid var(--line)}
+.jg .wy dt{font-weight:700}
+.jg .wy dd{color:var(--sub);margin-top:2px}
+.jg .fb{margin-top:44px}
+.jg .fb .fg{margin-top:24px}
+.jg .rq,.jg .op{font-weight:500;color:var(--sub);margin-left:6px}
+.jg .rq{color:var(--ink)}
+.jg textarea.inp{min-height:132px;line-height:1.6;resize:vertical}
+.jg select.inp{-webkit-appearance:none;appearance:none;line-height:24px;padding-right:48px;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='%2312302F' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 18px center}
+.jg .inp[aria-invalid="true"]{border-color:var(--warn)}
+.jg .error-msg{display:none;margin-top:6px;font-size:17px;font-weight:600;color:var(--warn)}
+.jg .error .error-msg{display:block}
+.jg fieldset{border:0;margin:0;padding:0;min-width:0}
+.jg legend{padding:0;font-weight:700;margin-bottom:8px}
+.jg .pks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.jg .fg .rd{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 14px;margin:0;border:2px solid var(--edge);border-radius:12px;font-weight:600;line-height:1.35;cursor:pointer}
+.jg .fg .rd:hover{background:var(--mist)}
+.jg .fg .rd:has(input:checked){border-color:var(--ink);background:var(--mint)}
+.jg input[type=radio],.jg input[type=checkbox]{flex:none;width:24px;height:24px;margin:0;accent-color:var(--primary)}
+.jg .fg .ag{display:flex;align-items:flex-start;gap:12px;min-height:48px;padding:10px 0;margin:0;font-weight:500;cursor:pointer}
+.jg .fb .go{width:100%;min-height:60px;font-size:19px}
+.jg .go:disabled{background:var(--mist);color:var(--sub);cursor:default}
+.jg .ok-m{width:64px;height:64px;margin-bottom:18px}
+.jg .ends{margin-top:72px;display:flex;flex-wrap:wrap;gap:0 24px}
+.jg .ends .tl,.jg .ul{text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--edge);text-decoration-thickness:2px}
+@media (min-width:900px){.jg .fx{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:80px;align-items:start;padding-top:56px}.jg .fx .h1c{font-size:54px}.jg .fx .h2{font-size:32px}.jg .fb{margin-top:8px}.jg .ends{margin-top:112px}}
+.jg .choices{display:grid;margin-top:20px}
+.jg .choice{position:relative;display:block;width:100%;border:0;border-right:6px solid;border-bottom:6px solid;font:inherit;color:inherit;text-align:left;cursor:pointer;padding:22px 64px 20px 22px}
+.jg .choice[data-type="list"]{background:var(--mint);border-color:var(--mint-e)}
+.jg .choice[data-type="ask"]{background:var(--sun);border-color:var(--sun-e)}
+.jg .choice b{display:block;font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:1.35}
+.jg .choice .ch-d{display:block;margin-top:4px;line-height:1.5}
+.jg .choice:hover b{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.jg .choice .check{position:absolute;right:18px;top:20px;width:32px;height:32px;border:2px solid var(--ink);border-radius:50%;background:var(--paper)}
+.jg .choice.active .check{background:var(--ink)}
+.jg .choice.active .check::after{content:"";display:block;width:8px;height:14px;margin:4px auto 0;border:solid #FFFFFF;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.jg .choice:focus-visible{outline-offset:-5px}
+.jg #formCard,.jg #s2{margin-top:44px;scroll-margin-top:100px}
+.jg #s2{margin-top:0}
+.jg .note{margin-top:18px;color:var(--sub)}
+.jg .note b{color:var(--ink)}
+.jg #er{margin-top:14px}
+.jg .out{margin-top:72px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+@media (max-width:359px){.jg .out .row{display:block}}
 </style>
 </head>
-<body>
-
-<div class="top"><a href="/">
-  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-  HebronGuide</a></div>
-
-<div class="wrap">
-
-  <header>
-    <h1 id="hd" class="serif">등재는 <em>무료입니다</em></h1>
-    <p class="sub" id="hs">HebronGuide는 광고를 받지 않습니다. 교회·업소·공식 조직은 사실을 확인한 뒤 무료로 올립니다.</p>
-  </header>
-
-  <!-- ━━━━━━━━ 1 · 두 큰 선택 카드 ━━━━━━━━ -->
-  <div class="choice-head">
-    <span class="label">01 · WHICH ONE</span>
-    <h2 class="serif">어떤 자리를 원하시나요?</h2>
-    <p>누르시면 아래 양식이 그 자리에 맞춰 바뀝니다.</p>
-  </div>
-
-  <div class="choices">
-
-    <div class="choice" data-type="list" tabindex="0" role="button" aria-pressed="false">
-      <div class="check" aria-hidden="true"></div>
-      <span class="tag">LISTING · 등재</span>
-      <h3>HebronGuide 디렉토리에 등재<span class="price">무료</span></h3>
-      <p>교회·업소·공식 조직을 각 도시 디렉토리에 영구 등재합니다. HebronGuide가 사실을 교차 확인한 뒤 공개합니다.</p>
-      <ul>
-        <li>이름 · 주소 · 전화 · 홈페이지 (공공 사실만)</li>
-        <li>교회·공식 조직·공공 비영리에게 가장 맞습니다</li>
-        <li>소개 문구·광고 카피는 넣지 않습니다</li>
-        <li>영구 노출 · 요청하시면 바로 내립니다</li>
-      </ul>
-    </div>
-
-
-    <div class="choice" data-type="ask" tabindex="0" role="button" aria-pressed="false">
-      <div class="check" aria-hidden="true"></div>
-      <span class="tag">NOT SURE · 상담</span>
-      <h3>잘 모르겠어요 — 짧게 상담하고 결정<span class="price">무료</span></h3>
-      <p>어느 쪽이 맞는지 모르시면 상담부터. 48시간 안에 짧게 메일 드립니다.</p>
-    </div>
-
-  </div>
-
-  <!-- ━━━━━━━━ 2 · 양식 ━━━━━━━━ -->
-  <section class="card hide" id="formCard">
-    <div class="section-h" id="formTitle">02 · 신청</div>
-
-    <label for="f1">이름 또는 상호</label>
-    <input id="f1" aria-required="true" autocomplete="organization" placeholder="예: 한빛교회 · 서울식당"/>
-
-    <label for="f2">도시</label>
-    <input id="f2" aria-required="true" autocomplete="address-level2" placeholder="예: 시애틀 · 달라스 · 서울 분당"/>
-
-    <label for="f3">연락처 (전화 또는 이메일)</label>
-    <input id="f3" aria-required="true" placeholder="예: name@example.com 또는 (206) 555-0123"/>
-
-    <!-- 등재용 추가 필드 -->
-    <div id="listFields" class="hide">
-      <label for="fAddr">주소 (등재용)</label>
-      <input id="fAddr" placeholder="예: 123 Main St, Seattle WA 98101"/>
-      <label for="fSite">공식 홈페이지 (있으시면)</label>
-      <input id="fSite" placeholder="예: https://example.org"/>
-    </div>
-
-
-    <label for="f5">하실 말씀 <span style="color:var(--muted2)">— 없으셔도 됩니다</span></label>
-    <textarea id="f5" placeholder="궁금한 것, 특별 요청, 무엇이든"></textarea>
-
-
-    <button class="go" id="go" type="button">보내기</button>
-    <div class="err hide" id="er"></div>
-
-    <div class="note">
-      <b>48시간 안에</b> 연락드립니다. <b>연락처는 공개되지 않습니다.</b><br>
-      순서는 돈이 정하지 않습니다. 사실을 확인한 곳이 먼저입니다.
-    </div>
-  </section>
-
-  <!-- 신청 완료 -->
-  <section class="card hide" id="s2">
-    <div class="done">
-      <div class="mark"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#6EE7B7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l6 6L20 6"/></svg></div>
-      <div style="font-size:1.1rem;font-weight:500;margin-bottom:8px;">받았습니다</div>
-      <p class="sub" style="margin-top:0;" id="doneSub">48시간 안에 연락드리겠습니다.</p>
-    </div>
-  </section>
-
-  <!-- 외부 — 홈페이지 제작 -->
-  <a href="https://nanuriweb.com" target="_blank" rel="noopener" class="outside">
-    <div class="l">
-      <b>홈페이지 제작이 필요하시면</b>
-      <small>NanuriWeb — Hebron 자매 서비스</small>
-    </div>
-    <div class="r">문의 →</div>
-  </a>
-
-  <p class="foot">
-    <a href="/hospitality-board.html">게시판</a> &nbsp;·&nbsp;
-    <a href="/faq.html">자주 묻는 질문</a>
-  </p>
-
+<body class="jg">
+<!-- hd: -->
+<a class="vh-f" href="#main"><span class="ko">본문으로 건너뛰기</span><span class="en">Skip to content</span></a>
+<header class="hd"><div class="in hd-in">
+<a class="brand" href="/"><svg class="mark" viewBox="0 0 30 30" width="30" height="30" aria-hidden="true" focusable="false"><path d="M15,0.5 L10,10 L15,15 Z" fill="#FFC53A"/><path d="M15,0.5 L20,10 L15,15 Z" fill="#FFB120"/><path d="M29.5,15 L20,10 L15,15 Z" fill="#FF8F6E"/><path d="M29.5,15 L20,20 L15,15 Z" fill="#FF714E"/><path d="M15,29.5 L20,20 L15,15 Z" fill="#5CC79A"/><path d="M15,29.5 L10,20 L15,15 Z" fill="#3DB47D"/><path d="M0.5,15 L10,20 L15,15 Z" fill="#4AA8DC"/><path d="M0.5,15 L10,10 L15,15 Z" fill="#2D8ECF"/><rect x="12.5" y="12.5" width="5" height="5" fill="#FFFFFF"/></svg><span>HebronGuide<sup class="tm-mark">™</sup></span></a>
+<div class="hd-r"><button class="tl-b" type="button" id="lang-btn" onclick="toggleLang()" aria-label="언어 바꾸기, Change language"><span id="lang-label" lang="en">English</span></button><div class="mn"><button class="mb" type="button" id="hgBurger" onclick="toggleMenu()" aria-expanded="false" aria-controls="hgDrawer"><span class="ko">메뉴</span><span class="en">Menu</span></button>
+<div class="mp" id="hgDrawer">
+<ul><li><a class="row" href="/people/"><span><span class="ko">환대의 얼굴들</span><span class="en">Faces of Hospitality</span></span></a></li></ul>
+<p class="mt"><span class="ko">처음 오신 분</span><span class="en">Just arriving</span></p><ul>
+<li><a class="row" href="/arrive.html"><span><span class="ko">막 도착했어요</span><span class="en">Just arrived</span></span></a></li>
+<li><a class="row" href="/hospitality-board.html"><span><span class="ko">게시판</span><span class="en">Board</span></span></a></li>
+<li><a class="row" href="/faq.html"><span><span class="ko">자주 묻는 질문</span><span class="en">FAQ</span></span></a></li>
+<li><a class="row" href="/about.html"><span><span class="ko">헤브론 이야기</span><span class="en">About Hebron</span></span></a></li>
+<li><a class="row" href="/career-ready.html"><span><span class="ko">환대의 커리어</span><span class="en">Career Ready</span></span></a></li>
+</ul><p class="mt"><span class="ko">함께하는 분</span><span class="en">Joining in</span></p><ul>
+<li><a class="row" href="/ad-request.html#list"><span><span class="ko">무료 등재 신청</span><span class="en">List for free</span></span><span class="sub"><span class="ko">교회와 업소</span><span class="en">churches and businesses</span></span></a></li>
+<li><a class="row" href="/volunteer.html"><span><span class="ko">환대의 자원봉사</span><span class="en">Volunteer</span></span></a></li>
+<li><a class="row" href="/donate.html"><span><span class="ko">환대의 후원</span><span class="en">Support</span></span></a></li>
+<li><a class="row" href="https://nanuriweb.com" target="_blank" rel="noopener"><span><span class="ko">홈페이지 제작 나누리웹</span><span class="en">Websites by NanuriWeb</span></span></a></li>
+</ul><p class="mt"><span class="ko">커뮤니티</span><span class="en">Community</span></p><ul>
+<li><a class="row" href="/community.html#posts"><span><span class="ko">이웃 글</span><span class="en">Neighbor posts</span></span></a></li>
+<li><a class="row" href="/community.html#jobs"><span><span class="ko">구인구직</span><span class="en">Jobs</span></span></a></li>
+</ul></div></div></div>
+<nav class="gn" aria-label="주요 메뉴, Main menu"><a class="tl" href="/#cities"><span class="ko">도시</span><span class="en">City</span></a><a class="tl" href="/arrive.html"><span class="ko">도착</span><span class="en">Arrived</span></a><a class="tl" href="/open.html"><span class="ko">돕기</span><span class="en">Lend a hand</span></a><a class="tl" href="/people/"><span class="ko">얼굴들</span><span class="en">People</span></a><a class="tl" href="/community.html"><span class="ko">커뮤니티</span><span class="en">Community</span></a></nav>
+</div></header>
+<div class="mv" id="hgMenuOverlay" onclick="closeMenu()"></div>
+<!-- /hd -->
+<p class="en in ko-note" lang="en">This page is only in Korean for now.</p>
+<main id="main" class="in" lang="ko">
+<div class="fx">
+<div class="fx-i">
+<h1 class="h1 h1c" id="hd" tabindex="-1">등재는 무료입니다</h1>
+<p class="lead" id="hs">HebronGuide는 광고를 받지 않습니다. 교회·업소·공식 조직은 사실을 확인한 뒤 무료로 올립니다.</p>
+<dl class="wy" id="why">
+<div><dt>신청하는 것</dt><dd>교회·업소·공식 조직을 각 도시 디렉토리에 영구 등재합니다. 이름, 주소, 전화, 홈페이지처럼 공공 사실만 싣고, 소개 문구·광고 카피는 넣지 않습니다.</dd></div>
+<div><dt>준비할 것</dt><dd>이름 또는 상호, 도시, 연락처. 셋이면 됩니다.</dd></div>
+<div><dt>보내시면</dt><dd>48시간 안에 연락드립니다. HebronGuide가 사실을 교차 확인한 뒤 공개합니다. 요청하시면 바로 내립니다.</dd></div>
+</dl>
+</div>
+<div class="fb">
+<div class="choice-head"><h2 class="h2">어떤 자리를 원하시나요?</h2><p>누르시면 아래 양식이 그 자리에 맞춰 바뀝니다.</p></div>
+<div class="choices">
+<button type="button" class="choice" data-type="list" aria-pressed="false"><span class="check" aria-hidden="true"></span><b>디렉토리에 등재, 무료</b><span class="ch-d">교회·공식 조직·공공 비영리에게 가장 맞습니다.</span></button>
+<button type="button" class="choice" data-type="ask" aria-pressed="false"><span class="check" aria-hidden="true"></span><b>잘 모르겠어요, 무료 상담</b><span class="ch-d">어느 쪽이 맞는지 모르시면 상담부터. 48시간 안에 짧게 메일 드립니다.</span></button>
 </div>
 
+<section class="hide" id="formCard" aria-labelledby="formTitle">
+<h2 class="h2" id="formTitle">신청</h2>
+<div class="fg">
+<div><label for="f1">이름 또는 상호<span class="rq">(필수)</span></label><input class="inp" id="f1" aria-required="true" aria-describedby="er" autocomplete="organization" placeholder="예: 한빛교회, 서울식당"/></div>
+<div><label for="f2">도시<span class="rq">(필수)</span></label><input class="inp" id="f2" aria-required="true" aria-describedby="er" autocomplete="address-level2" placeholder="예: 시애틀, 달라스, 서울 분당"/></div>
+<div><label for="f3">연락처, 전화 또는 이메일<span class="rq">(필수)</span></label><input class="inp" id="f3" aria-required="true" aria-describedby="er" placeholder="예: name@example.com 또는 (206) 555-0123"/></div>
+<!-- 등재용 추가 필드 -->
+<div id="listFields" class="fg hide" style="margin-top:0">
+<div><label for="fAddr">주소, 등재용<span class="op">(선택)</span></label><input class="inp" id="fAddr" autocomplete="street-address" placeholder="예: 123 Main St, Seattle WA 98101"/></div>
+<div><label for="fSite">공식 홈페이지<span class="op">(있으시면)</span></label><input class="inp" id="fSite" inputmode="url" autocomplete="url" placeholder="예: https://example.org"/></div>
+</div>
+<div><label for="f5">하실 말씀<span class="op">(없으셔도 됩니다)</span></label><textarea class="inp" id="f5" placeholder="궁금한 것, 특별 요청, 무엇이든"></textarea></div>
+<div><button class="btn go" id="go" type="button">보내기</button>
+<p class="err hide" id="er" role="alert"></p>
+<p class="note"><b>48시간 안에</b> 연락드립니다. <b>연락처는 공개되지 않습니다.</b> 순서는 돈이 정하지 않습니다. 사실을 확인한 곳이 먼저입니다.</p></div>
+</div>
+</section>
+
+<!-- 신청 완료 -->
+<section class="hide" id="s2"><svg class="ok-m" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false"><rect width="64" height="64" fill="#C4EFD9"/><rect x="58" width="6" height="64" fill="#8FD9AE"/><rect y="58" width="58" height="6" fill="#8FD9AE"/><path d="M16 30 L26 41 L43 20" fill="none" stroke="#12302F" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><h2 class="h2">받았습니다</h2><p class="lead" id="doneSub">48시간 안에 연락드리겠습니다.</p></section>
+</div>
+</div>
+<div class="out"><a class="row" href="https://nanuriweb.com" target="_blank" rel="noopener"><span>홈페이지 제작이 필요하시면</span><span class="sub">NanuriWeb, Hebron 자매 서비스</span></a></div>
+<nav class="ends" aria-label="이어 보기" style="margin-top:28px"><a class="tl" href="/hospitality-board.html">게시판</a><a class="tl" href="/faq.html">자주 묻는 질문</a></nav>
+</main>
+<!-- ft -->
+<footer class="ft"><div class="in">
+<div class="ft-b"><p class="ft-l"><span class="ko">어디에 도착하든, 첫 밤이 혼자가 아니도록.</span><span class="en">Wherever you land, so the first night isn’t spent alone.</span></p>
+<p class="ft-k"><a class="tl" href="mailto:Hebronplatform@gmail.com">Hebronplatform@gmail.com</a><a class="tl" href="/privacy.html"><span class="ko">개인정보</span><span class="en">Privacy</span></a><a class="tl" href="/terms.html"><span class="ko">이용약관</span><span class="en">Terms</span></a></p>
+<p class="sm">© 2026 HebronGuide™ Hebron Platform LLC, <span class="ko">무단 전재와 복제 금지</span><span class="en">All rights reserved</span></p></div>
+</div></footer>
+<!-- /ft -->
+<script src="/jogakbo.js"></script>
 <script>
 (function(){
   var choices = document.querySelectorAll('.choice');
@@ -244,15 +176,13 @@
     formCard.classList.remove('hide');
 
     if (type === 'list'){
-      formTitle.textContent = '02 · 등재 신청 (무료)';
+      formTitle.textContent = '등재 신청, 무료';
       listFields.classList.remove('hide');
       goBtn.textContent = '등재 신청 보내기';
-      goBtn.style.setProperty('--mode-color', 'var(--origin-text)');
     } else {
-      formTitle.textContent = '02 · 상담 요청 (무료)';
+      formTitle.textContent = '상담 요청, 무료';
       listFields.classList.add('hide');
       goBtn.textContent = '상담 보내기';
-      goBtn.style.setProperty('--mode-color', 'var(--blue-text)');
     }
 
     // 스크롤
@@ -263,18 +193,25 @@
 
   choices.forEach(function(c){
     c.addEventListener('click', function(){ pick(c.dataset.type); });
-    c.addEventListener('keydown', function(e){
-      if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pick(c.dataset.type); }
-    });
   });
 
   // URL 해시로 자동 선택 — 옛 주소(#ad·#church·#business)는 모두 등재로
-  var hash = (location.hash || '').replace(/^#/, '');
-  var qs = new URLSearchParams(location.search);
-  var auto = qs.get('type') || hash;
-  if (['ad','church','business'].indexOf(auto) >= 0) auto = 'list';
-  if (['list','ask'].indexOf(auto) < 0) auto = '';
+  function norm(auto){
+    if (['ad','church','business'].indexOf(auto) >= 0) auto = 'list';
+    return ['list','ask'].indexOf(auto) < 0 ? '' : auto;
+  }
+  function hash(){ return (location.hash || '').replace(/^#/, ''); }
+  var auto = norm(new URLSearchParams(location.search).get('type') || hash());
   if (auto) pick(auto);
+  // 이 페이지에 있는 채로 위 메뉴의 「무료 등재 신청」(#list)을 눌러도 양식이 열린다
+  window.addEventListener('hashchange', function(){
+    var h = norm(hash());
+    if (h && document.getElementById('s2').classList.contains('hide')) pick(h);
+  });
+
+  // 비어 있는 칸은 칸에도 표시하고, 적기 시작하면 푼다
+  var must = ['f1','f2','f3'].map(function(i){ return document.getElementById(i); });
+  must.forEach(function(i){ i.addEventListener('input', function(){ i.removeAttribute('aria-invalid'); }); });
 
   goBtn.onclick = async function(){
     var btn = this, er = document.getElementById('er');
@@ -287,14 +224,17 @@
 
     er.classList.add('hide');
     if (!selectedType) {
-      er.textContent = '먼저 위에서 "등재 · 상담" 중 하나를 골라 주세요.';
+      er.textContent = '먼저 위에서 등재와 상담 중 하나를 골라 주세요.';
       er.classList.remove('hide');
       document.querySelector('.choices').scrollIntoView({behavior:'smooth', block:'center'});
       return;
     }
     if (!name || !city || !cont){
-      er.textContent = '이름 · 도시 · 연락처, 셋만 채워 주시면 됩니다.';
-      er.classList.remove('hide'); return;
+      er.textContent = '이름, 도시, 연락처, 셋만 채워 주시면 됩니다.';
+      er.classList.remove('hide');
+      var empty = must.filter(function(i){ return !i.value.trim(); });
+      empty.forEach(function(i){ i.setAttribute('aria-invalid', 'true'); });
+      empty[0].focus(); return;
     }
 
     btn.disabled = true; btn.textContent = '보내는 중…';
@@ -336,13 +276,15 @@
       document.querySelector('.choices').classList.add('hide');
       formCard.classList.add('hide');
       document.getElementById('s2').classList.remove('hide');
+      document.getElementById('why').classList.add('hide');
       document.getElementById('hd').textContent = '고맙습니다';
       document.getElementById('hs').textContent = '';
       document.getElementById('doneSub').textContent = '48시간 안에 연락드리겠습니다.';
       window.scrollTo({top:0, behavior:'smooth'});
+      document.getElementById('hd').focus({preventScroll:true});
     } catch(e){
-      er.textContent = (e.message || '보내지 못했습니다') +
-        ' · hebronplatform@gmail.com 으로 보내 주셔도 됩니다.';
+      er.textContent = (e.name === 'TypeError' || !e.message ? '인터넷 연결이 끊겨 보내지 못했습니다' : e.message.replace(/\.$/, '')) +
+        '. 적으신 글은 그대로 있어요. hebronplatform@gmail.com 으로 보내 주셔도 됩니다.';
       er.classList.remove('hide');
       btn.disabled = false; btn.textContent =
         selectedType === 'list' ? '등재 신청 보내기' : '상담 보내기';

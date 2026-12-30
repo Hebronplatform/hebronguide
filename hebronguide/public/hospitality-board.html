@@ -8,214 +8,205 @@
 <meta property="og:title" content="게시판 — HebronGuide">
 <meta property="og:description" content="컨퍼런스 · 수련회 · 무료 강좌 — 한 자리에서.">
 <meta property="og:type" content="website">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=Cinzel:wght@700&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"/>
 <link rel="manifest" href="/manifest.json"/>
+<link rel="icon" href="/icon-192.png"/>
+<meta name="theme-color" content="#FFFFFF"/>
+<script>
+/* 언어 결정 — 고른 것 > 윈도우·브라우저 언어 > 영어. 우선 두 언어만.
+   검색 로봇은 늘 바탕 언어(한국어)로 — 로봇 브라우저는 영어라 영어 제목이 검색에 뜨는 것을 막는다 (목사님 2026-11-08 「한국어를 첫째로」 · 웹 노출 정본 2-A). 보여 주는 글은 사람과 같다. */
+(function(){
+  var bot=/bot|crawl|spider|slurp|yeti|daum|bingpreview|facebookexternalhit|embedly|headless|lighthouse/i.test(navigator.userAgent||'')||navigator.webdriver===true;
+  if(bot){ document.documentElement.lang='ko'; return; }
+  var lang=null;
+  try{ var s=localStorage.getItem('hg_lang'); if(s==='ko'||s==='en') lang=s; }catch(e){}
+  if(!lang){
+    var p=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];
+    lang='en';
+    for(var i=0;i<p.length;i++){ if(String(p[i]||'').toLowerCase().indexOf('ko')===0){ lang='ko'; break; } }
+  }
+  document.documentElement.lang=lang;
+})();
+</script>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"/>
+<link rel="stylesheet" href="/jogakbo.css"/>
 <style>
-:root{
-  --bg:#0b0e14; --bg2:#111621;
-  --surface:rgba(255,255,255,.045); --surface2:rgba(255,255,255,.075);
-  --border:rgba(255,255,255,.09); --border2:rgba(255,255,255,.17);
-  --mint:#6EE7B7; --gold:#C9A227; --amber:#E8A33D;
-  --text:#ECFDF5; --muted:rgba(236,253,245,.58); --muted2:rgba(236,253,245,.6);
+/* 지금 열린 소식 — 목록이 먼저, 올리는 규칙은 옆에. 언제와 어디를 가장 먼저 읽게 한다 */
+.jg main[lang="ko"]{word-break:keep-all}
+.jg .bd{padding-top:28px}
+.jg .bd-l{margin-top:24px;border-top:2px solid var(--ink)}
+.jg .ev{display:block;padding:28px 0 30px;border-bottom:1px solid var(--line)}
+.jg .ev-p{display:block;width:100%;max-height:300px;object-fit:cover;object-position:top;margin-bottom:20px;background:var(--mist)}
+.jg .ev-t{font-size:25px;font-weight:800;line-height:1.35;letter-spacing:-.04em;margin-top:12px;overflow-wrap:anywhere}
+.jg .ev:hover .ev-t{color:var(--primary)}
+.jg .ev-d{margin-top:6px;color:var(--sub)}
+.jg .ev-f{margin-top:18px}
+.jg .ev-f div{display:grid;grid-template-columns:58px minmax(0,1fr);column-gap:16px;padding:5px 0}
+.jg .ev-f dt{color:var(--sub)}
+.jg .ev-f dd{font-weight:600;overflow-wrap:anywhere}
+.jg .ev-f .w{font-weight:800}
+.jg .ev-o{margin-top:16px;font-weight:700;color:var(--primary)}
+.jg .ev-o+.ev-o{margin-top:4px}
+.jg .st{padding:36px 0 40px;border-bottom:1px solid var(--line)}
+.jg .st b{display:block;font-size:24px;font-weight:800;letter-spacing:-.035em;line-height:1.4}
+.jg .st p{margin-top:6px;color:var(--sub)}
+.jg .st .btn{margin-top:20px}
+.jg .bd-a{display:block;margin-top:24px}
+.jg .bd-a a,.jg .ru p a{padding:13px 0;font-weight:700;color:var(--primary);text-decoration:underline;text-underline-offset:5px}
+.jg .ru{margin-top:56px;background:var(--mist);padding:28px 24px 12px}
+.jg .ru p+p{margin-top:14px}
+.jg .ru .btn{margin-top:18px}
+.jg .ru details{margin-top:24px;border-top:1px solid var(--edge)}
+.jg .ru summary{list-style:none;cursor:pointer;position:relative;padding:16px 36px 16px 0;min-height:56px;font-weight:700}
+.jg .ru summary::-webkit-details-marker{display:none}
+.jg .ru summary::after{content:"+";position:absolute;right:0;top:14px;width:24px;text-align:center;font-size:28px;line-height:28px;font-weight:500}
+.jg .ru details[open] summary::after{content:"–"}
+.jg .ru ol{margin:0;padding:0 0 16px 22px}
+.jg .ru li+li{margin-top:10px}
+.jg .bd-n{margin-top:32px;color:var(--sub);font-size:17px}
+@media (min-width:900px){
+.jg .bd{padding-top:44px}
+.jg .bd-g{display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:72px;align-items:start;margin-top:32px}
+.jg .bd-l{margin-top:0}
+.jg .ev{padding:36px 0 40px}
+.jg .ev.im{display:grid;grid-template-columns:minmax(0,1fr) 200px;column-gap:40px}
+.jg .ev-p{order:2;align-self:start;height:auto;max-height:none;margin:0;aspect-ratio:3/4}
+.jg .ev-t{font-size:32px}
+.jg .ev-d{font-size:20px}
+.jg .ev-f{margin-top:22px}
+.jg .ru{margin-top:0;position:sticky;top:112px;padding:32px 32px 14px}
 }
-*{box-sizing:border-box;margin:0;padding:0;}
-html{background:var(--bg);scroll-behavior:smooth;}
-body{background:var(--bg);color:var(--text);line-height:1.75;min-height:100vh;
-  font-family:'Pretendard Variable',-apple-system,BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased;}
-
-nav{position:sticky;top:0;z-index:20;background:rgba(11,14,20,.96);backdrop-filter:blur(12px);
-  display:flex;justify-content:space-between;align-items:center;
-  padding:13px 20px;border-bottom:1px solid var(--border);gap:12px;}
-.logo{text-decoration:none;display:flex;align-items:center;min-height:44px;}
-.logo b{font-family:'Cinzel',serif;font-weight:800;font-size:1rem;color:#fff;}
-.logo b em{font-style:italic;font-weight:400;color:var(--gold);}
-.back{color:var(--muted);text-decoration:none;font-size:.82rem;
-  display:inline-flex;align-items:center;gap:6px;min-height:44px;}
-
-header.hero{padding:40px 20px 30px;
-  background:radial-gradient(900px 420px at 50% -10%, rgba(110,231,183,.13) 0%, rgba(110,231,183,0) 60%),
-             linear-gradient(180deg,var(--bg2) 0%,var(--bg) 100%);}
-.hero-in{max-width:760px;margin:0 auto;}
-.kick{font-size:.78rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--mint);margin-bottom:12px;}
-h1{font-size:clamp(1.6rem,5.4vw,2.3rem);font-weight:800;line-height:1.25;letter-spacing:-.02em;margin-bottom:12px;}
-.sub{font-size:.95rem;color:var(--muted);line-height:1.9;}
-
-main{max-width:760px;margin:0 auto;padding:26px 20px 70px;}
-
-.card{display:block;text-decoration:none;color:inherit;
-  border:1px solid var(--border);border-radius:20px;overflow:hidden;background:var(--surface);
-  margin-bottom:14px;transition:transform .18s,border-color .18s;}
-.card:hover{transform:translateY(-2px);border-color:var(--border2);}
-.card-in{display:flex;gap:0;align-items:stretch;}
-.shot{width:33%;min-width:118px;max-width:190px;object-fit:cover;background:rgba(255,255,255,.05);display:block;}
-.body{flex:1;padding:16px 18px;min-width:0;}
-.kind{display:inline-block;font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--amber);margin-bottom:6px;}
-.t{font-size:1.02rem;font-weight:800;line-height:1.45;margin-bottom:6px;letter-spacing:-.01em;}
-.lead{font-size:.85rem;color:var(--muted);line-height:1.75;margin-bottom:10px;}
-.facts{display:flex;flex-wrap:wrap;gap:6px;}
-.f{display:inline-flex;align-items:center;gap:5px;background:var(--surface2);border:1px solid var(--border);
-  border-radius:50px;padding:5px 11px;font-size:.78rem;font-weight:700;color:var(--text);}
-.f svg{width:12px;height:12px;color:var(--mint);flex-shrink:0;}
-.open{display:inline-block;margin-top:10px;margin-right:8px;font-size:.78rem;font-weight:800;letter-spacing:.04em;padding:3px 10px;border-radius:99px;background:rgba(110,231,183,.14);color:#6EE7B7;border:1px solid rgba(110,231,183,.3);}
-.spon{display:inline-block;margin-top:9px;font-size:.78rem;color:var(--mint);font-weight:700;}
-@media(max-width:560px){
-  .card-in{flex-direction:column;}
-  .shot{width:100%;max-width:none;height:200px;}
-}
-
-.empty{border:1px dashed var(--border2);border-radius:18px;padding:34px 22px;text-align:center;color:var(--muted);}
-.empty b{display:block;color:var(--text);font-size:1rem;margin-bottom:7px;}
-
-.rules{margin-top:30px;border:1px solid var(--border);border-radius:18px;background:var(--surface);padding:20px 22px;}
-.rules .lead-note{font-size:.88rem;color:var(--muted);line-height:1.9;}
-.rules .lead-note b{color:var(--mint);}
-.rules a{color:var(--mint);text-decoration:none;font-weight:700;}
-.rules details{margin-top:14px;padding-top:12px;border-top:1px solid var(--border);}
-.rules summary{cursor:pointer;font-size:.84rem;font-weight:700;color:var(--muted2);
-  min-height:34px;display:flex;align-items:center;list-style:none;}
-.rules summary::-webkit-details-marker{display:none;}
-.rules summary::after{content:" ▾";margin-left:6px;}
-.rules details[open] summary::after{content:" ▴";}
-.rules details ol{margin-top:10px;}
-.rules ol{margin:0;padding-left:18px;}
-.rules li{font-size:.86rem;color:var(--muted);line-height:1.95;margin-bottom:4px;}
-.rules li b{color:var(--text);}
-.rules .note{margin-top:13px;padding-top:13px;border-top:1px solid var(--border);
-  font-size:.83rem;color:var(--muted2);line-height:1.85;}
-.rules .note b{color:var(--mint);}
-.rules a{color:var(--mint);text-decoration:none;font-weight:700;}
-
-footer{border-top:1px solid var(--border);padding:24px 20px 44px;text-align:center;}
-footer p{font-size:.78rem;color:var(--muted2);line-height:1.9;}
-footer a{color:var(--muted);text-decoration:none;}
-@media (prefers-reduced-motion: reduce){*{transition:none!important;}}
-
-  /* 손가락 크기 · 초점 (2026-11-03) */
-  button,input,select,textarea{font-family:inherit;}
-  input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select{min-height:44px;}
-  textarea{min-height:88px;}
-  input[type=checkbox],input[type=radio]{width:20px;height:20px;}
-  label:has(> input[type=checkbox]),label:has(> input[type=radio]){min-height:44px;}
-  .logo,.nav-logo,.nav-back,.back,.lang-btn,.lang,header nav a,footer a{display:inline-flex;align-items:center;min-height:44px;}
-  .lang-btn,.lang{min-width:44px;justify-content:center;}
-  :focus-visible{outline:3px solid #F0C040;outline-offset:2px;}
-  /* 손가락 크기 · 초점 (2026-11-04) */
-  .rules summary{display:flex;align-items:center;min-height:44px;}
 </style>
 </head>
-<body>
-
-<nav>
-  <a class="logo" href="/"><b>HEBRON<em>Guide</em></b></a>
-  <a class="back" href="/">
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
-         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-    홈으로
-  </a>
-</nav>
-
-<header class="hero">
-  <div class="hero-in">
-    <div class="kick">Hospitality Board</div>
-    <h1>게시판</h1>
+<body class="jg">
+<!-- hd:community -->
+<a class="vh-f" href="#main"><span class="ko">본문으로 건너뛰기</span><span class="en">Skip to content</span></a>
+<header class="hd"><div class="in hd-in">
+<a class="brand" href="/"><svg class="mark" viewBox="0 0 30 30" width="30" height="30" aria-hidden="true" focusable="false"><path d="M15,0.5 L10,10 L15,15 Z" fill="#FFC53A"/><path d="M15,0.5 L20,10 L15,15 Z" fill="#FFB120"/><path d="M29.5,15 L20,10 L15,15 Z" fill="#FF8F6E"/><path d="M29.5,15 L20,20 L15,15 Z" fill="#FF714E"/><path d="M15,29.5 L20,20 L15,15 Z" fill="#5CC79A"/><path d="M15,29.5 L10,20 L15,15 Z" fill="#3DB47D"/><path d="M0.5,15 L10,20 L15,15 Z" fill="#4AA8DC"/><path d="M0.5,15 L10,10 L15,15 Z" fill="#2D8ECF"/><rect x="12.5" y="12.5" width="5" height="5" fill="#FFFFFF"/></svg><span>HebronGuide<sup class="tm-mark">™</sup></span></a>
+<div class="hd-r"><button class="tl-b" type="button" id="lang-btn" onclick="toggleLang()" aria-label="언어 바꾸기, Change language"><span id="lang-label" lang="en">English</span></button><div class="mn"><button class="mb" type="button" id="hgBurger" onclick="toggleMenu()" aria-expanded="false" aria-controls="hgDrawer"><span class="ko">메뉴</span><span class="en">Menu</span></button>
+<div class="mp" id="hgDrawer">
+<ul><li><a class="row" href="/people/"><span><span class="ko">환대의 얼굴들</span><span class="en">Faces of Hospitality</span></span></a></li></ul>
+<p class="mt"><span class="ko">처음 오신 분</span><span class="en">Just arriving</span></p><ul>
+<li><a class="row" href="/arrive.html"><span><span class="ko">막 도착했어요</span><span class="en">Just arrived</span></span></a></li>
+<li><a class="row" href="/hospitality-board.html"><span><span class="ko">게시판</span><span class="en">Board</span></span></a></li>
+<li><a class="row" href="/faq.html"><span><span class="ko">자주 묻는 질문</span><span class="en">FAQ</span></span></a></li>
+<li><a class="row" href="/about.html"><span><span class="ko">헤브론 이야기</span><span class="en">About Hebron</span></span></a></li>
+<li><a class="row" href="/career-ready.html"><span><span class="ko">환대의 커리어</span><span class="en">Career Ready</span></span></a></li>
+</ul><p class="mt"><span class="ko">함께하는 분</span><span class="en">Joining in</span></p><ul>
+<li><a class="row" href="/ad-request.html#list"><span><span class="ko">무료 등재 신청</span><span class="en">List for free</span></span><span class="sub"><span class="ko">교회와 업소</span><span class="en">churches and businesses</span></span></a></li>
+<li><a class="row" href="/volunteer.html"><span><span class="ko">환대의 자원봉사</span><span class="en">Volunteer</span></span></a></li>
+<li><a class="row" href="/donate.html"><span><span class="ko">환대의 후원</span><span class="en">Support</span></span></a></li>
+<li><a class="row" href="https://nanuriweb.com" target="_blank" rel="noopener"><span><span class="ko">홈페이지 제작 나누리웹</span><span class="en">Websites by NanuriWeb</span></span></a></li>
+</ul><p class="mt"><span class="ko">커뮤니티</span><span class="en">Community</span></p><ul>
+<li><a class="row" href="/community.html#posts"><span><span class="ko">이웃 글</span><span class="en">Neighbor posts</span></span></a></li>
+<li><a class="row" href="/community.html#jobs"><span><span class="ko">구인구직</span><span class="en">Jobs</span></span></a></li>
+</ul></div></div></div>
+<nav class="gn" aria-label="주요 메뉴, Main menu"><a class="tl" href="/#cities"><span class="ko">도시</span><span class="en">City</span></a><a class="tl" href="/arrive.html"><span class="ko">도착</span><span class="en">Arrived</span></a><a class="tl" href="/open.html"><span class="ko">돕기</span><span class="en">Lend a hand</span></a><a class="tl" href="/people/"><span class="ko">얼굴들</span><span class="en">People</span></a><a class="tl on" href="/community.html" aria-current="page"><span class="ko">커뮤니티</span><span class="en">Community</span></a></nav>
+</div></header>
+<div class="mv" id="hgMenuOverlay" onclick="closeMenu()"></div>
+<!-- /hd -->
+<p class="en in ko-note" lang="en">This page is only in Korean for now.</p>
+<main id="main" class="in bd" lang="ko">
+  <h1 class="h1 h1c">게시판</h1>
+  <div class="bd-g">
+    <div>
+      <div id="list" class="bd-l" aria-live="polite"><div class="st"><p>소식을 불러오고 있어요.</p></div></div>
+      <p class="bd-a"><a href="/hospitality-archive.html">지나간 식탁, 환대 기록관</a></p>
+      <p class="bd-n">행사 정보는 주최 측이 밝힌 것입니다. 신청 전에 주최 측 공지를 한번 더 확인해 주세요.</p>
+    </div>
+    <section class="ru" aria-label="올리는 방법">
+      <p>환대와 이어지는 소식이면 올려 드립니다. 컨퍼런스, 수련회, 교회 행사, 무료 강좌.</p>
+      <p><a href="/ad-request.html">연락 주시면</a> 확인한 뒤에 올립니다.</p>
+      <details>
+        <summary>어떤 행사를 등재하나요?</summary>
+        <ol>
+          <li><b>주최가 누구인지 확인됩니다.</b></li>
+          <li><b>날짜, 장소, 참가비가 다 적혀 있습니다.</b> 하나라도 비면 등재하지 않습니다.</li>
+          <li><b>신청하는 방법이 있습니다.</b> 링크든 전화든, 어디로 신청하는지 없으면 등재하지 않습니다.</li>
+        </ol>
+      </details>
+    </section>
   </div>
-</header>
-
-<main>
-  <div id="list" aria-live="polite"></div>
-  <p style="margin:6px 0 0;text-align:center;">
-    <a href="/hospitality-archive.html" style="display:inline-flex;align-items:center;min-height:44px;color:var(--mint);font-weight:700;text-decoration:none;">지나간 식탁 — 환대 기록관 &rarr;</a>
-  </p>
-
-  <section class="rules">
-    <p class="lead-note">
-      환대와 이어지는 소식이면 올려 드립니다. 컨퍼런스 · 수련회 · 교회 행사 · 무료 강좌.<br>
-      <a href="/ad-request.html">연락 주시면</a> 확인한 뒤에 올립니다.
-     
-    </p>
-    <details>
-      <summary>어떤 행사를 등재하나요?</summary>
-      <ol>
-        <li><b>주최가 누구인지 확인됩니다.</b></li>
-        <li><b>날짜 · 장소 · 참가비가 다 적혀 있습니다.</b> 하나라도 비면 등재하지 않습니다.</li>
-        <li><b>신청하는 방법이 있습니다.</b> 링크든 전화든, 어디로 신청하는지 없으면 등재하지 않습니다.</li>
-      </ol>
-    </details>
-  </section>
 </main>
-
-<footer>
-  <p>
-    행사 정보는 주최 측이 밝힌 것입니다. 신청 전에 주최 측 공지를 한번 더 확인해 주세요.<br>
-    &copy; 2026 Hebron Platform LLC · <a href="/">hebronguide.com</a>
-  </p>
-</footer>
-
+<!-- ft -->
+<footer class="ft"><div class="in">
+<div class="ft-b"><p class="ft-l"><span class="ko">어디에 도착하든, 첫 밤이 혼자가 아니도록.</span><span class="en">Wherever you land, so the first night isn’t spent alone.</span></p>
+<p class="ft-k"><a class="tl" href="mailto:Hebronplatform@gmail.com">Hebronplatform@gmail.com</a><a class="tl" href="/privacy.html"><span class="ko">개인정보</span><span class="en">Privacy</span></a><a class="tl" href="/terms.html"><span class="ko">이용약관</span><span class="en">Terms</span></a></p>
+<p class="sm">© 2026 HebronGuide™ Hebron Platform LLC, <span class="ko">무단 전재와 복제 금지</span><span class="en">All rights reserved</span></p></div>
+</div></footer>
+<!-- /ft -->
+<script src="/jogakbo.js"></script>
 <script>
 (function () {
-  var ko = (document.documentElement.lang || 'ko') !== 'en';
-  try { var s = localStorage.getItem('hg_lang'); if (s === 'en') ko = false; if (s === 'ko') ko = true; } catch (e) {}
-
-  var ICON = {
-    cal: '<path d="M3 4.5h18v17H3z"/><path d="M3 10h18M8 2.5v4M16 2.5v4"/>',
-    pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
-    home:'<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/>',
-    won: '<path d="M3 7h18"/><path d="m5 7 3.5 10L12 9l3.5 8L19 7"/><path d="M4 12h16"/>'
-  };
-  function chip(k, txt) {
+  function isKo() { return document.documentElement.lang !== 'en'; }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fact(name, txt, cls) {
     if (!txt) return '';
-    return '<span class="f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
-      + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[k] + '</svg>'
-      + String(txt).replace(/[<>&]/g, '') + '</span>';
+    return '<div><dt>' + name + '</dt><dd' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(txt) + '</dd></div>';
   }
 
   var box = document.getElementById('list');
+  var live = null, failed = false;
   // 루트에도, 도시 폴더에도 있을 수 있다. 상대 경로를 먼저 본다.
   function load() {
     return fetch('events.json', { cache: 'no-store' })
       .then(function (r) { if (r.ok) return r; throw 0; })
       .catch(function () { return fetch('/events.json', { cache: 'no-store' }); });
   }
-  load()
-    .then(function (r) { return r.ok ? r.json() : { events: [] }; })
-    .then(function (data) {
-      var today = new Date(); today.setHours(0, 0, 0, 0);
-      var live = (data.events || []).filter(function (e) {
-        if (!e.until) return true;
-        var d = new Date(e.until + 'T00:00:00');
-        return d >= today;                       // 끝난 행사는 저절로 내려간다
-      }).sort(function (a, b) { return (a.until || '') < (b.until || '') ? -1 : 1; });
 
-      if (!live.length) {
-        box.innerHTML = '<div class="empty"><b>' + (ko ? '지금 올라온 행사가 없습니다' : 'No events right now')
-          + '</b>' + (ko ? '새 행사가 열리면 여기에 모입니다.' : 'New events will appear here.') + '</div>';
-        return;
-      }
-      box.innerHTML = live.map(function (e) {
-        var poster = e.poster
-          ? '<img class="shot" src="' + e.poster + '" alt="" loading="lazy">' : '';
-        return '<a class="card" href="' + e.page + '"><div class="card-in">' + poster
-          + '<div class="body">'
-          + '<span class="kind">' + (ko ? (e.kindKo || '') : (e.kindEn || '')) + '</span>'
-          + '<div class="t">' + (ko ? e.titleKo : (e.titleEn || e.titleKo)) + '</div>'
-          + '<div class="lead">' + (ko ? (e.leadKo || '') : (e.leadEn || '')) + '</div>'
-          + '<div class="facts">'
-          + chip('cal', ko ? e.whenKo : e.whenEn)
-          + chip('pin', ko ? e.whereKo : e.whereEn)
-          + chip('home', ko ? e.hostKo : e.hostEn)
-          + chip('won', ko ? e.feeKo : e.feeEn)
-          + '</div>'
-          + (e.registerUrl ? '<span class="open">' + (ko ? '신청 접수 중' : 'Registration open') + '</span>' : '')
-          + (e.sponsored ? '<span class="spon">' + (ko ? 'HebronGuide가 후원하는 행사입니다' : 'Sponsored by HebronGuide') + '</span>' : '')
-          + '</div></div></a>';
-      }).join('');
-    })
-    .catch(function () {
-      box.innerHTML = '<div class="empty"><b>' + (ko ? '목록을 불러오지 못했습니다' : 'Could not load')
-        + '</b>' + (ko ? '잠시 뒤에 다시 열어 주세요.' : 'Please try again shortly.') + '</div>';
-    });
+  function draw() {
+    var ko = isKo();
+    box.lang = ko ? 'ko' : 'en';
+    if (failed) {
+      box.innerHTML = '<div class="st"><b>' + (ko ? '목록을 불러오지 못했습니다' : 'Could not load')
+        + '</b><p>' + (ko ? '잠시 뒤에 다시 열어 주세요.' : 'Please try again shortly.') + '</p>'
+        + '<button type="button" class="btn go" id="again">' + (ko ? '다시 불러오기' : 'Try again') + '</button></div>';
+      document.getElementById('again').addEventListener('click', start);
+      return;
+    }
+    if (!live) return;
+    if (!live.length) {
+      box.innerHTML = '<div class="st"><b>' + (ko ? '지금 올라온 행사가 없습니다' : 'No events right now')
+        + '</b><p>' + (ko ? '새 행사가 열리면 여기에 모입니다.' : 'New events will appear here.') + '</p>'
+        + '<a class="btn go" href="/ad-request.html">' + (ko ? '소식 알려 주기' : 'Send us an event') + '</a></div>';
+      return;
+    }
+    box.innerHTML = live.map(function (e) {
+      var kind = ko ? (e.kindKo || '') : (e.kindEn || '');
+      var lead = ko ? (e.leadKo || '') : (e.leadEn || '');
+      return '<a class="ev' + (e.poster ? ' im' : '') + '" href="' + esc(e.page) + '">'
+        + (e.poster ? '<img class="ev-p" src="' + esc(e.poster) + '" alt="" loading="lazy">' : '')
+        + '<div>' + (kind ? '<span class="tag ts">' + esc(kind) + '</span>' : '')
+        + '<h2 class="ev-t">' + esc(ko ? e.titleKo : (e.titleEn || e.titleKo)) + '</h2>'
+        + (lead ? '<p class="ev-d">' + esc(lead) + '</p>' : '')
+        + '<dl class="ev-f">'
+        + fact(ko ? '언제' : 'When', ko ? e.whenKo : e.whenEn, 'w')
+        + fact(ko ? '어디' : 'Where', ko ? e.whereKo : e.whereEn)
+        + fact(ko ? '주최' : 'Host', ko ? e.hostKo : e.hostEn)
+        + fact(ko ? '참가비' : 'Fee', ko ? e.feeKo : e.feeEn)
+        + '</dl>'
+        + (e.registerUrl ? '<p class="ev-o">' + (ko ? '신청 접수 중' : 'Registration open') + '</p>' : '')
+        + (e.sponsored ? '<p class="ev-o">' + (ko ? 'HebronGuide가 후원하는 행사입니다' : 'Sponsored by HebronGuide') + '</p>' : '')
+        + '</div></a>';
+    }).join('');
+  }
+
+  function start() {
+    failed = false;
+    load()
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (data) {
+        var today = new Date(); today.setHours(0, 0, 0, 0);
+        live = (data.events || []).filter(function (e) {
+          if (!e.until) return true;
+          var d = new Date(e.until + 'T00:00:00');
+          return d >= today;                       // 끝난 행사는 저절로 내려간다
+        }).sort(function (a, b) { return (a.until || '') < (b.until || '') ? -1 : 1; });
+      })
+      .catch(function () { failed = true; })
+      .then(draw);
+  }
+  document.addEventListener('hg-lang', draw);
+  start();
 })();
 </script>
 </body>
