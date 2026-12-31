@@ -5,7 +5,9 @@
    YouTube 가 정한 것 (Required Minimum Functionality, Developer Policies):
    - 영상은 늘 보여야 하고 가로세로 200px 보다 작아지면 안 된다 → "소리만 듣기"는 두지 않는다.
    - 영상 위를 무엇으로도 가리지 않는다 → 곡 신청은 영상 아래에 편다.
-   - 저절로 틀지 않는다. 재생은 듣는 분이 영상에서 누른다. */
+   - 화면을 열 때 저절로 틀지 않는다. 듣는 분이 음악이나 곡을 눌러 영상이 보일 때만 이어서 튼다.
+     (아이폰처럼 막는 곳에서는 영상을 한 번 더 누른다)
+   - 어느 사이트에서 트는지 YouTube 에 알린다(referrerPolicy). 빠지면 "오류 153" 으로 안 나온다. */
 (function () {
   if (window.hgMusic) return;
 
@@ -47,6 +49,7 @@
         '<button type="button" class="mz-b" data-m="next">' + two('다음 곡', 'Next') + '</button>' +
         '<button type="button" class="mz-b mz-r" data-m="ask" aria-expanded="false">' + two('곡 신청', 'Request') + '</button>' +
       '</div>' +
+      '<a class="mz-b mz-y" target="_blank" rel="noopener">' + two('안 나오면 YouTube에서 듣기', 'Not playing? Open on YouTube') + '</a>' +
       '<form class="mz-f" hidden>' +
         '<label>' + two('YouTube 링크', 'YouTube link') + '<input class="inp" name="url" type="text" inputmode="url" required></label>' +
         '<label>' + two('이름 (안 적어도 돼요)', 'Name (optional)') + '<input class="inp" name="name" type="text"></label>' +
@@ -67,9 +70,11 @@
     $('.mz-t b').textContent = it.t;
     $('.mz-t span').textContent = g.name;
     f.title = 'YouTube: ' + it.t;
-    f.allow = 'encrypted-media; picture-in-picture; fullscreen';
+    f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+    f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
     f.allowFullscreen = true;
-    f.src = 'https://www.youtube.com/embed/' + (it.p ? 'videoseries?list=' + it.p + '&' : it.v + '?') + 'rel=0&playsinline=1';
+    f.src = 'https://www.youtube.com/embed/' + (it.p ? 'videoseries?list=' + it.p + '&' : it.v + '?') + 'rel=0&playsinline=1&autoplay=1';
+    $('.mz-y').href = 'https://www.youtube.com/' + (it.p ? 'playlist?list=' + it.p : 'watch?v=' + it.v);
     $('.mz-v').textContent = '';
     $('.mz-v').appendChild(f);
     [].forEach.call(el.querySelectorAll('[data-g]'), function (b, i) {
