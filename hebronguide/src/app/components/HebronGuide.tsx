@@ -44,9 +44,19 @@ const safeStorage = {
   },
 };
 
-// 🎵 글로벌 뮤직 플레이어 트리거 (탭 이동해도 재생 유지)
-let _setMusicActive: ((v: boolean) => void) | null = null;
-export function activateMusic() { _setMusicActive?.(true); }
+// 헤브론 뮤직 — 플레이어와 곡 목록은 public/jogakbo-music.js 한 곳에 있다 (첫 화면과 같이 쓴다).
+// 리액트 바깥에 붙으므로 탭을 옮겨도 재생이 이어진다. 처음 누를 때만 불러온다.
+export function activateMusic() {
+  const w = window as unknown as { hgMusic?: { open: () => void } };
+  if (w.hgMusic) { w.hgMusic.open(); return; }
+  if (document.getElementById("hgMusicJs")) return;
+  const s = document.createElement("script");
+  s.id = "hgMusicJs";
+  s.src = "/jogakbo-music.js";
+  s.onload = () => w.hgMusic?.open();
+  s.onerror = () => s.remove();
+  document.head.appendChild(s);
+}
 import svgPaths from "../../imports/svg-uguh2ql8id";
 
 // 2026 시애틀 히어로 사진 6장 — 2시간마다 교체 (Unsplash 무료 라이선스)
@@ -11452,319 +11462,6 @@ const DIASPORA_IDENTITY: Record<string, {
 
 
 /* ─────────────────────────────────────────
-   FLOATING MUSIC PLAYER — YouTube 스케줄러
-   ─ 콘텐츠 큐: 순서대로 저장, 수동 전환
-   ─ 예약 재생: 요일+시간 지정 → 자동 팝업
-   ─ mini/video 모드, S/M/L 크기, 드래그
-   ─ 콘텐츠 추가: YT_QUEUE 배열에 항목 추가
-   ─ 예약 추가: YT_SCHEDULE 배열에 항목 추가
-───────────────────────────────────────── */
-
-// ── 🎵 헤브론 뮤직 — 두 사역자의 음악 ──────────────
-// Jazz (Joy Kim 사모님 · The Mason Nook) + Healing (오일권 목사님 · Bloom Again Music)
-// 두 채널만 유지하여 "가족·사역의 음악" 두 축으로 단순화 (2026-10-12).
-type GenreItem = { type: "playlist"|"video"; id: string; sub: string };
-type MusicGenre = { id: string; labelKo: string; labelEn: string; items: GenreItem[] };
-
-// 두 채널 — Healing(Bloom Again · 오일권 목사) · Jazz(Joy Kim 사모님)
-// 순서: Healing 을 앞에 (잔잔한 연주곡으로 첫 환대).
-// 기본재생은 id "bloom"(Healing) — FloatingMusicPlayer의 useState.
-const MUSIC_GENRES: MusicGenre[] = [
-  // Healing — 어쿠스틱·앰비언트 연주곡 (AI 음악)
-  // 첫 항목이 기본 재생 — 지금은 Autumn Quiet Hours (최신 발매 2026-10).
-  { id: "bloom", labelKo: "Healing", labelEn: "Healing", items: [
-    { type: "video",    id: "gNejf_F1hpw", sub: "Autumn Quiet Hours" },
-    { type: "playlist", id: "PLHl4MfXsebn14zs3Rj-8W23TS9WO8-Pgb", sub: "Bloom Again Music (전곡)" },
-    { type: "video",    id: "kMPNHuehfCs", sub: "Overflow — Summer Healing" },
-  ] },
-  // Jazz — The Mason Nook (AI 음악)
-  // 첫 항목이 기본 재생.
-  { id: "jazz", labelKo: "Jazz", labelEn: "Jazz", items: [
-    { type: "video",    id: "yCJwrVoxFLI", sub: "Cozy Jazz" },
-    { type: "playlist", id: "PLMgAKjEdoLHsPHqdamlR-BO8o0Q7_dQSk", sub: "The Mason Nook (전곡)" },
-  ] },
-  // Worship — 찬양 (2026-11-23 김목사 추가). 첫 항목이 기본 재생.
-  { id: "worship", labelKo: "Worship", labelEn: "Worship", items: [
-    { type: "video",    id: "xG9KXSf20vk", sub: "Shepherd — Amanda Cook (Cover)" },
-  ] },
-];
-
-const CHILDREN_ITEMS: GenreItem[] = [
-  { type: "video", id: "r8Bte2R56SM", sub: "김찬후" },
-];
-
-type MusicReqItem = { id: string; video_id: string; requester_name: string; time_pref: string; genre: string };
-
-
-const YT_SIZES = [
-  { label: "S", w: 260, h: 146 },
-  { label: "M", w: 340, h: 191 },
-  { label: "L", w: 480, h: 270 },
-];
-
-function FloatingMusicPlayer() {
-  const [active, setActive]           = useState(false);
-  const [mini, setMini]               = useState(false);
-  const [sizeIdx, setSizeIdx]         = useState(1);
-  const [mode, setMode]               = useState<string>("bloom"); // 기본재생 Healing(Bloom Again). 장르 id | "children" | "request"
-  const [subIdx, setSubIdx]           = useState(0);
-  const [musicLang, setMusicLang]     = useState<"ko"|"en">("ko");
-  const [communityQueue, setCommunityQueue] = useState<MusicReqItem[]>([]);
-  const [showRequest, setShowRequest] = useState(false);
-  const [reqForm, setReqForm]         = useState({ url: "", name: "", timePref: "언제나", message: "" });
-  const [reqStatus, setReqStatus]     = useState<"idle"|"loading"|"success"|"error">("idle");
-  const [pos, setPos]                 = useState({ right: 14, bottom: 78 });
-  const dragState                     = useRef<{ startX: number; startY: number; startR: number; startB: number } | null>(null);
-
-  // 글로벌 활성화 훅
-  useEffect(() => {
-    _setMusicActive = setActive;
-    return () => { _setMusicActive = null; };
-  }, []);
-
-  // 승인된 신청곡 fetch
-  useEffect(() => {
-    if (!active) return;
-    fetch(`https://${projectId}.supabase.co/rest/v1/music_requests?status=eq.approved&order=created_at.asc&limit=20`, {
-      headers: { apikey: publicAnonKey, Authorization: `Bearer ${publicAnonKey}` },
-    }).then(r => r.json()).then(d => Array.isArray(d) && setCommunityQueue(d)).catch(() => {});
-  }, [active]);
-
-  // 드래그 핸들러
-  const onDragStart = (e: React.MouseEvent) => {
-    e.preventDefault();
-    dragState.current = { startX: e.clientX, startY: e.clientY, startR: pos.right, startB: pos.bottom };
-    const onMove = (me: MouseEvent) => {
-      if (!dragState.current) return;
-      const dx = me.clientX - dragState.current.startX;
-      const dy = me.clientY - dragState.current.startY;
-      setPos({ right: Math.max(0, dragState.current.startR - dx), bottom: Math.max(0, dragState.current.startB - dy) });
-    };
-    const onUp = () => { dragState.current = null; window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp); };
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseup", onUp);
-  };
-
-  // 곡 신청 제출
-  const submitRequest = async () => {
-    if (!reqForm.url.trim()) return;
-    setReqStatus("loading");
-    try {
-      // /api/submit-music-request 는 2026-07-09 지워진 함수였다.
-      // 살아 있는 /api/submit-form 이 같은 일을 한다 (community_items 저장 + 관리자 메일).
-      // 함수를 새로 만들지 않고 보내는 모양만 맞춘다 (Vercel 12개 한도).
-      const res = await fetch("/api/submit-form", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          type: "music",
-          subject: `[음악 신청] ${reqForm.name?.trim() || "익명"}`,
-          body: [
-            `링크: ${reqForm.url}`,
-            `듣고 싶은 때: ${reqForm.timePref || "언제나"}`,
-            reqForm.message?.trim() ? `하고 싶은 말: ${reqForm.message.trim()}` : "",
-          ].filter(Boolean).join("\n"),
-          name: reqForm.name?.trim() || "",
-          website: reqForm.url,
-        }),
-      });
-      if (res.ok) { setReqStatus("success"); setReqForm({ url: "", name: "", timePref: "언제나", message: "" }); }
-      else setReqStatus("error");
-    } catch { setReqStatus("error"); }
-  };
-
-  if (!active) return null;
-
-  const { w, h } = YT_SIZES[sizeIdx];
-  const barW = mini ? 224 : w;
-
-  // 모드별 서브큐: 장르 id → MUSIC_GENRES, children=어린이, request=신청곡
-  const curItems: { type?: string; id: string; sub: string }[] =
-    mode === "request" ? communityQueue.map(r => ({ id: r.video_id, sub: r.requester_name || "익명" }))
-    : mode === "children" ? CHILDREN_ITEMS
-    : (MUSIC_GENRES.find(g => g.id === mode)?.items ?? MUSIC_GENRES[0].items);
-  const curItem = curItems[subIdx % Math.max(curItems.length, 1)];
-
-  let ytSrc = "";
-  if (curItem?.id) {
-    const itemType = (curItem as GenreItem).type ?? "video";
-    ytSrc = itemType === "playlist"
-      ? `https://www.youtube.com/embed/videoseries?list=${curItem.id}&rel=0&modestbranding=1&playsinline=1`
-      : `https://www.youtube.com/embed/${curItem.id}?rel=0&modestbranding=1&playsinline=1`;
-  }
-
-  const btnStyle: React.CSSProperties = {
-    background: "none", border: "none", cursor: "pointer",
-    color: "var(--color-text-primary)", fontSize: 17, padding: 0,
-    minWidth: 40, minHeight: 44, display: "inline-flex", alignItems: "center", justifyContent: "center",
-    borderRadius: 0, lineHeight: 1, flexShrink: 0,
-  };
-
-  // 장르 탭 버튼 공통 스타일 (active 여부에 따라)
-  const tabBtnStyle = (isActive: boolean): React.CSSProperties => ({
-    background: isActive ? "var(--mint)" : "none",
-    border: "none", borderBottom: isActive ? "2px solid var(--color-border)" : "2px solid transparent",
-    cursor: "pointer", whiteSpace: "nowrap" as const,
-    padding: "0 12px", minHeight: 44, fontSize: 16,
-    fontWeight: isActive ? 700 : 500,
-    color: isActive ? "var(--color-success)" : "var(--color-text-primary)",
-    borderRadius: 0, flexShrink: 0,
-  });
-
-  return (
-    <>
-      {/* ── 곡 신청 모달 ── */}
-      {showRequest && (
-        <div style={{
-          position: "fixed", right: pos.right,
-          bottom: pos.bottom + (mini ? 54 : h + 114),   // 조작 줄이 44px로 커져 자리도 함께 올림 (2026-11-03)
-          zIndex: 9001, width: Math.max(barW, 280),
-          background: "var(--color-text-primary)", border: "1px solid var(--color-border)",
-          borderRadius: 0, padding: 14,
-        }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-            <span style={{ fontSize: 17, fontWeight: 700, color: "var(--color-text-inverse)" }}>곡 신청</span>
-            <button onClick={() => { setShowRequest(false); setReqStatus("idle"); }} aria-label="곡 신청 닫기" style={btnStyle}><X size={18} strokeWidth={2} aria-hidden="true" /></button>
-          </div>
-          {reqStatus === "success" ? (
-            <div style={{ textAlign: "center", padding: "16px 0" }}>
-              <div style={{ fontSize: 16, color: "var(--color-text-inverse)", marginTop: 4 }}>신청되었습니다!</div>
-              <div style={{ fontSize: 16, color: "var(--color-text-inverse)", marginTop: 4 }}>검토 후 신청곡 탭에서 재생됩니다.</div>
-            </div>
-          ) : (
-            <>
-              {(["url","name","message"] as const).map((field, fi) => (
-                <input key={fi} type="text"
-                  placeholder={field === "url" ? "YouTube 링크 (필수)" : field === "name" ? "이름 (선택)" : "메모 (선택)"}
-                  value={reqForm[field]}
-                  onChange={e => setReqForm(p => ({ ...p, [field]: e.target.value }))}
-                  aria-label={field === "url" ? "YouTube 링크 (필수)" : field === "name" ? "이름 (선택)" : "메모 (선택)"}
-                  style={{ width: "100%", boxSizing: "border-box", padding: "0 12px", minHeight: 44, marginBottom: 8, borderRadius: 12, border: "1px solid var(--color-border)", background: "transparent", color: "var(--color-text-inverse)", fontSize: 17 }}
-                />
-              ))}
-              <select value={reqForm.timePref} onChange={e => setReqForm(p => ({ ...p, timePref: e.target.value }))}
-                aria-label="듣고 싶은 시간"
-                style={{ width: "100%", boxSizing: "border-box", padding: "0 12px", minHeight: 44, marginBottom: 10, borderRadius: 12, border: "1px solid var(--color-border)", background: "var(--color-text-primary)", color: "var(--color-text-inverse)", fontSize: 17 }}>
-                {["언제나","새벽 (5-7시)","아침 (9-11시)","오후 (1-5시)","저녁 (7-10시)"].map(t => <option key={t} value={t}>{t}</option>)}
-              </select>
-              <button onClick={submitRequest} disabled={reqStatus === "loading" || !reqForm.url.trim()}
-                style={{ width: "100%", minHeight: 44, borderRadius: 12, border: "none", cursor: reqForm.url.trim() ? "pointer" : "not-allowed", background: reqForm.url.trim() ? "var(--color-text-primary)" : "transparent", color: reqForm.url.trim() ? "var(--color-text-inverse)" : "var(--color-text-inverse)", fontSize: 18, fontWeight: 700 }}>
-                {reqStatus === "loading" ? "신청 중..." : "신청하기"}
-              </button>
-              {reqStatus === "error" && <div style={{ fontSize: 16, color: "var(--color-text-inverse)", textAlign: "center", marginTop: 6 }}>오류가 발생했습니다. 다시 시도해주세요.</div>}
-            </>
-          )}
-        </div>
-      )}
-
-      {/* ── 메인 플레이어 ── */}
-      <div style={{
-        position: "fixed", right: pos.right, bottom: pos.bottom,
-        zIndex: 9000, width: barW,
-        borderRadius: mini ? 0 : 0,
-        overflow: "visible",
-        transition: "width 0.25s ease",
-      }}>
-
-        {/* 장르 탭 */}
-        {!mini && (
-          <div style={{
-            background: "var(--color-text-primary)", border: "1px solid var(--color-border)",
-            borderBottom: "none", borderRadius: 0,
-            display: "flex", alignItems: "flex-end", gap: 2, padding: "6px 8px 0",
-            overflowX: "auto", scrollbarWidth: "none" as const,
-          }}>
-            {/* 두 채널 — Healing(Bloom Again · 오일권 목사) · Jazz(Joy Kim 사모님) */}
-            {MUSIC_GENRES.map(g => (
-              <button key={g.id} onClick={() => { setMode(g.id); setSubIdx(0); }}
-                style={tabBtnStyle(mode === g.id)}>
-                {musicLang === "ko" ? g.labelKo : g.labelEn}
-              </button>
-            ))}
-            <button onClick={() => setMusicLang(l => l === "ko" ? "en" : "ko")}
-              aria-label={musicLang === "ko" ? "제목을 영어로" : "제목을 한국어로"}
-              style={{ marginLeft: "auto", flexShrink: 0, display: "flex", alignItems: "center", gap: 2, background: "none", border: "none", borderRadius: 12, padding: "0 10px", minHeight: 44, cursor: "pointer" }}>
-              <span style={{ fontSize: 16, fontWeight: musicLang === "ko" ? 800 : 500, color: musicLang === "ko" ? "var(--color-text-inverse)" : "var(--color-text-inverse)" }}>한</span>
-              <span aria-hidden="true" style={{ fontSize: 16, color: "var(--color-text-inverse)" }}>/</span>
-              <span style={{ fontSize: 16, fontWeight: musicLang === "en" ? 800 : 500, color: musicLang === "en" ? "var(--color-text-inverse)" : "var(--color-text-inverse)" }}>EN</span>
-            </button>
-          </div>
-        )}
-
-        {/* 제목 바 (드래그 핸들) */}
-        <div onMouseDown={onDragStart} style={{
-          background: "var(--color-text-primary)",
-          border: "1px solid var(--color-border)",
-          borderTop: mini ? undefined : "none",
-          borderRadius: mini ? 0 : 0,
-          display: "flex", alignItems: "center", gap: 0,
-          padding: "0 4px 0 12px", cursor: "grab", userSelect: "none" as const,
-          borderBottom: mini ? undefined : "1px solid var(--color-border)",
-        }}>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="var(--color-text-inverse)" aria-hidden="true" style={{ flexShrink: 0, marginRight: 8 }}><path d="M7 4v16l13-8z" /></svg>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 17, fontWeight: 700, color: "var(--color-text-inverse)", whiteSpace: "nowrap" as const, overflow: "hidden", textOverflow: "ellipsis" }}>
-              {(() => { const g = MUSIC_GENRES.find(x => x.id === mode); return g ? g.labelEn : "Healing"; })()}
-              {curItem?.sub ? ` — ${curItem.sub}` : ""}
-            </div>
-            <div style={{ fontSize: 16, color: "var(--color-text-inverse)", whiteSpace: "nowrap" as const, overflow: "hidden", textOverflow: "ellipsis" }}>
-              {mini ? "재생 중" : "Hebron Music"}
-            </div>
-          </div>
-
-          {/* 곡 신청 버튼 */}
-          <button onClick={(e) => { e.stopPropagation(); setShowRequest(p => !p); setReqStatus("idle"); }}
-            title="곡 신청" aria-label="곡 신청" aria-expanded={showRequest} style={{ ...btnStyle, fontWeight: 700, fontSize: 21, color: "var(--color-text-inverse)" }}>+</button>
-
-          {/* 서브큐 이전/다음 (2개 이상일 때) */}
-          {curItems.length > 1 && !mini && (
-            <>
-              <button onClick={(e) => { e.stopPropagation(); setSubIdx(i => (i - 1 + curItems.length) % curItems.length); }} aria-label="이전 곡" style={{ ...btnStyle, fontSize: 21 }}>‹</button>
-              <button onClick={(e) => { e.stopPropagation(); setSubIdx(i => (i + 1) % curItems.length); }} aria-label="다음 곡" style={{ ...btnStyle, fontSize: 21 }}>›</button>
-            </>
-          )}
-
-          {/* 크기 전환 */}
-          {!mini && (
-            <button onClick={(e) => { e.stopPropagation(); setSizeIdx(i => (i + 1) % 3); }} aria-label={`영상 크기 바꾸기 — 지금 ${YT_SIZES[sizeIdx].label}`}
-              style={{ ...btnStyle, fontWeight: 700, fontSize: 17, color: "var(--color-text-inverse)" }}>
-              {YT_SIZES[sizeIdx].label}
-            </button>
-          )}
-          <button onClick={(e) => { e.stopPropagation(); setMini(p => !p); }} title={mini ? "영상 펼치기" : "오디오만"} aria-label={mini ? "영상 펼치기" : "소리만 듣기"} style={btnStyle}>
-            {mini ? "□" : "▬"}
-          </button>
-          <button onClick={(e) => { e.stopPropagation(); setActive(false); }} aria-label="음악 끄기" style={btnStyle}><X size={18} strokeWidth={2} aria-hidden="true" /></button>
-        </div>
-
-        {/* YouTube iframe */}
-        <div style={{
-          width: mini ? 1 : w, height: mini ? 1 : h,
-          overflow: "hidden", opacity: mini ? 0 : 1,
-          transition: "opacity 0.2s, width 0.25s, height 0.25s",
-          borderRadius: 0, background: "var(--color-text-primary)",
-          pointerEvents: mini ? "none" : "auto",
-          position: mini ? "absolute" : "relative",
-        }}>
-          {ytSrc ? (
-            <iframe key={mode + subIdx} src={ytSrc} width={w} height={h}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen style={{ border: "none", display: "block" }} title="Hebron Music" />
-          ) : (
-            <div style={{ width: w, height: h, display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column" as const, gap: 8 }}>
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-inverse)" strokeWidth="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-              <div style={{ fontSize: 16, color: "var(--color-text-inverse)", textAlign: "center" as const, padding: "0 16px" }}>
-                {mode === "request" ? "신청곡이 없습니다. + 버튼으로 신청해보세요!" : "콘텐츠 준비 중입니다."}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </>
-  );
-}
-
-/* ─────────────────────────────────────────
    VIRAL: 공유 섹션 — 카카오·문자·SNS·WhatsApp·이메일·복사
    스크린샷 디자인: 대형 노란 버튼 + 3개 보조 버튼
 ───────────────────────────────────────── */
@@ -11866,7 +11563,7 @@ function GrowthShareSection({ lang }: { lang: string }) {
               <span style={{ display: "block", fontSize: 17, fontWeight: 400, color: "var(--color-text-secondary)" }}>
                 {ko ? "다른 화면으로 가도 계속 들려요" : "Keeps playing while you browse"}
               </span>
-              <span style={{ display: "block", fontSize: 16, fontWeight: 400, color: "var(--color-text-secondary)" }}>Healing · Jazz</span>
+              <span style={{ display: "block", fontSize: 16, fontWeight: 400, color: "var(--color-text-secondary)" }}>Jazz · Healing · Worship</span>
             </span>
             <span style={{ flexShrink: 0, color: "var(--color-primary)", fontSize: 18 }}>{ko ? "듣기" : "Play"}</span>
           </button>
@@ -29425,10 +29122,10 @@ function AppBar({ onHome, onSearch }: { onHome?: () => void; onSearch?: () => vo
 
   return (
     <>
-    {/* 좁은 화면: 첫 줄(표지·언어)은 함께 올라가고 둘째 줄(도시·검색)만 위에 남는다. 넓은 화면: 한 줄 */}
+    {/* 좁은 화면: 첫 줄(표지·언어)은 함께 올라가고 둘째 줄(도시·음악·검색)만 위에 남는다. 넓은 화면: 한 줄 */}
     <header className="sticky top-[-76px] min-[900px]:top-0 z-40 w-full" style={{ background: "var(--color-surface)" }}>
       <div className="jg">
-        <div className="grid grid-cols-[1fr_auto] min-[900px]:flex items-center px-[20px] min-[900px]:px-[40px] min-[900px]:gap-[28px] min-[900px]:py-[6px]">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] min-[900px]:flex items-center px-[20px] min-[900px]:px-[40px] min-[900px]:gap-[28px] min-[900px]:py-[6px]">
           {/* 로고 — 클릭하면 홈. 큰 화면에서는 옆 메뉴에 있다 */}
           <div className="lg:hidden h-[76px] flex items-center">
             <button type="button" onClick={onHome} style={{ display: "block", padding: 0, textAlign: "left", cursor: onHome ? "pointer" : "default" }}>
@@ -29440,7 +29137,7 @@ function AppBar({ onHome, onSearch }: { onHome?: () => void; onSearch?: () => vo
             </button>
           </div>
           {/* 언어 — 바꿀 언어의 이름을 글자로 */}
-          <div className="min-[900px]:order-4">
+          <div className="justify-self-end min-[900px]:order-4">
             <button type="button" className="tl-b" onClick={() => setLang(lang === "ko" ? "en" : "ko")}
               aria-label={lang === "ko" ? "Switch to English" : "한국어로 바꾸기"}>
               {lang === "ko" ? "English" : "한국어"}
@@ -29458,11 +29155,14 @@ function AppBar({ onHome, onSearch }: { onHome?: () => void; onSearch?: () => vo
               </svg>
             </button>
           </div>
-          {onSearch && (
-            <div>
-              <button type="button" className="tl-b" onClick={onSearch}>{lang === "ko" ? "검색" : "Search"}</button>
-            </div>
-          )}
+          {/* 음악은 늘 위에 남는 줄에 둔다 — 글을 읽어 내려가다가도 바로 켜고 다시 부를 수 있게 */}
+          <div className="flex items-center gap-[16px] min-[900px]:gap-[28px]">
+            <button type="button" className="tl-b mz-o" onClick={activateMusic}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              {lang === "ko" ? "음악" : "Music"}
+            </button>
+            {onSearch && <button type="button" className="tl-b" onClick={onSearch}>{lang === "ko" ? "검색" : "Search"}</button>}
+          </div>
         </div>
       </div>
     </header>
@@ -30183,8 +29883,6 @@ export function HebronGuide() {
         {showTranslate && <TranslateModal onClose={() => setShowTranslate(false)} lang={lang}
           onNavigate={(tab) => { setActiveNav(tab); setShowTranslate(false); }} />}
 
-        {/* 🎵 고정 뮤직 플레이어 — 탭 이동해도 재생 유지 */}
-        <FloatingMusicPlayer />
 
         <BottomNav
           activeIndex={activeNav}

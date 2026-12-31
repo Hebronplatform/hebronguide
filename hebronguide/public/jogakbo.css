@@ -462,3 +462,40 @@ html[lang="en"] .jg .hero-t{flex:1 1 560px;max-width:740px}
 .jg .ft .in>.ft-b:first-child{margin-top:0}
 }
 @media (prefers-reduced-motion:reduce){.jg *{animation:none;transition:none}}
+/* ━━ 헤브론 뮤직 (동작은 /jogakbo-music.js) — 영상은 YouTube 규칙에 따라 200px 밑으로 줄이지 않는다 ━━ */
+.jg .mz-o{display:inline-flex;align-items:center;gap:6px}
+.jg .mz-o svg{flex:none}
+/* 첫 화면: 좁으면 둘째 줄 끝(도시 화면과 같은 자리), 넓으면 English 옆 */
+.jg .hd .mz-p{font-size:17px}
+@media (max-width:899px){.jg .mz-d{display:none}.jg .mz-d+*{margin-left:0}}
+@media (min-width:900px){.jg .mz-p{display:none}}
+@media (max-width:359px){.jg .mz-o svg{display:none}}
+/* 영어는 글자가 길어, 메뉴 안에도 있는 People을 뺀다 */
+@media (max-width:379px){html[lang="en"] .jg .gn:has(.mz-p) .tl[href="/people/"]{display:none}}
+.jg.mz{position:fixed;right:12px;bottom:78px;z-index:9000;width:480px;max-width:calc(100vw - 24px);max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);display:flex;flex-direction:column;box-sizing:border-box;border:2px solid var(--ink);line-height:1.4}
+.jg.mz[hidden],.mz [hidden]{display:none!important}
+.jg.mz:focus{outline:0}
+.mz-h{flex:none;display:flex;align-items:center;min-height:48px;padding:0 4px 0 14px;background:var(--mint);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.jg .mz-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
+.mz-t span{margin-left:8px;color:var(--sub);font-size:16px}
+.mz-b{flex:none;border:0;background:transparent;color:var(--ink);font:inherit;font-size:17px;font-weight:700;line-height:24px;min-width:44px;min-height:48px;padding:10px;white-space:nowrap;cursor:pointer}
+.mz-b:hover{color:var(--primary);text-decoration:underline;text-underline-offset:4px}
+.mz-v{flex:none;height:calc((min(480px,100vw - 24px) - 4px)*.5625);min-height:200px;background:var(--mist)}
+.mz-v iframe{display:block;border:0;width:100%;height:100%}
+.mz-l{overflow:auto;overscroll-behavior:contain;padding:10px 12px 4px}
+.mz-g{display:flex;gap:6px}
+.mz .mz-g .tab{min-height:44px;padding:9px 14px}
+.mz-n{display:flex;margin:2px -10px 0}
+.mz-r{margin-left:auto}
+.mz-f label{display:block;margin-top:10px;font-size:16px;font-weight:600}
+.mz-f .inp{margin-top:4px;min-height:48px;padding:11px 14px}
+.mz-f .btn{width:100%;margin:14px 0 10px}
+.mz-f .btn:disabled{opacity:.55;cursor:default}
+.jg .mz-s{font-size:16px;font-weight:600}
+.jg .mz-s:not(:empty){padding:4px 0 12px}
+.jg.mz-sm{width:204px}
+.mz-sm .mz-v{height:200px}
+.mz-sm .mz-l,.mz-sm .mz-t span{display:none}
+.mz-sm .mz-h{padding-left:8px}
+.mz-sm .mz-t{font-size:16px}
+.mz-sm .mz-b{font-size:16px;padding:10px 6px}

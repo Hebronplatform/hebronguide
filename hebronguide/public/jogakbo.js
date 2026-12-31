@@ -1,6 +1,6 @@
-/* ━━━ 조각보 — 모든 페이지가 같이 쓰는 동작: 언어 바꾸기, 메뉴 열고 닫기 ━━━
+/* ━━━ 조각보 — 모든 페이지가 같이 쓰는 동작: 언어 바꾸기, 메뉴 열고 닫기, 음악 켜기 ━━━
    화면은 /jogakbo.css, 기준은 docs/DESIGN_JOGAKBO.md
-   ⚠️ HTML의 onclick 은 전역 함수만 본다 — toggleLang, openMenu, closeMenu, toggleMenu 는 전역으로 둔다. */
+   ⚠️ HTML의 onclick 은 전역 함수만 본다 — toggleLang, openMenu, closeMenu, toggleMenu, openMusic 은 전역으로 둔다. */
 (function () {
   var root = document.documentElement;
   function id(x) { return document.getElementById(x); }
@@ -18,6 +18,17 @@
     try { localStorage.setItem('hg_lang', root.lang); } catch (e) {}
     label();
     document.dispatchEvent(new CustomEvent('hg-lang', { detail: root.lang }));
+  };
+
+  /* 헤브론 뮤직 — 단추를 처음 누를 때만 /jogakbo-music.js 를 불러온다 (도시 안내의 activateMusic 도 같은 파일을 쓴다) */
+  window.openMusic = function () {
+    if (window.hgMusic) return window.hgMusic.open();
+    if (id('hgMusicJs')) return;
+    var s = document.createElement('script');
+    s.id = 'hgMusicJs'; s.src = '/jogakbo-music.js';
+    s.onload = function () { window.hgMusic.open(); };
+    s.onerror = function () { s.remove(); };
+    document.head.appendChild(s);
   };
 
   function set(on) {
