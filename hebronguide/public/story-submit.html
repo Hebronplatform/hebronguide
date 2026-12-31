@@ -329,13 +329,13 @@ footer{background:rgba(255,255,255,.02);border-top:1px solid var(--border);text-
   <div class="protect-bar">
     <div class="protect-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg></div>
     <div class="protect-text ko">
-      <strong>이름과 세부 사항은 반드시 보호됩니다.</strong><br>
-      이름·장소는 변경하고, 감정·사건의 본질만 살립니다.
+      <strong>이름은 고르신 대로만 표시합니다.</strong><br>
+      장소와 세부 사항은 바꾸고, 감정과 사건의 본질만 살립니다.
       글을 올리기 전 편집팀이 감수한 후에 올립니다.
     </div>
     <div class="protect-text en">
-      <strong>Names and details are always protected.</strong><br>
-      We change names and locations, but preserve the emotional truth.
+      <strong>Your name appears only the way you choose.</strong><br>
+      We change places and details, but preserve the emotional truth.
       Our editorial team reviews before publishing.
     </div>
   </div>
@@ -359,8 +359,8 @@ footer{background:rgba(255,255,255,.02);border-top:1px solid var(--border);text-
         <div>
           <div class="step-title ko">HebronGuide팀이 K-드라마 5막으로 재구성 (48시간)</div>
           <div class="step-title en">Our team dramatizes into 5-act structure (48 hrs)</div>
-          <div class="step-desc ko">이름·장소 변경, 감동 유지, 희망으로 마무리. 한/영 두 버전으로 완성합니다.</div>
-          <div class="step-desc en">Names and locations changed. Emotion preserved. Ends with hope. Both Korean and English versions.</div>
+          <div class="step-desc ko">이름은 고르신 대로, 장소 변경, 감동 유지, 희망으로 마무리. 한/영 두 버전으로 완성합니다.</div>
+          <div class="step-desc en">Your name appears the way you chose. Locations changed. Emotion preserved. Ends with hope. Both Korean and English versions.</div>
         </div>
       </div>
       <div class="step">
@@ -483,7 +483,7 @@ footer{background:rgba(255,255,255,.02);border-top:1px solid var(--border);text-
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">
             <label style="display:flex;align-items:center;gap:6px;background:var(--surface);border:1.5px solid var(--border2);border-radius:10px;padding:8px 14px;cursor:pointer;font-size:.82rem;font-weight:600">
               <input type="radio" name="s_privacy" value="anonymous" checked style="accent-color:var(--gold)">
-              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg> <span class="ko">완전 익명</span><span class="en">Anonymous</span></span>
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg> <span class="ko">익명</span><span class="en">Anonymous</span></span>
             </label>
             <label style="display:flex;align-items:center;gap:6px;background:var(--surface);border:1.5px solid var(--border2);border-radius:10px;padding:8px 14px;cursor:pointer;font-size:.82rem;font-weight:600">
               <input type="radio" name="s_privacy" value="pseudonym" style="accent-color:var(--gold)">
@@ -494,23 +494,26 @@ footer{background:rgba(255,255,255,.02);border-top:1px solid var(--border);text-
               <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9.5 5V4a2.5 2.5 0 0 1 5 0v1"/><path d="M9 4.5h6"/></svg> <span class="ko">실명 공개</span><span class="en">Real Name</span></span>
             </label>
           </div>
+          <div aria-live="polite">
+            <div id="pv_anonymous" style="font-size:.82rem;line-height:1.7;margin-top:10px"><span class="ko">이름을 묻지 않습니다. 이야기에는 “익명”이라고만 남습니다.</span><span class="en">We don’t ask for your name. The story is kept as “Anonymous.”</span></div>
+            <div id="pv_pseudonym" style="font-size:.82rem;line-height:1.7;margin-top:10px;display:none"><span class="ko">적어 주신 가명이 이야기와 함께 남습니다. 본명은 적지 말아 주세요.</span><span class="en">The pen name you enter is kept with the story. Please don’t enter your real name.</span></div>
+            <div id="pv_real" style="font-size:.82rem;line-height:1.7;margin-top:10px;display:none"><span class="ko">적어 주신 이름이 이야기와 함께 남고, 글을 올릴 때 그대로 공개됩니다.</span><span class="en">Your name is kept with the story and shown publicly when it is published.</span></div>
+          </div>
           <div style="font-size:.75rem;color:var(--muted);margin-top:8px" class="ko">기본값은 익명입니다. 어떤 선택이든 이야기의 가치는 동일합니다.</div>
           <div style="font-size:.75rem;color:var(--muted);margin-top:8px" class="en">Default is anonymous. Every choice is equally valid.</div>
         </div>
 
-        <div class="field">
-          <label ko class="ko">연락용 이름 (내부용만)</label>
-          <label class="en">Contact Name (internal only)</label>
-          <input type="text" id="s_name" placeholder="독자에게 공개되지 않습니다 / Not shown publicly" autocomplete="name">
+        <div class="field full">
+          <label for="s_email"><span class="ko">이메일</span><span class="en">Email</span> <span id="em_opt"><span style="font-weight:400;color:var(--muted);font-size:.75rem"><span class="ko">(선택)</span><span class="en">(optional)</span></span></span><span id="em_req" style="display:none">*</span></label>
+          <input type="email" id="s_email" maxlength="254" placeholder="you@email.com" autocomplete="email" aria-describedby="s_email_h">
+          <div id="s_email_h" style="font-size:.82rem;line-height:1.7"><span class="ko">이야기와 따로 운영팀 메일함으로만 갑니다. 사이트에 저장하거나 공개하지 않습니다. 적으시면 글을 올리기 전에 초안을 보내 드립니다.</span><span class="en">It goes only to our team’s mailbox, apart from your story. It is not stored on the site or made public. If you give it, we send you a draft before publishing.</span></div>
         </div>
-        <div class="field">
-          <label class="ko">이메일 * (결과 확인용)</label>
-          <label class="en">Email * (for review)</label>
-          <input type="email" id="s_email" placeholder="you@email.com" required autocomplete="email">
+        <div class="field" id="fd_name" style="display:none">
+          <label for="s_name"><span id="nm_pseudonym"><span class="ko">쓰실 가명</span><span class="en">Pen name</span></span><span id="nm_real" style="display:none"><span class="ko">공개할 이름</span><span class="en">Name to show</span></span> *</label>
+          <input type="text" id="s_name" maxlength="60" autocomplete="off">
         </div>
-        <div class="field">
-          <label class="ko">소속 교회 <span style="font-weight:400;color:var(--muted);font-size:.75rem">(선택)</span></label>
-          <label class="en">Church <span style="font-weight:400;color:var(--muted);font-size:.75rem">(optional)</span></label>
+        <div class="field" id="fd_church" style="display:none">
+          <label for="s_church"><span class="ko">소속 교회</span><span class="en">Church</span> <span style="font-weight:400;color:var(--muted);font-size:.75rem"><span class="ko">(선택)</span><span class="en">(optional)</span></span></label>
           <input type="text" id="s_church" placeholder="○○ Church / 교회">
         </div>
         <div class="field">
@@ -625,7 +628,7 @@ footer{background:rgba(255,255,255,.02);border-top:1px solid var(--border);text-
             </optgroup>
           </select>
         </div>
-        <div class="field">
+        <div class="field" id="fd_when">
           <label class="ko">시기 (대략)</label>
           <label class="en">Approximate Time Period</label>
           <input type="text" id="s_when" placeholder="예: 2019년경 / around 2019...">
@@ -747,15 +750,23 @@ Ex: She now serves as the new members coordinator at the Korean church in Dubai.
         placeholder="예: 이 분은 현재도 우리 교회 성도이니 특히 도시명도 바꿔주세요 / Please change even the city name as this person is still in our congregation..."></textarea>
     </div>
 
+    <!-- 무엇이 남는지 -->
+    <div class="agree-box">
+      <strong style="font-size:.9rem"><span class="ko">보내시면 이렇게 남습니다</span><span class="en">What we keep</span></strong>
+      <ul style="font-size:.82rem;line-height:1.85;margin:10px 0 0;padding-left:18px">
+        <li><span class="ko">보내 주신 이야기, 도시, 시기, 인물 유형과 고르신 이름 표시를 저장합니다.</span><span class="en">We store your story, the city, the period, the type of person and how you chose to be named.</span></li>
+        <li><span class="ko">AI가 부적절한 내용이 있는지 먼저 살펴보고, 사람이 확인한 뒤에 올립니다.</span><span class="en">An AI service first checks for harmful content. A person reviews it before anything is published.</span></li>
+        <li><span class="ko">이야기 안에 적으신 이름, 전화번호, 주소는 저장될 때 그대로 남습니다. 남기고 싶지 않은 것은 빼고 적어 주세요.</span><span class="en">Names, phone numbers or addresses you write inside the story are stored as written. Please leave out anything you don’t want kept.</span></li>
+        <li><span class="ko">고치거나 지우고 싶으시면 hebronplatform@gmail.com으로 알려 주세요.</span><span class="en">To change or remove your story, write to hebronplatform@gmail.com.</span></li>
+      </ul>
+    </div>
+
     <!-- 동의 -->
     <div class="agree-box">
       <label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer;">
         <input type="checkbox" id="s_agree" required style="width:18px;height:18px;margin-top:3px;flex-shrink:0;accent-color:var(--gold);">
         <span style="font-size:.82rem;color:var(--muted);line-height:1.85;">
-          <span class="ko">제출한 내용이 HebronGuide 이야기 스튜디오에 의해 재구성되는 것에 동의합니다.
-          이름·장소 등 식별 정보는 변경되며, 출판 전 최종 확인 이메일이 발송됩니다.</span>
-          <span class="en">I agree that the submitted content may be dramatized by the HebronGuide Story Studio.
-          Names and identifying details will be changed. A review email will be sent before publication.</span>
+          <span class="ko">제출한 내용이 HebronGuide 이야기 스튜디오에 의해 재구성되는 것에 동의합니다. 이야기 속 장소와 세부 사항은 바뀌고, 제 이름은 위에서 고른 방식대로 표시됩니다. 이메일을 적은 경우에는 출판 전에 확인 이메일을 받습니다.</span><span class="en">I agree that the submitted content may be dramatized by the HebronGuide Story Studio. Places and details in the story will be changed, and my name will appear the way I chose above. If I gave an email address, I will receive a review email before publication.</span>
         </span>
       </label>
     </div>
@@ -780,11 +791,11 @@ Ex: She now serves as the new members coordinator at the Korean church in Dubai.
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 3l1.7 5.6L19 10l-5.3 1.4L12 17l-1.7-5.6L5 10l5.3-1.4z"/></svg> <span class="ko">이야기 제출하기</span><span class="en">Submit My Story</span>
       </button>
       <p class="submit-note ko">
-        48시간 이내 HebronGuide팀이 연락드립니다.<br>
+        이메일을 적으신 분께는 48시간 이내에 HebronGuide팀이 연락드립니다.<br>
         당신의 이야기 하나가 전 세계 나그네에게 희망이 됩니다.
       </p>
       <p class="submit-note en">
-        Our team will contact you within 48 hours.<br>
+        If you gave an email address, our team will contact you within 48 hours.<br>
         Your one story becomes hope for immigrants arriving around the world.
       </p>
     </div>
@@ -796,15 +807,15 @@ Ex: She now serves as the new members coordinator at the Korean church in Dubai.
     <div class="thanks-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 3v7"/><path d="M9 6l3 4 3-4"/><path d="M7 21c0-4 2-7 5-7s5 3 5 7z"/></svg></div>
     <div class="thanks-title ko">이야기를 나눠주셔서 감사합니다.</div>
     <div class="thanks-title en">Thank you for sharing your story.</div>
+    <div class="thanks-desc" id="ty_sent"><span class="ko">48시간 이내에 재구성된 이야기 초안을 이메일로 보내드립니다. 확인하신 후 출판됩니다.</span><span class="en">We’ll send you a draft of the dramatized story by email within 48 hours. It will be published only after your review and approval.</span></div>
+    <div class="thanks-desc" id="ty_none" style="display:none"><span class="ko">이메일을 남기지 않으셔서 초안은 보내 드리지 않습니다. 편집팀이 읽고 확인한 뒤에 올립니다.</span><span class="en">You didn’t leave an email address, so we won’t send a draft. Our editors will read and review the story before publishing it.</span></div>
+    <div class="thanks-desc" id="ty_failed" style="display:none"><span class="ko">이야기는 잘 받았지만 이메일 주소가 전해지지 않았습니다. 초안을 받아 보시려면 hebronplatform@gmail.com으로 알려 주세요.</span><span class="en">We received your story, but your email address didn’t reach us. To receive the draft, please write to hebronplatform@gmail.com.</span></div>
+    <div class="thanks-desc" id="ty_ref" style="display:none"><span class="ko">접수번호</span><span class="en">Reference number</span> <b id="ty_no"></b><br><span class="ko">고치거나 지우고 싶으실 때 이 번호를 알려 주세요.</span><span class="en">Please give us this number if you want to change or remove your story.</span></div>
     <div class="thanks-desc ko">
-      48시간 이내에 재구성된 이야기 초안을 이메일로 보내드립니다.<br>
-      확인하신 후 출판됩니다.<br><br>
       당신의 이야기 하나가<br>
       낯선 도시에 혼자 도착한 누군가의 손을 잡아줄 것입니다.
     </div>
     <div class="thanks-desc en">
-      We'll send you a draft of the dramatized story within 48 hours.<br>
-      It will be published only after your review and approval.<br><br>
       Your story will reach out and hold the hand<br>
       of someone arriving alone in an unfamiliar city.
     </div>
@@ -866,12 +877,40 @@ function setWriteLang(lang,el){
   document.getElementById('s_writelang').value=lang;
 }
 
+/* 이름 표시 방식: 고른 것에 따라 필요한 칸만 보이고, 무엇이 남는지 알려 준다 */
+function namingMode(){
+  var r = document.querySelector('#storyForm input[name="s_privacy"]:checked');
+  return r ? r.value : 'anonymous';
+}
+function applyNaming(){
+  var m = namingMode();
+  function show(id, on){ document.getElementById(id).style.display = on ? '' : 'none'; }
+  var name = document.getElementById('s_name'), email = document.getElementById('s_email');
+  show('fd_name', m !== 'anonymous');
+  show('fd_church', m === 'real');
+  name.required = m !== 'anonymous';
+  name.setAttribute('autocomplete', m === 'real' ? 'name' : 'off');
+  email.required = m === 'real';
+  ['anonymous', 'pseudonym', 'real'].forEach(function(k){ show('pv_' + k, k === m); });
+  show('nm_pseudonym', m !== 'real'); show('nm_real', m === 'real');
+  show('em_req', m === 'real'); show('em_opt', m !== 'real');
+  document.getElementById('fd_when').classList.toggle('full', m === 'pseudonym');
+}
+(function(){
+  var rs = document.querySelectorAll('#storyForm input[name="s_privacy"]');
+  for (var i = 0; i < rs.length; i++) rs[i].addEventListener('change', applyNaming);
+  window.addEventListener('pageshow', applyNaming);   // 뒤로 가기로 돌아와도 맞춘다
+  applyNaming();
+})();
+
 /* 제출 */
 function submitStory(e){
   e.preventDefault();
-  var name   = document.getElementById('s_name').value.trim();
+  var mode   = namingMode();
+  // 익명이면 이름과 교회는 읽지도 보내지도 않는다
+  var name   = mode === 'anonymous' ? '' : document.getElementById('s_name').value.trim();
   var email  = document.getElementById('s_email').value.trim();
-  var church = document.getElementById('s_church').value.trim();
+  var church = mode === 'real' ? document.getElementById('s_church').value.trim() : '';
   var city   = document.getElementById('s_city').value;
   var when   = document.getElementById('s_when').value.trim();
   var type   = document.getElementById('s_type').value;
@@ -886,9 +925,8 @@ function submitStory(e){
   var body =
     '[HebronGuide 이야기 스튜디오 — 전 세계 이야기 제출]\n\n' +
     '── 기본 정보 ──\n' +
-    '이름 / Name: ' + name + '\n' +
-    '이메일 / Email: ' + email + '\n' +
-    '교회 / Church: ' + (church||'미기재') + '\n' +
+    // 이름과 이메일은 본문에 넣지 않는다. 아래에서 따로 보낸다
+    (church ? '교회 / Church: ' + church + '\n' : '') +
     '도시 / City: ' + city + '\n' +
     '시기 / Period: ' + (when||'미기재') + '\n' +
     '인물 유형 / Person Type: ' + type + '\n' +
@@ -908,7 +946,11 @@ function submitStory(e){
   if (btn) { btn.disabled = true; btn.textContent = '보내는 중…'; }
 
   function reset(){ if (btn) { btn.disabled = false; btn.textContent = btnLabel; } }
-  function showThanks(){
+  function showThanks(d){
+    var c = d.contact || (email ? 'sent' : 'none');
+    ['sent', 'none', 'failed'].forEach(function(k){ document.getElementById('ty_' + k).style.display = k === c ? '' : 'none'; });
+    document.getElementById('ty_ref').style.display = d.ref ? '' : 'none';
+    document.getElementById('ty_no').textContent = d.ref || '';
     document.getElementById('storyForm').style.display='none';
     var t=document.getElementById('thankYou');
     t.style.display='block';
@@ -923,7 +965,9 @@ function submitStory(e){
     body: JSON.stringify({
       type: 'story_studio',   // 2층 큐레이션 (5막)
       role: type,             // 인물 유형 (목사·평신도·이민자)
-      name: name, email: email,
+      display: mode,          // 이름 표시: anonymous, pseudonym, real
+      name: name,             // 익명이면 빈칸
+      email: email,           // 이야기와 따로 운영팀 메일함으로만 간다
       city: city, city_slug: city,
       content: body,          // 5개 질문 재구성 텍스트
       title: subject,
@@ -934,7 +978,7 @@ function submitStory(e){
   .then(function(r){ return r.json().catch(function(){ return {}; }); })
   .then(function(d){
     if (d && d.rejected) { alert(d.message || '이 내용은 지금 게시하기 어렵습니다.'); reset(); return; }
-    if (d && (d.ok || d.saved)) { showThanks(); }
+    if (d && (d.ok || d.saved)) { showThanks(d); }
     else { alert((d && d.error) || '제출에 문제가 있었습니다. 잠시 후 다시 시도해 주세요.'); reset(); }
   })
   .catch(function(){ alert('네트워크 오류입니다. 잠시 후 다시 시도해 주세요.'); reset(); });
