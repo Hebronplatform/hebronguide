@@ -335,7 +335,7 @@ export default async function handler(req, res) {
     emoji:        "⛪",
     name:         churchName,
     name_en:      churchNameEn || churchName,
-    description:  buildDesc({ denomination, pastor, address, serviceTimes, phone, email, website, kakao, description }),
+    description:  buildDesc({ denomination, pastor, pastorEn, address, serviceTimes, phone, email, website, kakao, description, hebronPartner, hcmi }),
     pastor:       pastor || null,
     phone:        phone || null,
     email:        email || null,

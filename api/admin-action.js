@@ -44,7 +44,8 @@ function normalizeCitySlug(input) {
     'los angeles':'la','치노밸리':'la','chino valley':'la','chino hills':'la','inland empire':'la',
     'seattle':'seattle','시애틀':'seattle',
     'dallas':'dallas','달라스':'dallas','다라스':'dallas','dfw':'dallas',
-    'new york':'newyork','newyork':'newyork','nyc':'newyork','뉴욕':'newyork','뉴저지':'newyork',
+    'new york':'newyork','newyork':'newyork','nyc':'newyork','뉴욕':'newyork',
+    'new jersey':'newjersey','newjersey':'newjersey','nj':'newjersey','뉴저지':'newjersey','뉴져지':'newjersey','버겐카운티':'newjersey','bergen':'newjersey',
     'houston':'houston','휴스턴':'houston',
     'atlanta':'atlanta','애틀랜타':'atlanta',
     'miami':'miami','마이애미':'miami',
@@ -178,13 +179,156 @@ async function sha256Hex(s) {
   return _hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(s))))
 }
 
+/* ── 교회 관계 관리판 (church-relations.html) ─────────────────
+   표 넷은 019_church_relations.sql 이 만든다. 정책이 하나도 없어서
+   서비스 키를 쓰는 이 함수만 읽고 쓸 수 있다. 화면이 직접 읽지 못한다.
+   새 함수 파일을 두지 않는다 — /api 는 12개가 한도다.
+   ─────────────────────────────────────────────────────────── */
+const REL_ACTIONS = ['relations_list', 'relation_save', 'relation_log', 'relation_check']
+
+const REL_ENUM = {
+  relation: ['partner', 'partner_requested', 'listed', 'directory'],
+  stage:    ['new', 'checking', 'to_contact', 'waiting', 'active', 'hold', 'closed'],
+  trust:    ['open', 'verified', 'trusted'],
+  channel:  ['email', 'phone', 'kakao', 'visit', 'other'],
+  direction:['out', 'in'],
+  result:   ['no_answer', 'answered', 'info'],
+  item:     ['name', 'address', 'phone', 'email', 'website', 'service_time', 'denomination', 'pastor', 'welcome_contact', 'partner_wish', 'city_page'],
+  state:    ['confirmed', 'unconfirmed', 'mismatch'],
+}
+const isUuid = (v) => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)
+const isDay  = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v))
+
+async function relFetch(table, method, query, body, prefer = 'return=minimal') {
+  const key = process.env.SUPABASE_SERVICE_KEY_MAIN || process.env.SUPABASE_SERVICE_KEY
+  if (!key) throw new Error('서비스 키 미설정: Vercel → Settings → Environment Variables')
+  const res = await fetch(`${SB_URLS.main}/rest/v1/${table}?${new URLSearchParams(query || {})}`, {
+    method,
+    headers: { 'Content-Type': 'application/json', apikey: key, Authorization: `Bearer ${key}`, Prefer: prefer },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  })
+  const text = await res.text()
+  if (!res.ok) {
+    const err = new Error(`Supabase 오류 (${res.status}): ${text}`)
+    // 표를 아직 만들지 않은 상태와 진짜 고장을 구분한다
+    err.missing = /PGRST205|42P01/.test(text)
+    throw err
+  }
+  return text ? JSON.parse(text) : null
+}
+
+// 한 번에 1000줄만 돌려주는 설정이 있어 나눠 읽는다. 959곳이라 곧 넘는다.
+async function relAll(table, query) {
+  const out = []
+  for (let offset = 0; offset < 20000; offset += 1000) {
+    const rows = await relFetch(table, 'GET', { ...query, limit: '1000', offset: String(offset) })
+    out.push(...rows)
+    if (rows.length < 1000) break
+  }
+  return out
+}
+
+// 허용한 칸과 값만 통과시킨다. 틀린 값은 조용히 버리지 않고 알린다.
+function relClean(input, spec) {
+  const out = {}
+  for (const [k, kind] of Object.entries(spec)) {
+    if (!(k in (input || {}))) continue
+    let v = input[k]
+    if (v === '' || v === undefined) v = null
+    if (v !== null) {
+      if (Array.isArray(kind)) { if (!kind.includes(v)) throw new RelInputError(`${k} 값이 맞지 않습니다`) }
+      else if (kind === 'uuid') { if (!isUuid(v)) throw new RelInputError(`${k} 값이 맞지 않습니다`) }
+      else if (kind === 'day')  { if (!isDay(v))  throw new RelInputError(`${k} 날짜가 맞지 않습니다`) }
+      else if (kind === 'months') { v = Number(v); if (!Number.isInteger(v) || v < 1 || v > 24) throw new RelInputError('점검 간격은 1~24개월입니다') }
+      else if (kind === 'bool') v = v === true
+      else v = String(v).trim().slice(0, kind)
+    }
+    out[k] = v
+  }
+  return out
+}
+class RelInputError extends Error {}
+
+async function handleRelations(action, body) {
+  const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: CORS })
+  try {
+    if (action === 'relations_list') {
+      const [churches, applications, cities] = await Promise.all([
+        relAll('churches', { order: 'id', select: 'id,created_at,name,name_en,city_slug,description,phone,email,website,address,denomination,service_time,hebron_partner,hcmi,tier,active,source,source_id' }),
+        relAll('community_items', { category: 'eq.church', order: 'id', select: 'id,created_at,name,name_en,title,pastor,city_slug,description,phone,email,contact,website,status,type,tags' }),
+        relAll('guide_cities', { order: 'slug', select: 'slug,name_ko,status' }),
+      ])
+      let ready = true, relations = [], contacts = [], checks = [], history = []
+      try {
+        ;[relations, contacts, checks, history] = await Promise.all([
+          relAll('hg_church_relation', { order: 'id', select: '*' }),
+          relAll('hg_church_contact', { order: 'happened_on.desc,created_at.desc', select: '*' }),
+          relAll('hg_church_check', { order: 'id', select: '*' }),
+          relFetch('hg_church_history', 'GET', { order: 'id.desc', limit: '500', select: '*' }),
+        ])
+      } catch (e) {
+        if (!e.missing) throw e
+        ready = false   // 표가 아직 없다 — 화면은 보기 전용으로 뜬다
+      }
+      return json({ ok: true, ready, churches, applications, cities, relations, contacts, checks, history })
+    }
+
+    if (action === 'relation_save') {
+      const row = relClean(body.relation, {
+        church_id: 'uuid', application_id: 'uuid', church_name: 120, city_slug: 40,
+        relation: REL_ENUM.relation, stage: REL_ENUM.stage, trust: REL_ENUM.trust,
+        next_action: 300, next_due: 'day', check_every_months: 'months', paused_reason: 300, note: 2000,
+      })
+      if (body.relation_id) {
+        if (!isUuid(body.relation_id)) throw new RelInputError('관계 기록 번호가 맞지 않습니다')
+        delete row.church_name
+        if (!Object.keys(row).length) throw new RelInputError('바꿀 내용이 없습니다')
+        const saved = await relFetch('hg_church_relation', 'PATCH', { id: `eq.${body.relation_id}` }, row, 'return=representation')
+        if (!saved.length) throw new RelInputError('관계 기록을 찾지 못했습니다')
+        return json({ ok: true, relation: saved[0] })
+      }
+      if (!row.church_name || !row.relation) throw new RelInputError('교회 이름과 관계가 필요합니다')
+      if (!row.church_id && !row.application_id) throw new RelInputError('어느 교회인지 정해지지 않았습니다')
+      const saved = await relFetch('hg_church_relation', 'POST', null, row, 'return=representation')
+      return json({ ok: true, relation: saved[0] })
+    }
+
+    if (action === 'relation_log') {
+      const row = relClean(body.contact, {
+        relation_id: 'uuid', happened_on: 'day', channel: REL_ENUM.channel,
+        direction: REL_ENUM.direction, result: REL_ENUM.result, summary: 1000,
+      })
+      if (!row.relation_id || !row.happened_on || !row.channel || !row.summary) throw new RelInputError('날짜, 방법, 내용을 적어 주세요')
+      const saved = await relFetch('hg_church_contact', 'POST', null, row, 'return=representation')
+      return json({ ok: true, contact: saved[0] })
+    }
+
+    if (action === 'relation_check') {
+      const row = relClean(body.check, {
+        relation_id: 'uuid', item: REL_ENUM.item, state: REL_ENUM.state,
+        source: 500, checked_on: 'day', checked_by: 40, note: 500,
+      })
+      if (!row.relation_id || !row.item || !row.state) throw new RelInputError('무엇을 어떻게 확인했는지 골라 주세요')
+      if (row.state !== 'unconfirmed' && (!row.source || !row.checked_on)) throw new RelInputError('확인한 근거와 날짜가 필요합니다')
+      const saved = await relFetch('hg_church_check', 'POST', { on_conflict: 'relation_id,item' }, row, 'resolution=merge-duplicates,return=representation')
+      return json({ ok: true, check: saved[0] })
+    }
+    return json({ error: `알 수 없는 액션: ${action}` }, 400)
+  } catch (e) {
+    if (e instanceof RelInputError) return json({ error: e.message }, 400)
+    if (e.missing) return json({ error: '관계 기록 표가 아직 없습니다' }, 409)
+    if (/23505/.test(e.message)) return json({ error: '이 교회의 관계 기록이 이미 있습니다. 새로고침해 주세요' }, 409)
+    throw e
+  }
+}
+
 export default async function handler(req) {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS })
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: CORS })
 
   try {
     const { action, password, id, table, status, token, church, business, city_slug, patch,
-            select, order, inCol, inVals, eqCol, eqVal, neqCol, neqVal, limit } = await req.json()
+            select, order, inCol, inVals, eqCol, eqVal, neqCol, neqVal, limit, ...rest } = await req.json()
 
     // ── action: 'login' — 출입증 발급 ────────────────────────
     //    비밀번호 자체는 저장하지도 돌려주지도 않는다.
@@ -203,6 +347,8 @@ export default async function handler(req) {
         status: 401, headers: CORS
       })
     }
+
+    if (REL_ACTIONS.includes(action)) return await handleRelations(action, rest)
 
     // ── 입력값 검증 ──────────────────────────────────────
     // 'list'는 id 없이 table만 필요 (아래 ALLOWED_TABLES 화이트리스트는 그대로 적용됨)
@@ -257,11 +403,18 @@ export default async function handler(req) {
       }
 
       case 'update_status':
-        if (!['approved','rejected','pending'].includes(status)) {
+        // 'migrated' = 신청이 churches 표에 등록되어 신청서로서는 끝난 상태 (교회 신청에만 쓴다)
+        if (!['approved','rejected','pending'].includes(status)
+            && !(status === 'migrated' && table === 'community_items')) {
           return new Response(JSON.stringify({ error: '잘못된 status 값' }), { status: 400, headers: CORS })
         }
         await sbFetch(table, 'PATCH', id, { status })
-        return new Response(JSON.stringify({ ok: true, msg: `${status === 'approved' ? '승인' : '거절'} 완료` }), { headers: CORS })
+        // 옛 신청서는 type 이 비어 있어 승인해도 도시 페이지에 나오지 않았다. 빈 것만 채운다.
+        if (table === 'community_items' && status === 'approved') {
+          await relFetch('community_items', 'PATCH',
+            { id: `eq.${id}`, category: 'eq.church', type: 'is.null' }, { type: 'churches' })
+        }
+        return new Response(JSON.stringify({ ok: true, msg: `${{ approved: '승인', rejected: '보류', pending: '대기', migrated: '등록' }[status]} 완료` }), { headers: CORS })
 
       case 'update_record': {
         // 등재 항목 직접 수정 — 테이블별 허용 필드만 PATCH (안전)
@@ -287,7 +440,7 @@ export default async function handler(req) {
         return new Response(JSON.stringify({ ok: true, msg: '삭제 완료' }), { headers: CORS })
 
       case 'mark_notified':
-        await sbFetch('community_items', 'PATCH', id, { notified_at: new Date().toISOString() })
+        // community_items 에 notified_at 칸이 없어 늘 실패하던 자리. 편지 표시는 tags 의 welcome_sent 가 맡는다.
         return new Response(JSON.stringify({ ok: true, msg: '발송 기록 완료' }), { headers: CORS })
 
       case 'verify_partner':
@@ -322,7 +475,7 @@ export default async function handler(req) {
         const emailVal  = (church.email || '').trim()
         if (emailVal && emailVal !== '없음' && emailVal.includes('@')) {
           const chkRes = await fetch(
-            `${SB}/rest/v1/churches?email=eq.${encodeURIComponent(emailVal)}&select=id,hebron_partner,tier&limit=1`,
+            `${SB}/rest/v1/churches?email=eq.${encodeURIComponent(emailVal)}&select=id,name,hebron_partner,tier,active&order=active.desc,hebron_partner.desc&limit=1`,
             { headers: { apikey: svcKey, Authorization: `Bearer ${svcKey}` } }
           )
           if (chkRes.ok) {
@@ -333,7 +486,12 @@ export default async function handler(req) {
 
         if (existingId) {
           // ── 기존 교회 업데이트 (더 자세한 정보로 보강) ──
-          const patch = { city_slug: slug }
+          const patch = {}
+          if (slug)                                             patch.city_slug    = slug
+          // 승인은 「올린다」는 뜻이다. 명부에서 온 교회가 꺼져 있으면 켠다
+          if (existingRec.active === false)                     patch.active       = true
+          // 명부에는 영문 이름만 있는 교회가 있다. 신청서에 한글 이름이 있으면 채운다
+          if (/[가-힣]/.test(church.name) && !/[가-힣]/.test(existingRec.name || '')) patch.name = church.name
           if (church.denomination)                              patch.denomination = church.denomination
           if (church.service_time)                              patch.service_time = church.service_time
           if (church.phone)                                     patch.phone        = church.phone

@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>교회 관계 관리판</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--paper:#fff;--ink:#12302F;--sub:#425F5C;--mist:#EDF8FD;--line:#D3E7E8;--edge:#668F93;--primary:#00745C;--press:#005C49;--focus:#1766C2;--warn:#B3341B;
+--sky:#CDEBFB;--sky2:#8CCBF2;--mint:#C4EFD9;--mint2:#8FD9AE;--sun:#FFE88F;--sun2:#FFD257;--rose:#FFD3C4;--rose2:#FFB49E;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.6 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 80px}
+header{padding:28px 0 18px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.patch{width:60px;height:60px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.patch i{border-right:2px solid;border-bottom:2px solid}
+.patch i:nth-child(1){background:var(--sky);border-color:var(--sky2)}.patch i:nth-child(2){background:var(--sun);border-color:var(--sun2)}
+.patch i:nth-child(3){background:var(--rose);border-color:var(--rose2)}.patch i:nth-child(4){background:var(--mint);border-color:var(--mint2)}
+h1{font-size:28px;line-height:1.25;font-weight:800;margin:0}
+header p{margin:4px 0 0;color:var(--sub);font-size:16px}
+.note{background:var(--mist);border-left:6px solid var(--sky2);padding:12px 16px;margin:0 0 18px;font-size:16px}
+.note.warn{background:#FFF4F0;border-color:var(--rose2)}
+nav{display:flex;gap:6px;border-bottom:2px solid var(--line);overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{border:0;background:none;padding:12px 14px;min-height:48px;font-weight:600;color:var(--sub);white-space:nowrap;border-bottom:4px solid transparent;margin-bottom:-2px;cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);font-weight:800;border-color:var(--primary)}
+nav b{font-weight:700;font-variant-numeric:tabular-nums}
+main{padding-top:22px}
+h2{font-size:22px;line-height:1.35;font-weight:800;margin:0 0 6px}
+h3{font-size:18px;font-weight:800;margin:0 0 8px}
+.lead{margin:0 0 18px;color:var(--sub)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;align-items:center}
+.chip{border:1.5px solid var(--edge);background:#fff;border-radius:24px;padding:8px 16px;min-height:44px;font-size:16px;font-weight:600;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+input[type=search]{flex:1 1 220px;min-width:0}
+input,select,textarea{width:100%;border:1.5px solid var(--edge);border-radius:12px;background:#fff;padding:9px 12px;min-height:46px;font-size:17px}
+textarea{min-height:84px;resize:vertical}
+.btn{border:1.5px solid var(--edge);background:#fff;border-radius:12px;padding:9px 18px;min-height:46px;font-weight:700;font-size:17px;cursor:pointer}
+.btn.main{background:var(--primary);border-color:var(--primary);color:#fff}.btn.main:active{background:var(--press)}
+.btn:disabled,input:disabled,select:disabled,textarea:disabled{opacity:.55;cursor:default}
+ul.list{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--line)}
+.row{display:grid;grid-template-columns:14px minmax(0,1.25fr) minmax(0,1.6fr) 148px;gap:4px 16px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1.5px solid var(--line);background:none;padding:14px 4px;min-height:64px;cursor:pointer}
+.row .tag{justify-self:end}
+.row:hover{background:var(--mist)}
+.sq{width:14px;height:100%;min-height:40px;border-right:2px solid;border-bottom:2px solid}
+.sq.partner{background:var(--mint);border-color:var(--mint2)}.sq.partner_requested{background:var(--sun);border-color:var(--sun2)}
+.sq.listed{background:var(--sky);border-color:var(--sky2)}.sq.directory{background:#EEF3F3;border-color:#C6D5D6}
+.nm{font-weight:700}.meta{display:block;color:var(--sub);font-size:16px;font-weight:400}
+.why{font-size:16px}.why span{display:block}.why .more{color:var(--sub)}
+.tag{display:inline-block;border-radius:6px;padding:2px 10px;font-size:16px;font-weight:700;white-space:nowrap;background:#EEF3F3}
+.tag.partner{background:var(--mint)}.tag.partner_requested{background:var(--sun)}.tag.listed{background:var(--sky)}
+.tag.off{background:#fff;border:1.5px solid var(--warn);color:var(--warn);padding:1px 9px}
+.empty{padding:28px 4px;color:var(--sub)}
+dialog{border:0;padding:0;margin:0 0 0 auto;height:100dvh;max-height:none;width:min(640px,100vw);max-width:none;background:#fff;color:var(--ink)}
+dialog::backdrop{background:rgba(18,48,47,.45)}
+.pn{padding:0 24px 40px}
+.pt{position:sticky;top:0;z-index:1;background:#fff;border-bottom:1.5px solid var(--line);display:flex;gap:8px;align-items:center;padding:12px 24px;margin:0 -24px 20px}
+.pt .cnt{margin-left:auto;margin-right:auto;color:var(--sub);font-size:16px;font-variant-numeric:tabular-nums}
+.pn h2{font-size:26px;outline:none}
+section.b{padding:20px 0;border-top:1.5px solid var(--line);margin-top:20px}
+.todo{margin:0;padding:0;list-style:none}
+.todo li{background:#FFF9E3;border-left:6px solid var(--sun2);padding:10px 14px;margin:0 0 8px}
+.todo li.bad{background:#FFF4F0;border-color:var(--rose2)}
+.todo small{display:block;font-size:16px;color:var(--sub)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0}dt{color:var(--sub)}dd{margin:0;font-weight:600}
+.ck{border-bottom:1.5px solid var(--line)}
+.ck summary{display:grid;grid-template-columns:7.2em 1fr auto;gap:4px 12px;align-items:center;min-height:52px;padding:8px 0;cursor:pointer;list-style:none}
+.ck summary::-webkit-details-marker{display:none}
+.ck .v{font-size:16px;color:var(--sub)}
+.st{font-size:16px;font-weight:700}.st.confirmed{color:var(--primary)}.st.mismatch{color:var(--warn)}.st.unconfirmed{color:var(--sub);font-weight:600}
+.f{display:grid;gap:12px;padding:6px 0 18px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:16px;font-weight:600}label>span{display:block;margin-bottom:4px}
+.log{list-style:none;margin:0 0 16px;padding:0}.log li{padding:10px 0;border-bottom:1.5px solid var(--line)}.log small{display:block;color:var(--sub);font-size:16px}
+.err{color:var(--warn);font-weight:600;margin:0}
+#say{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;max-width:calc(100vw - 32px);font-size:17px}
+@media(max-width:720px){
+ .wrap{padding:0 16px 64px}h1{font-size:24px}.patch{width:48px;height:48px}
+ .row{grid-template-columns:14px minmax(0,1fr)}.row .sq{grid-row:1/4}.row>*:not(.sq){grid-column:2}.row .tag{justify-self:start}
+ .pn{padding:0 16px 32px}.pt{padding:10px 16px;margin:0 -16px 16px}
+ .ck summary{grid-template-columns:1fr auto}.ck .v{grid-column:1/-1;grid-row:2}
+ .two{grid-template-columns:1fr}.btn{padding:9px 14px}nav button{padding:12px 10px}
+}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:in .18s ease-out}@keyframes in{from{transform:translateX(24px);opacity:.4}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="patch" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div><h1>교회 관계 관리판</h1><p id="sub">불러오는 중입니다</p></div></header>
+  <div id="notes"></div>
+  <nav role="tablist" aria-label="보기" id="tabs"></nav>
+  <main id="view" aria-live="off"></main>
+</div>
+<dialog id="panel" aria-labelledby="pname"><div class="pn" id="pn"></div></dialog>
+<div id="say" role="status" hidden></div>
+
+<script id="rules">
+/* 규칙 — 화면과 자동 점검이 같은 규칙을 쓴다. 브라우저에도 Node 에도 의존하지 않는다. */
+const Rules = (() => {
+  const ITEMS = { name:'교회 이름', address:'주소', phone:'전화', email:'이메일', website:'홈페이지', service_time:'예배 시간',
+    denomination:'교단', pastor:'담임목사', welcome_contact:'새가족 담당', partner_wish:'협력 의사', city_page:'도시 페이지' }
+  const RELATION = { partner:'협력교회', partner_requested:'협력 신청', listed:'일반교회', directory:'명부 교회' }
+  const STAGE = { new:'접수', checking:'사실 확인', to_contact:'연락할 차례', waiting:'답 기다림', active:'관계 이어감', hold:'잠시 멈춤', closed:'끝' }
+  const EVERY = { partner:1, partner_requested:1, listed:3, directory:12 }   // 점검 간격(개월)
+  const has = v => v === true || (typeof v === 'string' && v.trim() !== '' && v.trim() !== '없음')
+  const grab = (d, label) => { const m = String(d || '').match(new RegExp(label + '[:\\s]+([^\\n]+)')); return m ? m[1].trim() : '' }
+  const key = s => String(s || '').replace(/\(.*?\)/g, '').replace(/[\s·.,\-]/g, '').toLowerCase()
+  const mail = s => { const v = String(s || '').trim().toLowerCase(); return v.includes('@') ? v : '' }
+  const pastorish = s => /(목사|전도사|목)\s*$/.test(s || '') || (String(s || '').replace(/\s/g, '').length <= 4 && !/교회/.test(s || ''))
+  const appName = a => (a.name && !pastorish(a.name)) ? a.name
+    : grab(a.description, '교회명\\(KO\\)') || grab(a.description, '교회명')
+      || String(a.title || '').replace(/^\[*\s*교회\s*(파트너|협력)?\s*신청\s*\]*\s*/, '').replace(/\]+\s*$/, '').trim() || a.name || '이름 모름'
+  const wants = a => /Hebron.*협력교회.*✅|✅.*Hebron/i.test(a.description || '') || (a.tags || []).includes('hebron_partner')
+  const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
+  const day = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d) }
+  const daysBetween = (a, b) => Math.round((day(b) - day(a)) / 864e5)
+
+  /* 다음 점검일: 지금부터 n개월 뒤 달의 첫째 화요일 */
+  function nextCheck(today, months) {
+    const t = day(today), d = new Date(t.getFullYear(), t.getMonth() + months, 1)
+    d.setDate(1 + ((2 - d.getDay() + 7) % 7))
+    return iso(d)
+  }
+
+  /* 원본 표 → 교회 카드. 연락처 원문은 카드의 value 에만 담긴다. */
+  function build(raw) {
+    const cities = Object.fromEntries((raw.cities || []).map(c => [c.slug, c.name_ko]))
+    const used = new Set(), cards = []
+    const relByChurch = {}, relByApp = {}
+    for (const r of raw.relations || []) { if (r.church_id) relByChurch[r.church_id] = r; if (r.application_id) relByApp[r.application_id] = r }
+    const apps = (raw.applications || []).filter(a => a.status !== 'rejected').map(a => ({ ...a, _name: appName(a), _mail: mail(a.email) || mail(a.contact) || mail(grab(a.description, '이메일')) }))
+    const byMail = {}, byKey = {}
+    for (const c of raw.churches || []) { if (mail(c.email)) (byMail[mail(c.email)] ||= []).push(c); (byKey[key(c.name)] ||= []).push(c) }
+    const isDir = c => String(c.source || '').startsWith('cksbca')
+    const claims = {}
+    for (const a of apps) {
+      const own = (raw.churches || []).find(c => c.source_id === a.id)
+      const m = own ? [own] : (byMail[a._mail] || [])
+      const n = (byKey[key(a._name)] || []).filter(c => !isDir(c))
+      const hit = m.find(c => !isDir(c)) || n[0] || m[0]
+      if (hit) { (claims[hit.id] ||= []).push(a); used.add(a.id) }
+    }
+    const val = (c, a) => ({
+      name: c ? c.name : a._name,
+      address: (c && c.address) || grab((c || a).description, '주소'),
+      phone: (c ? c.phone : a.phone) || (a && grab(a.description, '전화')) || '',
+      email: (c ? c.email : a.email) || (a && a._mail) || '',
+      website: (c ? c.website : a.website) || (a && (grab(a.description, '웹사이트') || grab(a.description, '홈페이지'))) || '',
+      service_time: (c && c.service_time) || (a && grab(a.description, '예배시간')) || '',
+      denomination: (c && c.denomination) || (a && grab(a.description, '교단')) || '',
+      pastor: (a && (a.pastor || grab(a.description, '담임목사'))) || grab((c || a).description, '담임목사') || (a && pastorish(a.name) ? a.name : ''),
+    })
+    const add = (c, as) => {
+      const a = as[0], rel = (c && relByChurch[c.id]) || (a && relByApp[a.id]) || null
+      const partner = !!(c && c.hebron_partner), asked = as.some(wants)
+      const kind = rel ? rel.relation : partner ? 'partner' : asked ? 'partner_requested' : (c && isDir(c) && !as.length) ? 'directory' : 'listed'
+      const value = val(c, a)
+      cards.push({
+        key: c ? 'c:' + c.id : 'a:' + a.id, church_id: c ? c.id : null, application_id: a ? a.id : null,
+        name: (c && !/[가-힣]/.test(c.name) && a) ? a._name : value.name, value,
+        city: c ? c.city_slug : a.city_slug, cityName: cities[c ? c.city_slug : a.city_slug] || '',
+        kind, partnerMark: partner, asked, hcmi: !!(c && c.hcmi) || as.some(x => /가정교회.*✅|HCMI.*✅/i.test(x.description || '')),
+        live: c ? c.active !== false : a.status === 'approved' && a.type === 'churches', onlyApplication: !c,
+        fromDirectory: !!(c && isDir(c)), pending: as.some(x => x.status === 'pending' || !x.status),
+        appCity: a ? a.city_slug : null, appliedOn: a ? String(a.created_at).slice(0, 10) : null, since: String((c || a).created_at).slice(0, 10),
+        welcomed: as.some(x => (x.tags || []).includes('welcome_sent')),
+        twins: c && !isDir(c) ? (byKey[key(c.name)] || []).filter(t => t.id !== c.id).map(t => ({ city: cities[t.city_slug] || t.city_slug, live: t.active !== false, dir: isDir(t) })) : [],
+        rel, contacts: rel ? (raw.contacts || []).filter(x => x.relation_id === rel.id) : [],
+        checks: rel ? Object.fromEntries((raw.checks || []).filter(x => x.relation_id === rel.id).map(x => [x.item, x])) : {},
+      })
+    }
+    for (const c of raw.churches || []) add(c, claims[c.id] || [])
+    for (const a of apps) if (!used.has(a.id)) add(null, [a])
+    return cards
+  }
+
+  /* 볼 일. weight 가 작을수록 먼저. 사실로 보이는 것만 적고 추측은 「확인」으로 적는다. */
+  function todos(c, today) {
+    const t = [], put = (weight, text, more, bad) => t.push({ weight, text, more: more || '', bad: !!bad })
+    const r = c.rel, ck = c.checks, stopped = r && ['hold', 'closed'].includes(r.stage)
+    if (c.kind === 'directory' && !r) return t
+    if (r && r.failed_contacts >= 2) put(1, `연락이 ${r.failed_contacts}번 이어서 닿지 않았습니다`, '계속 올려 둘지 다시 살펴볼 때입니다', true)
+    if (r && r.next_due && r.next_due <= today) put(2, r.next_action || '정해 둔 점검일이 되었습니다', `${r.next_due}까지`)
+    if (stopped) return t.sort((a, b) => a.weight - b.weight)
+    if (c.pending) put(1, '새 신청이 검토를 기다립니다', `${c.appliedOn} 신청. 신청 화면은 48시간 안에 연락한다고 안내합니다`, true)
+    if (c.asked && !c.partnerMark) put(1, '협력교회를 신청했는데 표시가 없습니다', `${c.appliedOn} 신청`, true)
+    if (c.partnerMark && !c.live) put(2, '협력교회인데 사이트에서 꺼져 있습니다', '왜 껐는지 먼저 확인해 주세요', true)
+    if (c.city && !c.cityName && ck.city_page?.state !== 'confirmed') put(2, `도시 페이지가 없는 분류입니다 (${c.city})`, '사이트 어느 도시에도 보이지 않을 수 있습니다')
+    if (c.appCity && c.city && c.appCity !== c.city && c.cityName && ck.city_page?.state !== 'confirmed') put(4, '신청한 도시와 올라간 도시가 다릅니다', `신청 ${c.appCity}, 지금 ${c.city}`)
+    const miss = ['phone', 'email', 'service_time', 'address'].filter(k => !has(c.value[k]) && ck[k]?.state !== 'confirmed').map(k => ITEMS[k])
+    if (miss.length) put(5, `비어 있는 정보: ${miss.join(', ')}`)
+    const twin = c.twins.filter(x => x.dir)
+    if (twin.length && ck.name?.state !== 'confirmed') put(6, `명부에 같은 이름이 ${twin.length}곳 있습니다`, `${twin.map(x => x.city).join(', ')}. 같은 교회인지 확인`)
+    if (!c.contacts.length) put(7, '첫 연락 기록이 없습니다', c.welcomed ? '환영 편지를 보냈다는 표시는 있습니다' : '')
+    else if (r && r.last_contact_on && daysBetween(r.last_contact_on, today) > 182) put(4, '마지막 연락이 여섯 달을 넘었습니다', r.last_contact_on)
+    return t.sort((a, b) => a.weight - b.weight)
+  }
+  return { ITEMS, RELATION, STAGE, EVERY, has, build, todos, nextCheck, iso, daysBetween }
+})()
+if (typeof module !== 'undefined') module.exports = Rules
+</script>
+
+<script>
+const $ = id => document.getElementById(id)
+const DEMO = window.CHURCH_DEMO || null
+const today = Rules.iso(new Date())
+let raw = null, cards = [], ready = false, tab = 'now', filter = { partner: 'all', general: 'listed' }, q = '', shown = 60, order = [], at = 0
+
+/* 모든 글자는 textContent 로 넣는다. 교회가 적어 보낸 글이 화면 코드가 되지 않게 한다. */
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag)
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue
+    if (k === 'class') e.className = v
+    else if (k.startsWith('on')) e[k] = v
+    else if (k === 'value') e.value = v
+    else e.setAttribute(k, v === true ? '' : v)
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c)
+  return e
+}
+function say(t) { const s = $('say'); s.textContent = t; s.hidden = false; const box = $('panel').open ? $('panel') : document.body; box.append(s); clearTimeout(say.t); say.t = setTimeout(() => { s.hidden = true }, 3500) }
+
+/* ── 저장하는 길: 실제 화면은 서버, 보기용은 화면 안 ── */
+async function call(action, body) {
+  if (DEMO) return demoCall(action, body)
+  let s = null
+  try { s = JSON.parse(localStorage.getItem('hg_admin_session') || 'null') } catch (_) {}
+  if (!s || !s.token || s.expiry < Date.now()) throw Object.assign(new Error('로그인이 필요합니다'), { login: true })
+  const res = await fetch('/api/admin-action', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, token: s.token, ...body }) })
+  const d = await res.json().catch(() => ({}))
+  if (res.status === 401) throw Object.assign(new Error('로그인이 끝났습니다'), { login: true })
+  if (!res.ok || !d.ok) throw new Error(d.error || `서버 오류 (${res.status})`)
+  return d
+}
+let seq = 0
+function demoCall(action, b) {
+  const note = (what, op, id, name, changes) => raw.history.unshift({ id: ++seq, at: new Date().toISOString(), relation_id: id, church_name: name, what, op, changes })
+  const rel = id => raw.relations.find(r => r.id === id)
+  if (action === 'relations_list') return DEMO
+  if (action === 'relation_save') {
+    if (b.relation_id) {
+      const r = rel(b.relation_id), ch = {}
+      for (const k in b.relation) { const v = b.relation[k] === '' ? null : b.relation[k]; if ((r[k] ?? null) !== v) { ch[k] = [r[k] ?? null, v]; r[k] = v } }
+      if (Object.keys(ch).length) note('relation', 'update', r.id, r.church_name, ch)
+      return { relation: r }
+    }
+    const r = { id: 'demo-' + (++seq), stage: 'new', trust: 'open', last_contact_on: null, failed_contacts: 0, next_action: null, next_due: null, note: null, ...b.relation }
+    raw.relations.push(r); note('relation', 'insert', r.id, r.church_name, { relation: [null, r.relation], stage: [null, r.stage] }); return { relation: r }
+  }
+  if (action === 'relation_log') {
+    const c = { id: 'demo-' + (++seq), created_at: new Date().toISOString(), ...b.contact }, r = rel(c.relation_id)
+    raw.contacts.unshift(c)
+    if (!r.last_contact_on || c.happened_on > r.last_contact_on) r.last_contact_on = c.happened_on
+    r.failed_contacts = c.result === 'no_answer' ? r.failed_contacts + 1 : c.result === 'answered' ? 0 : r.failed_contacts
+    note('contact', 'insert', r.id, r.church_name, { summary: [null, c.summary], channel: [null, c.channel] }); return { contact: c }
+  }
+  if (action === 'relation_check') {
+    const k = b.check, i = raw.checks.findIndex(x => x.relation_id === k.relation_id && x.item === k.item), old = raw.checks[i]
+    if (i >= 0) raw.checks[i] = { ...old, ...k }; else raw.checks.push({ id: 'demo-' + (++seq), ...k })
+    note('check', old ? 'update' : 'insert', k.relation_id, rel(k.relation_id).church_name, { item: [null, k.item], state: [old ? old.state : null, k.state] }); return { check: k }
+  }
+}
+
+async function load() {
+  try {
+    const d = await call('relations_list')
+    raw = { churches: [], applications: [], cities: [], relations: [], contacts: [], checks: [], history: [], ...d }
+    ready = DEMO ? true : d.ready
+    rebuild(); render()
+  } catch (e) {
+    $('tabs').hidden = true
+    $('sub').textContent = e.login ? '관리자만 볼 수 있습니다' : '불러오지 못했습니다'
+    $('view').replaceChildren(e.login
+      ? h('p', {}, '먼저 관리 화면에서 로그인한 다음 이 화면을 다시 열어 주세요. ', h('a', { href: '/admin.html' }, '관리 화면 열기'))
+      : h('div', {}, h('p', { class: 'err' }, e.message), h('button', { class: 'btn', onclick: () => location.reload() }, '다시 불러오기')))
+  }
+}
+function rebuild() {
+  cards = DEMO ? DEMO.cards.map(c => {
+    const rel = raw.relations.find(r => (c.church_id && r.church_id === c.church_id) || (c.application_id && r.application_id === c.application_id)) || null
+    return { ...c, kind: rel ? rel.relation : c.kind, rel, contacts: rel ? raw.contacts.filter(x => x.relation_id === rel.id) : [], checks: rel ? Object.fromEntries(raw.checks.filter(x => x.relation_id === rel.id).map(x => [x.item, x])) : {} }
+  }) : Rules.build(raw)
+  for (const c of cards) c.todo = Rules.todos(c, today)
+}
+
+const isPartner = c => c.kind === 'partner' || c.kind === 'partner_requested'
+const urgent = c => c.todo.length && c.todo[0].weight <= 6
+const byName = (a, b) => a.name.localeCompare(b.name, 'ko')
+const byNeed = (a, b) => (a.todo[0]?.weight ?? 99) - (b.todo[0]?.weight ?? 99) || (isPartner(b) - isPartner(a)) || byName(a, b)
+const cityOf = c => c.cityName || (c.city ? `도시 페이지 없음 (${c.city})` : '도시 모름')
+const kday = s => { const [y, m, d] = s.split('-').map(Number); return `${y}년 ${m}월 ${d}일` }
+
+function render() {
+  const P = cards.filter(isPartner), G = cards.filter(c => c.kind === 'listed'), D = cards.filter(c => c.kind === 'directory')
+  const now = [...P, ...G, ...D].filter(c => c.todo.length && (urgent(c) || c.rel))
+  $('sub').textContent = `협력교회 ${P.length}곳, 신청해서 올라온 일반교회 ${G.length}곳, 명부에서 옮긴 교회 ${D.length}곳`
+  $('notes').replaceChildren(...[
+    DEMO && h('p', { class: 'note' }, `눌러 보는 첫 판입니다. ${DEMO.asOf}에 읽은 실제 교회 목록이고, 전화와 이메일은 「있음」으로만 보입니다. 여기서 적은 것은 저장되지 않습니다.`),
+    !DEMO && !ready && h('p', { class: 'note warn' }, '관계 기록을 담을 표가 아직 없어서 지금은 보기만 됩니다.'),
+  ].filter(Boolean))
+  const T = [['now', '이번 점검', now.length], ['partner', '협력교회', P.length], ['general', '일반교회', G.length], ['history', '변경 이력', null]]
+  $('tabs').hidden = false
+  $('tabs').replaceChildren(...T.map(([k, n, c]) => h('button', { role: 'tab', type: 'button', 'aria-selected': String(tab === k), onclick: () => { tab = k; q = ''; shown = 60; render() } }, n, c != null && h('b', {}, ' ' + c))))
+  const v = $('view')
+  if (tab === 'now') {
+    const p = now.filter(isPartner).sort(byNeed), g = now.filter(c => !isPartner(c)).sort(byNeed)
+    v.replaceChildren(
+      h('h2', {}, now.length ? `${now.length}곳에 볼 일이 있습니다` : '지금 볼 일이 없습니다'),
+      h('p', { class: 'lead' }, `협력교회를 먼저 보고 일반교회로 넘어갑니다. 다음 정기 점검일 제안은 ${kday(Rules.nextCheck(today, 1))}입니다.`),
+      now.length ? h('div', { class: 'tools' }, h('button', { class: 'btn main', type: 'button', onclick: () => open([...p, ...g], 0) }, '하나씩 확인하기')) : '',
+      p.length ? h('h3', {}, `협력교회 ${p.length}곳`) : '', p.length ? list(p, [...p, ...g]) : '',
+      g.length ? h('h3', { style: 'margin-top:28px' }, `일반교회 ${g.length}곳`) : '', g.length ? list(g, [...p, ...g]) : '')
+  } else if (tab === 'partner') {
+    const F = { all: ['전체', () => true], need: ['볼 일 있음', urgent], ask: ['신청했지만 표시 없음', c => c.kind === 'partner_requested'], off: ['사이트에서 꺼짐', c => !c.live] }
+    table(v, '협력교회', '협력교회로 표시된 곳과, 신청했지만 아직 표시가 없는 곳입니다.', P, F, 'partner')
+  } else if (tab === 'general') {
+    const F = { listed: ['신청해서 올라옴', c => c.kind === 'listed'], need: ['볼 일 있음', c => c.kind === 'listed' && urgent(c)], dir: [`명부에서 옮김 ${D.length}`, c => c.kind === 'directory'] }
+    table(v, '일반교회', filter.general === 'dir' ? '교단 명부에서 옮긴 교회입니다. 신청한 적이 없으니 연락 대상에서 빼 두었고, 기록을 시작하면 점검에 들어옵니다.' : '협력 신청 없이 등재를 신청한 교회입니다.', [...G, ...D], F, 'general')
+  } else {
+    v.replaceChildren(h('h2', {}, '변경 이력'), h('p', { class: 'lead' }, '이 관리판에서 바꾼 것이 저절로 쌓입니다. 고치거나 지울 수 없습니다.'),
+      raw.history.length ? h('ul', { class: 'log' }, raw.history.map(x => h('li', {}, h('b', {}, x.church_name || '이름 모름'), ' ', describe(x), h('small', {}, when(x.at)))))
+        : h('p', { class: 'empty' }, '아직 바꾼 기록이 없습니다.'))
+  }
+}
+function table(v, title, lead, all, F, name) {
+  const box = h('div'), draw = () => {
+    const k = q.replace(/\s/g, '').toLowerCase()
+    const rows = all.filter(F[filter[name]][1]).filter(c => !k || (c.name + cityOf(c) + c.city + (c.value.name || '')).replace(/\s/g, '').toLowerCase().includes(k)).sort(byNeed)
+    box.replaceChildren(rows.length ? list(rows.slice(0, shown), rows) : h('p', { class: 'empty' }, '맞는 교회가 없습니다.'),
+      rows.length > shown ? h('p', {}, h('button', { class: 'btn', type: 'button', onclick: () => { shown += 60; draw() } }, `더 보기 (${rows.length - shown}곳 남음)`)) : '')
+  }
+  v.replaceChildren(h('h2', {}, title), h('p', { class: 'lead' }, lead),
+    h('div', { class: 'tools' }, Object.entries(F).map(([k, [n]]) => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(filter[name] === k), onclick: () => { filter[name] = k; shown = 60; render() } }, n)),
+      h('input', { type: 'search', placeholder: '교회나 도시 이름', 'aria-label': '교회나 도시 이름으로 찾기', value: q, oninput: e => { q = e.target.value; shown = 60; draw() } })), box)
+  draw()
+}
+function list(rows, all) {
+  return h('ul', { class: 'list' }, rows.map(c => h('li', {}, h('button', { class: 'row', type: 'button', onclick: () => open(all, all.indexOf(c)) },
+    h('span', { class: 'sq ' + c.kind, 'aria-hidden': 'true' }),
+    h('span', {}, h('span', { class: 'nm' }, c.name), h('span', { class: 'meta' }, cityOf(c) + (c.rel?.last_contact_on ? `, 마지막 연락 ${c.rel.last_contact_on}` : ''))),
+    h('span', { class: 'why' }, c.todo.length ? h('span', {}, c.todo[0].text) : h('span', { class: 'more' }, c.kind === 'directory' ? '기록 시작 전' : '볼 일 없음'), c.todo.length > 1 && h('span', { class: 'more' }, `그 밖에 ${c.todo.length - 1}가지`)),
+    h('span', { class: 'tag ' + (c.live ? c.kind : 'off') }, c.live ? Rules.RELATION[c.kind] : '사이트에서 꺼짐')))))
+}
+
+/* ── 교회 한 곳 ── */
+function open(all, i) { order = all.map(c => c.key); at = i; draw(); if (!$('panel').open) $('panel').showModal(); $('pname').focus() }
+$('panel').addEventListener('close', render)
+function move(n) { at += n; draw(); $('panel').scrollTop = 0; $('pname').focus() }
+const cur = () => cards.find(c => c.key === order[at])
+function opt(map, v) { return Object.entries(map).map(([k, n]) => { const o = h('option', { value: k }, n); o.selected = k === v; return o }) }
+function field(n, el) { if (!ready) el.disabled = true; return h('label', {}, h('span', {}, n), el) }
+
+async function ensure(c) {
+  if (c.rel) return c.rel.id
+  const d = await call('relation_save', { relation: { church_id: c.church_id, application_id: c.application_id, church_name: c.name, city_slug: c.city, relation: c.kind, stage: 'checking', check_every_months: Rules.EVERY[c.kind] } })
+  if (!DEMO) raw.relations.push(d.relation)
+  c.rel = d.relation
+  return d.relation.id
+}
+async function act(btn, err, fn, done) {
+  btn.disabled = true; err.hidden = true
+  try {
+    await fn()
+    if (!DEMO) { const d = await call('relations_list'); raw = { ...raw, ...d } }
+    rebuild(); const top = $('panel').scrollTop; draw(); $('panel').scrollTop = top; say(DEMO ? done + ' (보기용이라 저장되지는 않습니다)' : done)
+  } catch (e) { err.textContent = e.message; err.hidden = false; btn.disabled = false }
+}
+function draw() {
+  const c = cur(), r = c.rel, err = () => h('p', { class: 'err', role: 'alert', hidden: true })
+  const last = at === order.length - 1
+
+  const stage = h('select', {}, opt(Rules.STAGE, r?.stage || 'new')), kind = h('select', {}, opt(Rules.RELATION, c.kind))
+  const next = h('input', { value: r?.next_action || '', maxlength: 300, placeholder: '예: 새가족 담당자 받기' })
+  const due = h('input', { type: 'date', value: r?.next_due || Rules.nextCheck(today, r?.check_every_months || Rules.EVERY[c.kind]) })
+  const memo = h('textarea', { maxlength: 2000 }); memo.value = r?.note || ''
+  const e1 = err(), save = h('button', { class: 'btn main', type: 'button', disabled: !ready, onclick: () => act(save, e1, async () => {
+    const id = await ensure(c)
+    await call('relation_save', { relation_id: id, relation: { relation: kind.value, stage: stage.value, next_action: next.value.trim(), next_due: due.value, note: memo.value.trim() } })
+  }, '적어 두었습니다') }, '이대로 적어 두기')
+
+  const cd = h('input', { type: 'date', value: today, max: today }), ch = h('select', {}, opt({ email: '이메일', phone: '전화', kakao: '카카오톡', visit: '만남', other: '그 밖에' }, 'email'))
+  const cr = h('select', {}, opt({ info: '보냈습니다', answered: '답을 받았습니다', no_answer: '답이 없었습니다' }, 'info')), cs = h('textarea', { maxlength: 1000, placeholder: '무슨 이야기를 했는지 한두 줄' })
+  const e2 = err(), logb = h('button', { class: 'btn', type: 'button', disabled: !ready, onclick: () => act(logb, e2, async () => {
+    if (!cs.value.trim()) throw new Error('내용을 한 줄 적어 주세요')
+    const id = await ensure(c)
+    await call('relation_log', { contact: { relation_id: id, happened_on: cd.value, channel: ch.value, direction: cr.value === 'answered' ? 'in' : 'out', result: cr.value, summary: cs.value.trim() } })
+  }, '연락 기록을 더했습니다') }, '연락 기록 더하기')
+
+  const checkRow = k => {
+    const x = c.checks[k], v = c.value[k], st = x?.state || 'unconfirmed'
+    const known = k in c.value
+    const text = !known ? (k === 'partner_wish' ? (c.asked ? '신청서에 협력 표시함' : c.partnerMark ? '사이트에 협력 표시 있음' : '적힌 것 없음') : k === 'city_page' ? cityOf(c) : '적힌 것 없음') : v === true ? '있음' : Rules.has(v) ? v : '비어 있음'
+    const s = h('select', {}, opt({ confirmed: '확인했습니다', unconfirmed: '아직 모릅니다', mismatch: '서로 다릅니다' }, st))
+    const src = h('input', { value: x?.source || '', maxlength: 500, placeholder: '예: 교회 홈페이지, 총회 교회 검색, 답장' }), d = h('input', { type: 'date', value: x?.checked_on || today, max: today })
+    const e = err(), b = h('button', { class: 'btn', type: 'button', disabled: !ready, onclick: () => act(b, e, async () => {
+      if (s.value !== 'unconfirmed' && !src.value.trim()) throw new Error('어디서 확인했는지 적어 주세요')
+      const id = await ensure(c)
+      await call('relation_check', { check: { relation_id: id, item: k, state: s.value, source: src.value.trim(), checked_on: d.value, checked_by: '폴님' } })
+    }, `${Rules.ITEMS[k]} 확인을 적었습니다`) }, '적기')
+    return h('details', { class: 'ck' }, h('summary', {}, h('b', {}, Rules.ITEMS[k]), h('span', { class: 'v' }, text), h('span', { class: 'st ' + st }, { confirmed: `확인 ${x?.checked_on || ''}`, mismatch: '서로 다름', unconfirmed: '미확인' }[st])),
+      h('div', { class: 'f' }, h('div', { class: 'two' }, field('상태', s), field('확인한 날', d)), field('근거', src), e, h('div', {}, b)))
+  }
+  const hist = r ? raw.history.filter(x => x.relation_id === r.id) : []
+  $('pn').replaceChildren(
+    h('div', { class: 'pt' },
+      h('button', { class: 'btn', type: 'button', disabled: at === 0, onclick: () => move(-1) }, '이전'),
+      h('span', { class: 'cnt' }, `${at + 1} / ${order.length}`),
+      h('button', { class: 'btn', type: 'button', disabled: last, onclick: () => move(1) }, '다음'),
+      h('button', { class: 'btn', type: 'button', onclick: () => $('panel').close() }, '닫기')),
+    h('h2', { id: 'pname', tabindex: '-1' }, c.name),
+    h('p', { style: 'margin:0 0 16px' }, h('span', { class: 'tag ' + c.kind }, Rules.RELATION[c.kind]), ' ', !c.live && h('span', { class: 'tag off' }, '사이트에서 꺼짐'), ' ', h('span', { class: 'meta', style: 'display:inline' }, cityOf(c))),
+    c.todo.length ? h('ul', { class: 'todo' }, c.todo.map(t => h('li', { class: t.bad && 'bad' }, t.text, t.more && h('small', {}, t.more)))) : h('p', { class: 'lead' }, '지금 볼 일이 없습니다.'),
+    h('section', { class: 'b' }, h('h3', {}, '지금 상태'), h('dl', {},
+      h('dt', {}, '신청한 날'), h('dd', {}, c.appliedOn || '신청 기록 없음'),
+      h('dt', {}, '사이트'), h('dd', {}, c.live ? (c.onlyApplication ? '신청서 그대로 보이는 중' : c.cityName ? '보이는 중' : '켜져 있지만 도시 페이지가 없음') : '꺼져 있음'),
+      h('dt', {}, '진행'), h('dd', {}, r ? Rules.STAGE[r.stage] : '기록 시작 전'),
+      h('dt', {}, '마지막 연락'), h('dd', {}, r?.last_contact_on || '기록 없음'),
+      h('dt', {}, '다음 할 일'), h('dd', {}, r?.next_action ? `${r.next_action}${r.next_due ? ` (${r.next_due})` : ''}` : r?.next_due ? `점검 (${r.next_due})` : '정하지 않음'),
+      c.hcmi && h('dt', {}, '가정교회'), c.hcmi && h('dd', {}, '표시 있음'))),
+    h('section', { class: 'b' }, h('h3', {}, '확인한 것과 못 한 것'), Object.keys(Rules.ITEMS).map(checkRow)),
+    h('section', { class: 'b' }, h('h3', {}, '연락 기록'),
+      c.contacts.length ? h('ul', { class: 'log' }, c.contacts.map(x => h('li', {}, x.summary, h('small', {}, `${x.happened_on}, ${{ email: '이메일', phone: '전화', kakao: '카카오톡', visit: '만남', other: '그 밖에' }[x.channel]}, ${{ info: '보냄', answered: '답 받음', no_answer: '답 없음' }[x.result]}`)))) : h('p', { class: 'lead' }, '아직 없습니다.'),
+      h('div', { class: 'f' }, h('div', { class: 'two' }, field('날짜', cd), field('방법', ch)), field('결과', cr), field('내용', cs), e2, h('div', {}, logb))),
+    h('section', { class: 'b' }, h('h3', {}, '다음 할 일 정하기'),
+      h('div', { class: 'f' }, h('div', { class: 'two' }, field('관계', kind), field('진행', stage)), field('다음 할 일', next), field('언제까지', due), field('메모', memo), e1,
+        h('div', { class: 'tools' }, save, !last && h('button', { class: 'btn', type: 'button', onclick: () => move(1) }, '다음 교회')))),
+    h('section', { class: 'b' }, h('h3', {}, '이 교회의 변경 이력'), hist.length ? h('ul', { class: 'log' }, hist.map(x => h('li', {}, describe(x), h('small', {}, when(x.at))))) : h('p', { class: 'lead' }, '아직 없습니다.')))
+}
+const when = s => { const d = new Date(s); return `${Rules.iso(d)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` }
+function describe(x) {
+  const L = { relation: '관계', stage: '진행', trust: '신뢰 단계', next_action: '다음 할 일', next_due: '기한', note: '메모', last_contact_on: '마지막 연락', failed_contacts: '답 없던 횟수', paused_reason: '멈춘 까닭', check_every_months: '점검 간격', state: '확인 상태', source: '근거', checked_on: '확인한 날', church_id: '연결된 교회', application_id: '연결된 신청서', church_name: '이름', city_slug: '도시' }
+  const W = { ...Rules.RELATION, ...Rules.STAGE, confirmed: '확인', unconfirmed: '미확인', mismatch: '서로 다름' }
+  const c = x.changes || {}, say = v => v == null ? '없음' : W[v] || String(v)
+  if (x.what === 'contact') return `연락 기록 ${x.op === 'delete' ? '지움' : '더함'}: ${(c.summary || [])[x.op === 'delete' ? 0 : 1] || ''}`
+  if (x.what === 'check') return `${Rules.ITEMS[(c.item || [])[1] || (c.item || [])[0]] || '항목'}: ${c.state ? say(c.state[1]) : '근거 고침'}`
+  if (x.op === 'insert') return '관계 기록을 시작함'
+  if (x.op === 'delete') return '관계 기록을 지움'
+  return Object.entries(c).filter(([k]) => L[k]).map(([k, [a, b]]) => `${L[k]} ${say(a)}에서 ${say(b)}(으)로`).join(', ') || '고침'
+}
+load()
+</script>
+</body>
+</html>
