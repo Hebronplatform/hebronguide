@@ -230,6 +230,8 @@
 <div class="field" id="f-phone"><label for="churchPhone">전화번호<span class="rq">(필수)</span></label><input type="tel" class="inp" id="churchPhone" aria-required="true" placeholder="(206) 000-0000" autocomplete="tel" aria-describedby="e-churchPhone"><p class="error-msg" id="e-churchPhone">전화번호를 입력해 주세요</p></div>
 <div class="field"><label for="churchEmail">이메일<span class="op">(선택)</span></label><input type="email" class="inp" id="churchEmail" placeholder="pastor@church.com" autocomplete="email" aria-describedby="h-churchEmail"><p class="hint" id="h-churchEmail">승인 결과를 이메일로 받으실 수 있습니다</p></div>
 <div class="field"><label for="churchWeb">홈페이지<span class="op">(선택)</span></label><input type="url" class="inp" id="churchWeb" placeholder="https://www.yourchurch.com" autocomplete="url"></div>
+<div class="field"><label for="churchAddr">교회 주소<span class="op">(적어 주시면 교회 소개에 바로 나옵니다)</span></label><input type="text" class="inp" id="churchAddr" maxlength="300" placeholder="예: 123 Main St, Seattle, WA 98101" autocomplete="street-address"></div>
+<div class="field"><label for="churchTime">주일예배 시간<span class="op">(적어 주시면 교회 소개에 바로 나옵니다)</span></label><input type="text" class="inp" id="churchTime" maxlength="200" placeholder="예: 주일 오전 11시"></div>
 <div class="field"><label for="kakaoId">카카오 ID<span class="op">(선택)</span></label><input type="text" class="inp" id="kakaoId" placeholder="카카오톡 아이디"></div>
 <div class="pv"><button type="button" class="btn go btn-submit" onclick="submitChurch()" id="submitBtn">등록 신청하기</button><button type="button" class="btn bl" onclick="goStep1()">이전</button></div>
 <!-- 이메일 폴백 (오류 시 자동 표시) -->
@@ -301,6 +303,8 @@ async function submitChurch() {
 
   const kakao = document.getElementById('kakaoId').value.trim()
   const web   = document.getElementById('churchWeb').value.trim()
+  const addr  = document.getElementById('churchAddr').value.trim()
+  const time  = document.getElementById('churchTime').value.trim()
 
   const data = {
     churchName: document.getElementById('churchName').value.trim(),
@@ -308,6 +312,8 @@ async function submitChurch() {
     phone:     phone,
     email:     document.getElementById('churchEmail').value.trim(),
     website:   web,
+    address:   addr,
+    serviceTimes: time,
     kakao:     kakao,
     city:      document.getElementById('cityName').value,
   }
@@ -351,7 +357,9 @@ async function submitChurch() {
     const phone  = document.getElementById('churchPhone').value.trim()
     const email  = document.getElementById('churchEmail').value.trim()
     const web    = document.getElementById('churchWeb').value.trim()
-    const body = `HebronGuide 교회 등록 신청\n\n교회명: ${church}\n담임목사: ${pastor}\n도시: ${city}\n전화: ${phone}\n이메일: ${email}\n홈페이지: ${web}`
+    const addr  = document.getElementById('churchAddr').value.trim()
+    const time  = document.getElementById('churchTime').value.trim()
+    const body = `HebronGuide 교회 등록 신청\n\n교회명: ${church}\n담임목사: ${pastor}\n도시: ${city}\n전화: ${phone}\n이메일: ${email}\n홈페이지: ${web}\n주소: ${addr}\n예배시간: ${time}`
     const mailto = `mailto:hebronplatform@gmail.com?subject=[교회 등록] ${encodeURIComponent(church)}&body=${encodeURIComponent(body)}`
     document.getElementById('email-fallback-link').href = mailto
     document.getElementById('email-fallback').scrollIntoView({behavior:'smooth', block:'center'})
@@ -365,8 +373,10 @@ function showEmailFallback() {
   const phone  = document.getElementById('churchPhone').value.trim()
   const email  = document.getElementById('churchEmail').value.trim()
   const web    = document.getElementById('churchWeb').value.trim()
+  const addr  = document.getElementById('churchAddr').value.trim()
+  const time  = document.getElementById('churchTime').value.trim()
 
-  const body = `HebronGuide 교회 등록 신청\n\n교회명: ${church}\n담임목사: ${pastor}\n도시: ${city}\n전화: ${phone}\n이메일: ${email}\n홈페이지: ${web}`
+  const body = `HebronGuide 교회 등록 신청\n\n교회명: ${church}\n담임목사: ${pastor}\n도시: ${city}\n전화: ${phone}\n이메일: ${email}\n홈페이지: ${web}\n주소: ${addr}\n예배시간: ${time}`
   const mailto = `mailto:hebronplatform@gmail.com?subject=[교회 등록] ${encodeURIComponent(church)}&body=${encodeURIComponent(body)}`
 
   document.getElementById('email-fallback').style.display = 'block'

@@ -122,6 +122,9 @@ html[lang="en"] .jg main[lang="ko"]{word-break:keep-all}
 .jg .ok{padding:48px}
 }
 @media (max-width:899px){.jg .prt{margin:24px 0 40px}}
+.jg .kp ul{list-style:disc;margin:12px 0 0;padding-left:22px}
+.jg .kp li+li{margin-top:10px}
+.jg #pv_h{margin-top:14px}
 </style>
 </head>
 <body class="jg">
@@ -180,7 +183,7 @@ html[lang="en"] .jg main[lang="ko"]{word-break:keep-all}
 <section class="in sec duo"><h2 class="h2"><span class="ko">이렇게 진행됩니다</span><span class="en">How It Works</span></h2>
 <div><ol class="hw">
 <li><div><h3 class="h3"><span class="ko">5개 질문에 답해주세요 (10분)</span><span class="en">Answer 5 questions (10 min)</span></h3><p><span class="ko">문장이 완벽하지 않아도 됩니다. 기억나는 대로면 충분합니다. 한국어, 영어 모두 가능합니다.</span><span class="en">Perfect sentences are not required. Korean or English — write however is comfortable.</span></p></div></li>
-<li><div><h3 class="h3"><span class="ko">HebronGuide팀이 K-드라마 5막으로 재구성 (48시간)</span><span class="en">Our team dramatizes into 5-act structure (48 hrs)</span></h3><p><span class="ko">이름과 장소 변경, 감동 유지, 희망으로 마무리. 한/영 두 버전으로 완성합니다.</span><span class="en">Names and locations changed. Emotion preserved. Ends with hope. Both Korean and English versions.</span></p></div></li>
+<li><div><h3 class="h3"><span class="ko">HebronGuide팀이 K-드라마 5막으로 재구성 (48시간)</span><span class="en">Our team dramatizes into 5-act structure (48 hrs)</span></h3><p><span class="ko">이름은 고르신 대로, 장소 변경, 감동 유지, 희망으로 마무리. 한/영 두 버전으로 완성합니다.</span><span class="en">Your name appears the way you chose. Locations changed. Emotion preserved. Ends with hope. Both Korean and English versions.</span></p></div></li>
 <li><div><h3 class="h3"><span class="ko">편집팀이 최종 확인합니다</span><span class="en">Final editorial check</span></h3><p><span class="ko">이 이야기의 사실성을 확인한 후 글을 올립니다.</span><span class="en">We verify the story's authenticity, then publish.</span></p></div></li>
 <li><div><h3 class="h3"><span class="ko">해당 도시 HebronGuide에 게시됩니다</span><span class="en">Published on that city's HebronGuide page</span></h3><p><span class="ko">낯선 도시에 도착한 누군가가 이 이야기를 읽고 덜 외로워집니다. 카카오톡, SNS로 공유됩니다.</span><span class="en">Someone arriving alone in that city reads this story and feels less alone. Shared via KakaoTalk and social media.</span></p></div></li>
 </ol>
@@ -198,7 +201,7 @@ html[lang="en"] .jg main[lang="ko"]{word-break:keep-all}
 <a class="btn" href="https://hebronguide.com/story-seattle-01.html"><span class="ko">이야기 읽기</span><span class="en">Read the Story</span></a></div></section>
 
 <section class="in sec sf jump" id="write"><h2 class="h2"><span class="ko">이야기 제출, 5개 질문</span><span class="en">Story Submission — 5 Questions</span></h2>
-<aside class="sf-s"><div class="prt"><h2 class="h3 ko">이름과 세부 사항은 반드시 보호됩니다.</h2><p class="ko">이름과 장소는 변경하고, 감정과 사건의 본질만 살립니다. 글을 올리기 전 편집팀이 감수한 후에 올립니다.</p><h2 class="h3 en">Names and details are always protected.</h2><p class="en">We change names and locations, but preserve the emotional truth. Our editorial team reviews before publishing.</p></div>
+<aside class="sf-s"><div class="prt"><h2 class="h3 ko">이름은 고르신 대로만 표시합니다.</h2><p class="ko">장소와 세부 사항은 바꾸고, 감정과 사건의 본질만 살립니다. 글을 올리기 전 편집팀이 감수한 후에 올립니다.</p><h2 class="h3 en">Your name appears only the way you choose.</h2><p class="en">We change places and details, but preserve the emotional truth. Our editorial team reviews before publishing.</p></div>
 <nav class="qnav" aria-label="질문 / Questions"><ol class="ls" style="list-style:none;margin:0;padding:0"><li><a class="row" href="#ask1"><span><span class="ko">도착의 장면</span><span class="en">The Arrival Scene</span></span></a></li><li><a class="row" href="#ask2"><span><span class="ko">가장 막막했던 순간</span><span class="en">The Hardest Moment</span></span></a></li><li><a class="row" href="#ask3"><span><span class="ko">연결의 순간</span><span class="en">The Encounter</span></span></a></li><li><a class="row" href="#ask4"><span><span class="ko">무엇이 달라졌나요</span><span class="en">What Changed</span></span></a></li><li><a class="row" href="#ask5"><span><span class="ko">지금 그 이야기는 어디로 흘러가고 있나요</span><span class="en">Where Is the Story Now</span></span></a></li></ol></nav></aside>
 <div>
 <form id="storyForm" onsubmit="submitStory(event)">
@@ -219,17 +222,18 @@ html[lang="en"] .jg main[lang="ko"]{word-break:keep-all}
 </div></fieldset>
 <fieldset class="fs1" style="margin-top:28px" aria-describedby="pv_h"><legend><span class="ko">이름 공개 방식</span><span class="en">How to display your name</span> <span class="rq"><span class="ko">필수</span><span class="en">Required</span></span></legend>
 <div class="ops">
-<label class="ckr"><input type="radio" name="s_privacy" value="anonymous" checked/><span><span class="ko">완전 익명</span><span class="en">Anonymous</span></span></label>
+<label class="ckr"><input type="radio" name="s_privacy" value="anonymous" checked/><span><span class="ko">익명</span><span class="en">Anonymous</span></span></label>
 <label class="ckr"><input type="radio" name="s_privacy" value="pseudonym"/><span><span class="ko">가명 사용</span><span class="en">Use Pseudonym</span></span></label>
 <label class="ckr"><input type="radio" name="s_privacy" value="real"/><span><span class="ko">실명 공개</span><span class="en">Real Name</span></span></label>
 </div>
-<p class="sm" id="pv_h"><span class="ko">기본값은 익명입니다. 어떤 선택이든 이야기의 가치는 동일합니다.</span><span class="en">Default is anonymous. Every choice is equally valid.</span></p></fieldset>
+<div id="pv_h" aria-live="polite"><p class="hint" id="pv_anonymous"><span class="ko">이름을 묻지 않습니다. 이야기에는 “익명”이라고만 남습니다.</span><span class="en">We don’t ask for your name. The story is kept as “Anonymous.”</span></p><p class="hint" id="pv_pseudonym" style="display:none"><span class="ko">적어 주신 가명이 이야기와 함께 남습니다. 본명은 적지 말아 주세요.</span><span class="en">The pen name you enter is kept with the story. Please don’t enter your real name.</span></p><p class="hint" id="pv_real" style="display:none"><span class="ko">적어 주신 이름이 이야기와 함께 남고, 글을 올릴 때 그대로 공개됩니다.</span><span class="en">Your name is kept with the story and shown publicly when it is published.</span></p></div>
+<p class="sm"><span class="ko">기본값은 익명입니다. 어떤 선택이든 이야기의 가치는 동일합니다.</span><span class="en">Default is anonymous. Every choice is equally valid.</span></p></fieldset>
 
 <div class="fg f2">
-<div><label for="s_name"><span class="ko">연락용 이름 (내부용만)</span><span class="en">Contact Name (internal only)</span></label><input class="inp" type="text" id="s_name" autocomplete="name" placeholder="독자에게 공개되지 않습니다" data-ph-ko="독자에게 공개되지 않습니다" data-ph-en="Not shown publicly"/></div>
-<div><label for="s_email"><span class="ko">이메일 (결과 확인용)</span><span class="en">Email (for review)</span> <span class="rq"><span class="ko">필수</span><span class="en">Required</span></span></label><input class="inp" type="email" id="s_email" placeholder="you@email.com" required autocomplete="email"/></div>
-<div><label for="s_church"><span class="ko">소속 교회 (선택)</span><span class="en">Church (optional)</span></label><input class="inp" type="text" id="s_church" placeholder="○○ 교회" data-ph-ko="○○ 교회" data-ph-en="○○ Church"/></div>
-<div><label for="s_when"><span class="ko">시기 (대략)</span><span class="en">Approximate Time Period</span></label><input class="inp" type="text" id="s_when" placeholder="예: 2019년경" data-ph-ko="예: 2019년경" data-ph-en="around 2019..."/></div>
+<div class="full"><label for="s_email"><span class="ko">이메일</span><span class="en">Email</span> <span id="em_opt"><span class="ko">(선택)</span><span class="en">(optional)</span></span><span id="em_req" style="display:none"><span class="rq"><span class="ko">필수</span><span class="en">Required</span></span></span></label><p class="hint" id="s_email_h"><span class="ko">이야기와 따로 운영팀 메일함으로만 갑니다. 사이트에 저장하거나 공개하지 않습니다. 적으시면 글을 올리기 전에 초안을 보내 드립니다.</span><span class="en">It goes only to our team’s mailbox, apart from your story. It is not stored on the site or made public. If you give it, we send you a draft before publishing.</span></p><input class="inp" type="email" id="s_email" maxlength="254" placeholder="you@email.com" autocomplete="email" aria-describedby="s_email_h"/></div>
+<div id="fd_name" style="display:none"><label for="s_name"><span id="nm_pseudonym"><span class="ko">쓰실 가명</span><span class="en">Pen name</span></span><span id="nm_real" style="display:none"><span class="ko">공개할 이름</span><span class="en">Name to show</span></span> <span class="rq"><span class="ko">필수</span><span class="en">Required</span></span></label><input class="inp" type="text" id="s_name" maxlength="60" autocomplete="off"/></div>
+<div id="fd_church" style="display:none"><label for="s_church"><span class="ko">소속 교회 (선택)</span><span class="en">Church (optional)</span></label><input class="inp" type="text" id="s_church" placeholder="○○ 교회" data-ph-ko="○○ 교회" data-ph-en="○○ Church"/></div>
+<div id="fd_when"><label for="s_when"><span class="ko">시기 (대략)</span><span class="en">Approximate Time Period</span></label><input class="inp" type="text" id="s_when" placeholder="예: 2019년경" data-ph-ko="예: 2019년경" data-ph-en="around 2019..."/></div>
 <div class="full"><label for="s_city"><span class="ko">이야기 속 도시</span><span class="en">City of the Story</span> <span class="rq"><span class="ko">필수</span><span class="en">Required</span></span></label><select class="inp" id="s_city" required>
 <option value="">도시 선택 / Select a city</option>
 <optgroup label="미국 서부 US West">
@@ -376,17 +380,22 @@ html[lang="en"] .jg main[lang="ko"]{word-break:keep-all}
 <p class="hint" id="s_extra_h"><span class="ko">꼭 포함되었으면 하는 문장, 주의사항, 또는 이 이야기에서 가장 중요한 것.</span><span class="en">A sentence you want preserved, privacy notes, or what matters most in this story.</span></p>
 <textarea class="inp" id="s_extra" rows="3" aria-describedby="s_extra_h" placeholder="예: 이 분은 현재도 우리 교회 성도이니 특히 도시명도 바꿔주세요" data-ph-ko="예: 이 분은 현재도 우리 교회 성도이니 특히 도시명도 바꿔주세요" data-ph-en="Please change even the city name as this person is still in our congregation..."></textarea></div></section>
 
+<div class="gr kp"><h3 class="h3"><span class="ko">보내시면 이렇게 남습니다</span><span class="en">What we keep</span></h3><ul><li><span class="ko">보내 주신 이야기, 도시, 시기, 인물 유형과 고르신 이름 표시를 저장합니다.</span><span class="en">We store your story, the city, the period, the type of person and how you chose to be named.</span></li><li><span class="ko">AI가 부적절한 내용이 있는지 먼저 살펴보고, 사람이 확인한 뒤에 올립니다.</span><span class="en">An AI service first checks for harmful content. A person reviews it before anything is published.</span></li><li><span class="ko">이야기 안에 적으신 이름, 전화번호, 주소는 저장될 때 그대로 남습니다. 남기고 싶지 않은 것은 빼고 적어 주세요.</span><span class="en">Names, phone numbers or addresses you write inside the story are stored as written. Please leave out anything you don’t want kept.</span></li><li><span class="ko">고치거나 지우고 싶으시면 hebronplatform@gmail.com으로 알려 주세요.</span><span class="en">To change or remove your story, write to hebronplatform@gmail.com.</span></li></ul></div>
 <div class="ag">
-<label class="ckr"><input type="checkbox" id="s_agree" required/><span><span class="ko">제출한 내용이 HebronGuide 이야기 스튜디오에 의해 재구성되는 것에 동의합니다. 이름, 장소 등 식별 정보는 변경되며, 출판 전 최종 확인 이메일이 발송됩니다.</span><span class="en">I agree that the submitted content may be dramatized by the HebronGuide Story Studio. Names and identifying details will be changed. A review email will be sent before publication.</span> <span class="rq"><span class="ko">필수</span><span class="en">Required</span></span></span></label>
+<label class="ckr"><input type="checkbox" id="s_agree" required/><span><span class="ko">제출한 내용이 HebronGuide 이야기 스튜디오에 의해 재구성되는 것에 동의합니다. 이야기 속 장소와 세부 사항은 바뀌고, 제 이름은 위에서 고른 방식대로 표시됩니다. 이메일을 적은 경우에는 출판 전에 확인 이메일을 받습니다.</span><span class="en">I agree that the submitted content may be dramatized by the HebronGuide Story Studio. Places and details in the story will be changed, and my name will appear the way I chose above. If I gave an email address, I will receive a review email before publication.</span> <span class="rq"><span class="ko">필수</span><span class="en">Required</span></span></span></label>
 <label class="ckr"><input type="checkbox" id="s_ebook"/><span><span class="ko">당신의 그 밤을, 다른 이들의 밤과 함께 묶어 <strong>「환대 이야기집」</strong>이라는 한 권으로 엮어도 좋습니다.<br> 어느 도시에서 오늘도 잠 못 드는 누군가가 이 책의 한 페이지에서 당신을 만나, 이렇게 생각하기를 — “아, 나만 그런 밤을 지나온 게 아니었구나.”<span class="cr">저작권은 언제나 당신의 것이고, 팔지 않으며, 원치 않으시면 넣지 않습니다.</span></span><span class="en">Your night — bound together with others into one book, <strong>“Stories of Welcome.”</strong><br> So that someone lying awake tonight, in some city, might meet you on a single page and think — “So I wasn't the only one who lived through a night like that.”<span class="cr">The copyright is always yours; it is never sold, and never included against your wish.</span></span></span></label>
 <button type="submit" class="btn go"><span class="ko">이야기 제출하기</span><span class="en">Submit My Story</span></button>
 <p class="err" id="storyErr" role="alert" hidden></p>
-<p class="sn"><span class="ko">48시간 이내 HebronGuide팀이 연락드립니다. 당신의 이야기 하나가 전 세계 나그네에게 희망이 됩니다.</span><span class="en">Our team will contact you within 48 hours. Your one story becomes hope for immigrants arriving around the world.</span></p></div>
+<p class="sn"><span class="ko">이메일을 적으신 분께는 48시간 이내에 HebronGuide팀이 연락드립니다. 당신의 이야기 하나가 전 세계 나그네에게 희망이 됩니다.</span><span class="en">If you gave an email address, our team will contact you within 48 hours. Your one story becomes hope for immigrants arriving around the world.</span></p></div>
 </form>
 
 <div id="thankYou" class="ok" tabindex="-1" role="status"><h2 class="h2"><span class="ko">이야기를 나눠주셔서 감사합니다.</span><span class="en">Thank you for sharing your story.</span></h2>
-<p class="ko">48시간 이내에 재구성된 이야기 초안을 이메일로 보내드립니다. 확인하신 후 출판됩니다.</p><p class="ko">당신의 이야기 하나가 낯선 도시에 혼자 도착한 누군가의 손을 잡아줄 것입니다.</p>
-<p class="en">We'll send you a draft of the dramatized story within 48 hours. It will be published only after your review and approval.</p><p class="en">Your story will reach out and hold the hand of someone arriving alone in an unfamiliar city.</p></div>
+<p id="ty_sent"><span class="ko">48시간 이내에 재구성된 이야기 초안을 이메일로 보내드립니다. 확인하신 후 출판됩니다.</span><span class="en">We’ll send you a draft of the dramatized story by email within 48 hours. It will be published only after your review and approval.</span></p>
+<p id="ty_none" style="display:none"><span class="ko">이메일을 남기지 않으셔서 초안은 보내 드리지 않습니다. 편집팀이 읽고 확인한 뒤에 올립니다.</span><span class="en">You didn’t leave an email address, so we won’t send a draft. Our editors will read and review the story before publishing it.</span></p>
+<p id="ty_failed" style="display:none"><span class="ko">이야기는 잘 받았지만 이메일 주소가 전해지지 않았습니다. 초안을 받아 보시려면 hebronplatform@gmail.com으로 알려 주세요.</span><span class="en">We received your story, but your email address didn’t reach us. To receive the draft, please write to hebronplatform@gmail.com.</span></p>
+<p id="ty_ref" style="display:none"><span class="ko">접수번호</span><span class="en">Reference number</span> <b id="ty_no"></b><br><span class="ko">고치거나 지우고 싶으실 때 이 번호를 알려 주세요.</span><span class="en">Please give us this number if you want to change or remove your story.</span></p>
+<p class="ko">당신의 이야기 하나가 낯선 도시에 혼자 도착한 누군가의 손을 잡아줄 것입니다.</p>
+<p class="en">Your story will reach out and hold the hand of someone arriving alone in an unfamiliar city.</p></div>
 </div></section>
 <div class="in sec"><p class="sm">HebronGuide Story Studio. <span class="ko">전 세계 <span class="hg-city-count">81</span>개+ 도시</span><span class="en"><span class="hg-city-count-plus">81+</span> Cities Worldwide</span>. <a class="ln" href="mailto:hebronplatform@gmail.com">hebronplatform@gmail.com</a></p></div>
 </main>
@@ -433,12 +442,40 @@ function setWriteLang(lang,el){
   document.getElementById('s_writelang').value=lang;
 }
 
+/* 이름 표시 방식: 고른 것에 따라 필요한 칸만 보이고, 무엇이 남는지 알려 준다 */
+function namingMode(){
+  var r = document.querySelector('#storyForm input[name="s_privacy"]:checked');
+  return r ? r.value : 'anonymous';
+}
+function applyNaming(){
+  var m = namingMode();
+  function show(id, on){ document.getElementById(id).style.display = on ? '' : 'none'; }
+  var name = document.getElementById('s_name'), email = document.getElementById('s_email');
+  show('fd_name', m !== 'anonymous');
+  show('fd_church', m === 'real');
+  name.required = m !== 'anonymous';
+  name.setAttribute('autocomplete', m === 'real' ? 'name' : 'off');
+  email.required = m === 'real';
+  ['anonymous', 'pseudonym', 'real'].forEach(function(k){ show('pv_' + k, k === m); });
+  show('nm_pseudonym', m !== 'real'); show('nm_real', m === 'real');
+  show('em_req', m === 'real'); show('em_opt', m !== 'real');
+  document.getElementById('fd_when').classList.toggle('full', m !== 'pseudonym');
+}
+(function(){
+  var rs = document.querySelectorAll('#storyForm input[name="s_privacy"]');
+  for (var i = 0; i < rs.length; i++) rs[i].addEventListener('change', applyNaming);
+  window.addEventListener('pageshow', applyNaming);   // 뒤로 가기로 돌아와도 맞춘다
+  applyNaming();
+})();
+
 /* 제출 */
 function submitStory(e){
   e.preventDefault();
-  var name   = document.getElementById('s_name').value.trim();
+  var mode   = namingMode();
+  // 익명이면 이름과 교회는 읽지도 보내지도 않는다
+  var name   = mode === 'anonymous' ? '' : document.getElementById('s_name').value.trim();
   var email  = document.getElementById('s_email').value.trim();
-  var church = document.getElementById('s_church').value.trim();
+  var church = mode === 'real' ? document.getElementById('s_church').value.trim() : '';
   var city   = document.getElementById('s_city').value;
   var when   = document.getElementById('s_when').value.trim();
   var type   = document.getElementById('s_type').value;
@@ -453,9 +490,8 @@ function submitStory(e){
   var body =
     '[HebronGuide 이야기 스튜디오 — 전 세계 이야기 제출]\n\n' +
     '── 기본 정보 ──\n' +
-    '이름 / Name: ' + name + '\n' +
-    '이메일 / Email: ' + email + '\n' +
-    '교회 / Church: ' + (church||'미기재') + '\n' +
+    // 이름과 이메일은 본문에 넣지 않는다. 아래에서 따로 보낸다
+    (church ? '교회 / Church: ' + church + '\n' : '') +
     '도시 / City: ' + city + '\n' +
     '시기 / Period: ' + (when||'미기재') + '\n' +
     '인물 유형 / Person Type: ' + type + '\n' +
@@ -479,7 +515,11 @@ function submitStory(e){
   if (btn) { btn.disabled = true; btn.textContent = en ? 'Sending…' : '보내는 중…'; }
 
   function reset(){ if (btn) { btn.disabled = false; btn.innerHTML = btnLabel; } }
-  function showThanks(){
+  function showThanks(d){
+    var c = d.contact || (email ? 'sent' : 'none');
+    ['sent', 'none', 'failed'].forEach(function(k){ document.getElementById('ty_' + k).style.display = k === c ? '' : 'none'; });
+    document.getElementById('ty_ref').style.display = d.ref ? '' : 'none';
+    document.getElementById('ty_no').textContent = d.ref || '';
     document.getElementById('storyForm').style.display='none';
     var t=document.getElementById('thankYou');
     t.style.display='block';
@@ -495,7 +535,9 @@ function submitStory(e){
     body: JSON.stringify({
       type: 'story_studio',   // 2층 큐레이션 (5막)
       role: type,             // 인물 유형 (목사·평신도·이민자)
-      name: name, email: email,
+      display: mode,          // 이름 표시: anonymous, pseudonym, real
+      name: name,             // 익명이면 빈칸
+      email: email,           // 이야기와 따로 운영팀 메일함으로만 간다
       city: city, city_slug: city,
       content: body,          // 5개 질문 재구성 텍스트
       title: subject,
@@ -506,7 +548,7 @@ function submitStory(e){
   .then(function(r){ return r.json().catch(function(){ return {}; }); })
   .then(function(d){
     if (d && d.rejected) { fail(d.message || (en ? 'We cannot publish this right now.' : '이 내용은 지금 게시하기 어렵습니다.')); return; }
-    if (d && (d.ok || d.saved)) { showThanks(); }
+    if (d && (d.ok || d.saved)) { showThanks(d); }
     else { fail((d && d.error) || (en ? 'Something went wrong. Please try again in a moment.' : '제출에 문제가 있었습니다. 잠시 후 다시 시도해 주세요.')); }
   })
   .catch(function(){ fail(en ? 'Network error. Please try again in a moment.' : '네트워크 오류입니다. 잠시 후 다시 시도해 주세요.'); });
