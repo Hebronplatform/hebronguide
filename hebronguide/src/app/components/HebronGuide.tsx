@@ -10902,7 +10902,7 @@ function CommunitySection({ category, citySlug, lang }: { category: string; city
         {ko ? "보내기" : "Send"}
       </button>
       {/* 이웃 글은 커뮤니티 페이지에 있다 (2026-12-30) */}
-      <p style={{ marginTop: 24 }}>
+      <p className="cm-x" style={{ marginTop: 24 }}>
         {ko ? "이웃 글을 나눌 자리를 준비하고 있어요. 지금은 예시 글이에요." : "We are preparing a place for neighbors to write. The posts there now are samples."}{" "}
         <a href="/community.html" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, fontWeight: 700, color: "var(--color-primary)", textDecoration: "underline", textUnderlineOffset: 5 }}>
           {ko ? "커뮤니티 미리 보기" : "Preview the community"}
@@ -12488,7 +12488,7 @@ function HomeScreen({ onNavigate, onSearch }: { onNavigate?: (tab: number, subTa
         {city.slug === "seattle" && <NaruUdonLink />}
         <HomeEventLink />
         <div className="grid grid-cols-1 min-[600px]:grid-cols-2" style={{ gap: 36, marginTop: 36 }}>
-          <div>
+          <div className="cm-x">
             <h3 className="h3">{ko ? "이웃 글을 나눌 자리를 준비하고 있어요" : "A place for neighbors to write is on its way"}</h3>
             <p style={{ marginTop: 6, color: "var(--color-text-secondary)" }}>{ko ? "지금은 예시 글로 먼저 보여 드려요." : "For now it shows sample posts."}</p>
             <a className="btn" href="/community.html" style={{ marginTop: 14 }}>{ko ? "커뮤니티 미리 보기" : "Preview the community"}</a>
@@ -28349,7 +28349,8 @@ function Brand() {
   );
 }
 
-/* 커뮤니티는 앱 안 화면이 아니라 모든 도시가 함께 쓰는 정적 페이지다 */
+/* 커뮤니티는 앱 안 화면이 아니라 모든 도시가 함께 쓰는 정적 페이지다.
+   글쓰기가 될 때까지 감춰 둔다: 커뮤니티로 가는 것에는 className "cm-x"를 달고, 켜고 끄는 줄은 jogakbo.css 의 「커뮤니티 감춤」 한 곳 (2026-12-31) */
 const COMMUNITY_URL = "/community.html";
 
 function DesktopSidebar({ activeTab, onNavigate, onSearch }: { activeTab: number; onNavigate: (tab: number, subTab?: number) => void; onSearch?: () => void }) {
@@ -28398,7 +28399,7 @@ function DesktopSidebar({ activeTab, onNavigate, onSearch }: { activeTab: number
               background: isActive ? "var(--color-surface-warm)" : "transparent",
               fontWeight: isActive ? 800 : 600, marginTop: i === 5 ? 14 : 0, textUnderlineOffset: 5 };
             return item.href
-              ? <a key={item.labelEn} href={item.href} className="hover:underline" style={style}>{label}</a>
+              ? <a key={item.labelEn} href={item.href} className="cm-x hover:underline" style={style}>{label}</a>
               : <button key={item.labelEn} type="button" onClick={() => onNavigate(item.tab)} aria-current={isActive ? "page" : undefined} className="hover:underline" style={style}>{label}</button>;
           })}
         </nav>
@@ -29212,7 +29213,7 @@ const MORE_SECTIONS = [
 ];
 
 /* ─────────────────────────────────────────
-   하단 네비 5개 탭 — 홈 · 첫 주 · 사람 · 커뮤니티 · 도움
+   하단 네비 5개 탭 — 홈 · 첫 주 · 사람 · 커뮤니티(지금은 감춤) · 도움
    (넷은 2026-11-02, 설계도 ⑨-5. 커뮤니티는 도시 화면에서 찾을 수 없다는 말씀으로 2026-12-30 더함)
    송곳 목표("첫 주에 혼자 밥 먹지 않게")가 탭 하나(사람)를 갖는다.
    탐방·맛집·취업·교육·생활비·업소는 홈의 "생활 정보 전체 보기"와 검색으로 간다.
@@ -29345,14 +29346,14 @@ function BottomNav({ activeIndex, onChange, onSearchToggle, onShareToggle, onTra
       <nav className="fixed bottom-0 inset-x-0 z-50 lg:hidden" aria-label={lang === "ko" ? "아래 메뉴" : "Main menu"}
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)", background: "var(--color-surface)", borderTop: "1px solid var(--color-border)" }}>
         <div className="jg">
-          {/* 칸 너비는 글자 길이대로 — 똑같이 다섯으로 나누면 좁은 폰에서 "커뮤니티"가 넘친다 */}
-          <div className="tb" style={{ borderTop: 0, maxWidth: 760, margin: "0 auto", gridTemplateColumns: "repeat(5, auto)" }}>
+          {/* 칸 너비는 글자 길이대로 — 똑같이 나누면 좁은 폰에서 "커뮤니티"가 넘친다. 칸 수를 적지 않아 감춘 칸은 자리를 남기지 않는다 */}
+          <div className="tb" style={{ borderTop: 0, maxWidth: 760, margin: "0 auto", gridTemplateColumns: "none", gridAutoFlow: "column", gridAutoColumns: "auto" }}>
             {NAV_ITEMS.map((item) => {
               const isActive = activeIndex === item.tab;
               const label = lang === "ko" ? item.labelKo : item.labelEn;
               const style: React.CSSProperties = { padding: "16px 0 18px", fontSize: "clamp(16px, 4.6vw, 18px)", whiteSpace: "nowrap" };
               return item.href
-                ? <a key={item.id} href={item.href} className="tbi" style={style}>{label}</a>
+                ? <a key={item.id} href={item.href} className="tbi cm-x" style={style}>{label}</a>
                 : <button key={item.id} type="button" onClick={() => handleNavClick(item)} aria-current={isActive ? "page" : undefined}
                     className={isActive ? "tbi on" : "tbi"} style={style}>{label}</button>;
             })}

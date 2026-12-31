@@ -32,6 +32,8 @@
 .jg .cv-n{color:var(--sub)}
 .jg .cp{padding-top:20px}
 .jg .cp.cg{margin-top:0}
+.jg .cm-soon .btn{margin-top:24px}
+.jg .cm-soon .ml{margin-top:12px}
 .jg .bar h1{margin-right:12px}
 html[lang="ko"] .jg .bar h1{white-space:nowrap}
 .jg .ml{display:inline-block;padding:10px 0;min-height:44px;line-height:24px;font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px;text-decoration-color:var(--edge)}
@@ -140,21 +142,24 @@ html[lang="en"] .jg .po{grid-template-columns:92px minmax(0,1fr)}
 <li><a class="row" href="/volunteer.html"><span><span class="ko">환대의 자원봉사</span><span class="en">Volunteer</span></span></a></li>
 <li><a class="row" href="/donate.html"><span><span class="ko">환대의 후원</span><span class="en">Support</span></span></a></li>
 <li><a class="row" href="https://nanuriweb.com" target="_blank" rel="noopener"><span><span class="ko">홈페이지 제작 나누리웹</span><span class="en">Websites by NanuriWeb</span></span></a></li>
-</ul><p class="mt"><span class="ko">커뮤니티</span><span class="en">Community</span></p><ul>
+</ul><p class="mt cm-x"><span class="ko">커뮤니티</span><span class="en">Community</span></p><ul class="cm-x">
 <li><a class="row" href="/community.html#posts"><span><span class="ko">이웃 글</span><span class="en">Neighbor posts</span></span></a></li>
 <li><a class="row" href="/community.html#jobs"><span><span class="ko">구인구직</span><span class="en">Jobs</span></span></a></li>
 </ul></div></div></div>
-<nav class="gn" aria-label="주요 메뉴, Main menu"><a class="tl" href="/#cities"><span class="ko">도시</span><span class="en">City</span></a><a class="tl" href="/arrive.html"><span class="ko">도착</span><span class="en">Arrived</span></a><a class="tl" href="/open.html"><span class="ko">돕기</span><span class="en">Lend a hand</span></a><a class="tl" href="/people/"><span class="ko">얼굴들</span><span class="en">People</span></a><a class="tl on" href="/community.html" aria-current="page"><span class="ko">커뮤니티</span><span class="en">Community</span></a></nav>
+<nav class="gn" aria-label="주요 메뉴, Main menu"><a class="tl" href="/#cities"><span class="ko">도시</span><span class="en">City</span></a><a class="tl" href="/arrive.html"><span class="ko">도착</span><span class="en">Arrived</span></a><a class="tl" href="/open.html"><span class="ko">돕기</span><span class="en">Lend a hand</span></a><a class="tl" href="/people/"><span class="ko">얼굴들</span><span class="en">People</span></a><a class="tl on cm-x" href="/community.html" aria-current="page"><span class="ko">커뮤니티</span><span class="en">Community</span></a></nav>
 </div></header>
 <div class="mv" id="hgMenuOverlay" onclick="closeMenu()"></div>
 <!-- /hd -->
-<nav class="tb cmn" id="cmNav" aria-label="커뮤니티 안 메뉴, Inside Community">
+<nav class="tb cmn cm-x" id="cmNav" aria-label="커뮤니티 안 메뉴, Inside Community">
 <a class="tbi" href="#home" data-v="home"><span class="ko">처음</span><span class="en">Home</span></a>
 <a class="tbi" href="#welcome" data-v="welcome"><span class="ko">마중</span><span class="en">Welcome</span></a>
 <a class="tbi" href="#posts" data-v="posts"><span class="ko">이웃 글</span><span class="en">Posts</span></a>
 <a class="tbi" href="#jobs" data-v="jobs"><span class="ko">구인구직</span><span class="en">Jobs</span></a>
 </nav>
-<main id="main"><noscript><div class="in cp"><h1 class="h1 h1c">헤브론 커뮤니티</h1><p class="lead">이 화면을 보시려면 브라우저의 자바스크립트를 켜 주세요. This page needs JavaScript.</p><p><a class="ml" href="/hospitality-board.html">게시판, Board</a></p></div></noscript></main>
+<main>
+<!-- 커뮤니티를 감춰 둔 동안에만 보인다. 켜고 끄는 줄은 jogakbo.css 의 「커뮤니티 감춤」 -->
+<div class="in cp cm-soon" id="cmSoon"><h1 class="h1 h1c" tabindex="-1"><span class="ko">커뮤니티는 준비하고 있어요</span><span class="en">The community is on its way</span></h1><p class="lead"><span class="ko">이웃이 직접 글을 쓸 수 있을 때 열게요. 지금 막막한 일이 있으시면 한 사람을 이어 드려요.</span><span class="en">It opens when neighbors can write here themselves. If you need a hand now, we will connect you with someone.</span></p><a class="btn go" href="/arrive.html"><span class="ko">한 사람 만나기</span><span class="en">Meet one person</span></a><p><a class="ml" href="/hospitality-board.html"><span class="ko">게시판 보기</span><span class="en">See the board</span></a></p></div>
+<div id="main" class="cm-x"><noscript><div class="in cp"><h1 class="h1 h1c">헤브론 커뮤니티</h1><p class="lead">이 화면을 보시려면 브라우저의 자바스크립트를 켜 주세요. This page needs JavaScript.</p><p><a class="ml" href="/hospitality-board.html">게시판, Board</a></p></div></noscript></div></main>
 <!-- ft -->
 <footer class="ft"><div class="in">
 <div class="ft-b"><p class="ft-l"><span class="ko">어디에 도착하든, 첫 밤이 혼자가 아니도록.</span><span class="en">Wherever you land, so the first night isn’t spent alone.</span></p>
@@ -255,7 +260,9 @@ var STEPS=[
 ];
 
 /* ━━━ 그리기: 모든 글은 글자로만 넣는다(textContent). HTML 로 읽지 않는다 ━━━ */
-var root=document.documentElement,main=document.getElementById('main');
+var root=document.documentElement,main=document.getElementById('main'),soonEl=document.getElementById('cmSoon');
+/* 감춰 둔 동안인가: jogakbo.css 의 「커뮤니티 감춤」 한 줄이 정한다 */
+function hidden(){return getComputedStyle(soonEl).display!=='none';}
 function en(){return root.lang==='en';}
 function t(k){return L[k][en()?1:0];}
 function w(s){return en()?(WORDS[s]||s):s;}
@@ -449,9 +456,9 @@ function draw(){
     var on=l.getAttribute('data-v')===a;l.classList.toggle('on',on);
     if(on)l.setAttribute('aria-current',id?'true':'page');else l.removeAttribute('aria-current');
   });
-  document.title=(name?name+' — ':'')+t('site')+' — HebronGuide';
+  document.title=(name&&!hidden()?name+' — ':'')+t('site')+' — HebronGuide';
 }
-function title(){var h=main.querySelector('h1');if(h)h.focus({preventScroll:true});}
+function title(){var h=(hidden()?soonEl:main).querySelector('h1');if(h)h.focus({preventScroll:true});}
 window.addEventListener('hashchange',function(){
   if(location.hash==='#main'){try{history.replaceState(null,'','#'+view.join('/'));}catch(e){}title();return;}
   var from=view;draw();

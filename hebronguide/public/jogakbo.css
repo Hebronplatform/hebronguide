@@ -56,6 +56,7 @@ body.jg{margin:0}
 .jg .ls>li{border-bottom:1px solid var(--line)}
 .jg .ls>li:last-child{border-bottom:0}
 .jg .tl,.jg .chip,.jg .tab,.jg .btn,.jg .mb,.jg .sgi,.jg .brand,.jg .tag{white-space:nowrap}
+.jg .big{white-space:normal}
 .jg .tl{display:inline-block;padding:10px 0;line-height:24px;font-weight:600;min-height:44px}
 .jg .tl:hover{color:var(--primary)}
 .jg details:not([open])>.mp,.jg .fd:not([open])>.chips{display:none}
@@ -212,6 +213,10 @@ body.jg{margin:0}
 .jg .tb{display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border-top:1px solid var(--line)}
 .jg .tbi{display:block;text-align:center;font-weight:600;line-height:24px;padding:16px 0 20px;border-top:4px solid transparent}
 .jg .tbi.on{font-weight:800;border-top-color:var(--ink)}
+/* 커뮤니티 감춤 (2026-12-31): 예시 글뿐이고 이웃이 아직 글을 쓸 수 없어 메뉴, 첫 화면, 도시 화면에서 감춰 둔다.
+   글쓰기가 되면 바로 아래 「감춤」 한 줄만 지운다. 모두 다시 나오고 community.html 의 준비 안내는 사라진다. */
+.cm-soon{display:none}
+.cm-x{display:none!important}.cm-soon{display:block!important} /* 감춤 */
 /* 커뮤니티 */
 .jg .cv{padding-top:16px}
 .jg .cv-n{font-size:20px;font-weight:700;letter-spacing:-.03em;color:var(--primary);margin-bottom:4px}
