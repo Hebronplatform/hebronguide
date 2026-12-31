@@ -11563,7 +11563,7 @@ function GrowthShareSection({ lang }: { lang: string }) {
               <span style={{ display: "block", fontSize: 17, fontWeight: 400, color: "var(--color-text-secondary)" }}>
                 {ko ? "다른 화면으로 가도 계속 들려요" : "Keeps playing while you browse"}
               </span>
-              <span style={{ display: "block", fontSize: 16, fontWeight: 400, color: "var(--color-text-secondary)" }}>Jazz · Healing · Worship</span>
+              <span style={{ display: "block", fontSize: 16, fontWeight: 400, color: "var(--color-text-secondary)" }}>Jazz · Healing · CCM</span>
             </span>
             <span style={{ flexShrink: 0, color: "var(--color-primary)", fontSize: 18 }}>{ko ? "듣기" : "Play"}</span>
           </button>

@@ -21,7 +21,7 @@
       { p: 'PLHl4MfXsebn14zs3Rj-8W23TS9WO8-Pgb', t: 'Bloom Again Music' },
       { v: 'kMPNHuehfCs', t: 'Overflow, Summer Healing' }
     ] },
-    { id: 'worship', name: 'Worship', items: [
+    { id: 'worship', name: 'CCM', items: [
       { v: 'xG9KXSf20vk', t: 'Shepherd, Amanda Cook (Cover)' }
     ] }
   ];
