@@ -15710,6 +15710,7 @@ function ChurchScreen({ onHome }: { onHome?: () => void }) {
   const [connect, setConnect] = useState<{ open: boolean; need?: string }>({ open: false });
   const closeConnect = useCallback(() => setConnect({ open: false }), []);
   const ko = lang === "ko";
+  const cityKo = useCityConfig().nameKo;
   return (
     <>
     <div style={{ paddingBottom: 32 }}>
@@ -15726,6 +15727,12 @@ function ChurchScreen({ onHome }: { onHome?: () => void }) {
         <HomeCard tone="sun" title={ko ? "이번 주 식탁" : "Tables this week"}
           sub={gatheringCount > 0 ? (ko ? `${gatheringCount}곳 · 교인 아니어도` : `${gatheringCount} tables`) : (ko ? "알아봐 드려요" : "We'll look for one")}
           onClick={() => { if (gatheringCount > 0) window.location.href = "/gathering.html"; else setConnect({ open: true, need: "모이는 자리" }); }} />
+      </div>
+      <div className="px-5 min-[900px]:px-10" style={{ paddingBottom: 24 }}>
+        <a href={`/volunteer.html?city=${encodeURIComponent(cityKo)}`} style={{ display: "block", background: "var(--sun)", border: "1px solid var(--sun-e)", borderRadius: 12, padding: "16px 18px", color: "inherit", textDecoration: "none" }}>
+          <strong style={{ display: "block", fontSize: 19, lineHeight: 1.4 }}>{ko ? "우리 도시는 우리가 맞이해요" : "Welcoming people to our own city"}</strong>
+          <span style={{ fontSize: 17, lineHeight: 1.5 }}>{ko ? "도시 환대지기 안내 보기" : "About city hosts (in Korean)"}</span>
+        </a>
       </div>
       <ConnectSheet open={connect.open} initialNeed={connect.need} onClose={closeConnect} />
       <SubTabBar tabs={tabs} active={Math.max(0, tabOrder.indexOf(sub))} onChange={(i) => setSub(tabOrder[i])} accentColor={accent} />

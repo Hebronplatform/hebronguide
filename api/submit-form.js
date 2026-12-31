@@ -95,6 +95,13 @@ export default async function handler(req, res) {
       })
     }
 
+    const kind = String(type || '').trim().toLowerCase()
+    const isHost = kind === 'city_host' || kind === 'city_host_recommend'
+    if ((isHost && !HOST_OPEN) || (kind === 'volunteer' && !ROLES_OPEN)) {
+      return res.status(403).json({ error: '신청은 아직 받지 않아요.' })
+    }
+    if (isHost) return await cityHost(res, { ...req.body, type: kind })
+
     // ── 홍보 기간 자동 게시 판단 ──────────────────────────────
     // 실제 도시 페이지에 뜨려면: 표시 타입 + 도시 슬러그가 있어야 함.
     // (교회는 별도 submit-church(AI 심사). 여기선 사업체·홍보만.)
@@ -254,4 +261,59 @@ export default async function handler(req, res) {
     console.error('submit-form error:', err)
     return res.status(500).json({ error: '서버 오류가 발생했습니다' })
   }
+}
+
+// ── 도시 환대지기 신청과 추천 ──────────────────────────────
+// 신청을 열고 닫는 곳. 화면(public/city-host.js)과 같은 값이어야 한다.
+const HOST_OPEN = false    // 환대지기 신청과 추천
+
+const ROLES_OPEN = false    // 여섯 자리 봉사 신청
+
+const HOST_CHECKS = {
+  c_unpaid: '보수, 고용, 임명 아님', c_notyet: '신청이 곧 시작은 아님', c_local: '성인, 현지 법과 체류 조건 확인',
+  c_noadvice: '전문 상담과 돈 맡기 안 함', c_private: '도움받는 분의 정보 지킴', c_safe: '안전한 만남', c_stop: '문제가 생기면 멈추고 알림',
+}
+const HOST_TEXT_VERSION = '2026-12-31 초안'
+
+// 화면을 거치지 않고 와도 동의가 없으면 받지 않는다. 표에는 남기지 않고 메일로만 알린다.
+async function cityHost(res, { type, name, email, phone, city, body, consent }) {
+  const c = consent && typeof consent === 'object' ? consent : {}
+  const self = type === 'city_host'
+  const done = Array.isArray(c.checks) ? Object.keys(HOST_CHECKS).filter(k => c.checks.includes(k)) : []
+  const left = Object.keys(HOST_CHECKS).filter(k => !done.includes(k))
+  const cut = (v, n) => String(v || '').slice(0, n).trim()
+  const typed = cut(email, 120), tel = cut(phone, 120)
+  const mail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(typed) ? typed : ''
+  if (!mail && tel.replace(/\D/g, '').length < 7)
+    return res.status(400).json({ error: '연락드릴 전화번호나 이메일을 적어 주세요.' })
+  if (c.spirit !== true || c.privacy !== true) return res.status(400).json({ error: '동의 칸에 표시하셔야 보낼 수 있어요.' })
+  if (self && left.length && c.talk !== true) return res.status(400).json({ error: '미리 확인하는 내용에 표시해 주세요.' })
+  if (!self && c.asked !== true) return res.status(400).json({ error: '추천하실 분께 먼저 여쭤봐 주세요.' })
+
+  const pass = process.env.GMAIL_APP_PASS
+  if (!pass) return res.status(500).json({ error: '지금은 보내지 못했어요.' })
+  const what = self ? '환대지기 입회원서' : '환대지기 추천'
+  try {
+    await nodemailer.createTransport({ service: 'gmail', auth: { user: FROM_EMAIL, pass } }).sendMail({
+      from: `"HebronGuide 신청" <${FROM_EMAIL}>`, to: ADMIN_EMAIL, replyTo: mail || FROM_EMAIL,
+      subject: `[HebronGuide] ${what}${self && c.talk === true ? ' (먼저 상의)' : ''}`,
+      text: [
+        what, '',
+        `연락처: ${mail || tel}`, `이름: ${cut(name, 60) || '(안 적음)'}`, `도시: ${cut(city, 60) || '(안 적음)'}`,
+        '', '하고 싶은 말:', cut(body, 600), '',
+        `동의한 글: ${HOST_TEXT_VERSION}`, `받은 때: ${new Date().toISOString()}`,
+        '환대 정신: 동의', '개인정보: 동의',
+        ...(self ? [
+          `미리 확인: ${done.map(k => HOST_CHECKS[k]).join(' / ') || '없음'}`,
+          ...(left.length ? [`표시 안 함: ${left.map(k => HOST_CHECKS[k]).join(' / ')}`] : []),
+          ...(c.talk === true ? ['먼저 상의하고 싶어 하십니다. 내용은 글로 묻지 말고 전화로 여쭤 주세요.'] : []),
+        ] : ['추천받는 분께 먼저 여쭤봄: 예']),
+        '', '신청이 곧 시작은 아닙니다. 전화로 이야기하고 확인한 뒤에 세웁니다.',
+      ].join('\n'),
+    })
+  } catch (e) {
+    console.error('city host mail failed:', e.message)
+    return res.status(500).json({ error: '지금은 보내지 못했어요.' })
+  }
+  return res.status(200).json({ ok: true, saved: false, emailed: true, status: 'pending' })
 }

@@ -52,6 +52,7 @@ cp earth-tex.webp public/earth-tex.webp             # 히어로 지구본 텍스
 cp hebronguide/public/jogakbo.css public/jogakbo.css  # 조각보 공통 스타일 (기준: docs/DESIGN_JOGAKBO.md)
 cp hebronguide/public/jogakbo.js  public/jogakbo.js   # 언어 바꾸기·메뉴 — 모든 페이지 공통
 cp hebronguide/public/jogakbo-music.js public/jogakbo-music.js  # 헤브론 뮤직 플레이어 — 첫 화면과 도시 안내 공통
+cp hebronguide/public/city-host.js public/city-host.js  # 환대지기 안내와 입회원서가 같이 쓰는 동작
 cp hebronguide/public/community.html public/community.html  # 커뮤니티 — 이웃 글·구인구직 (지금은 예시 글, noindex)
 
 # 3. 도시별 메타데이터 정의 (한국어명·영어명·주/지역)

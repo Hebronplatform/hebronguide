@@ -19,12 +19,12 @@
 </script>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5"/>
-<title>환대의 자원봉사 — HebronGuide</title>
-<meta name="description" content="호스트·멘토·통번역·현지 안내 — 받은 환대를 돌려주는 자리. 재외 한인·역이민 가족·유학 선배의 작은 손길이 다음 사람의 큰 길이 됩니다."/>
+<title>도시 환대지기와 자원봉사 — HebronGuide</title>
+<meta name="description" content="내가 사는 도시에 새로 오는 분을 맞이하는 이웃, 도시 환대지기를 소개합니다. 하는 일과 함께하는 길을 쉽게 안내합니다."/>
 <meta name="theme-color" content="#FFFFFF"/>
 <meta name="keywords" content="HebronGuide, 환대의 자원봉사, Hebron volunteer, 한인 멘토, 한인 호스트, 한인 통번역, 재외 한인 자원봉사"/>
-<meta property="og:title" content="환대의 자원봉사 — HebronGuide"/>
-<meta property="og:description" content="호스트·멘토·통번역 — 받은 환대를 돌려주는 자리"/>
+<meta property="og:title" content="도시 환대지기와 자원봉사 — HebronGuide"/>
+<meta property="og:description" content="우리 도시는 우리가 맞이해요"/>
 <meta property="og:type" content="website"/>
 <meta property="og:url" content="https://hebronguide.com/volunteer.html"/>
 <link rel="icon" type="image/png" href="/icon-192.png"/>
@@ -86,6 +86,21 @@ html[lang="en"] .jg main[lang="ko"]{word-break:keep-all}
 .jg .ro-n{font-size:30px}
 }
 .jg .fg-t{margin-top:24px}
+/* 도시 환대지기 안내와 신청 (volunteer.html, city-host-apply.html) */
+.jg .ho-b{margin-top:28px;display:grid;gap:12px}
+.jg .ho-b .btn{min-height:60px;font-size:20px}
+.jg .ho-c{margin-top:28px;background:var(--mist);padding:20px 24px;font-weight:600}
+.jg .ho-i{display:grid;gap:20px}
+.jg .ho-i .cloth-n p{margin-top:8px}
+.jg .ho-no{margin-top:28px}
+.jg .ho-no ul{margin-top:10px;list-style:disc;padding-left:22px}
+.jg .ho-no li+li{margin-top:8px}
+.jg .ho-sp,.jg .ho-st{margin:0;padding:0;list-style:none;counter-reset:n}
+.jg .ho-sp li,.jg .ho-st li{counter-increment:n;position:relative;padding:16px 0 16px 44px;border-top:1px solid var(--line)}
+.jg .ho-sp li:last-child,.jg .ho-st li:last-child{border-bottom:1px solid var(--line)}
+.jg .ho-sp li::before,.jg .ho-st li::before{content:counter(n);position:absolute;left:0;top:16px;width:28px;font-weight:800;font-size:22px;color:var(--primary)}
+.jg .ho-sp b,.jg .ho-st b{display:block;font-size:19px;font-weight:700;color:var(--ink)}
+@media (min-width:900px){.jg .ho-b{display:flex}.jg .ho-b .btn{padding-left:32px;padding-right:32px}.jg .ho-i{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body class="jg">
@@ -117,9 +132,46 @@ html[lang="en"] .jg main[lang="ko"]{word-break:keep-all}
 <!-- /hd -->
 <p class="en in ko-note" lang="en">This page is only in Korean for now.</p>
 <main id="main" lang="ko">
-<header class="in top vo"><div><h1 class="h1 h1c">받은 환대를<br/>다음 사람에게 돌려주는 자리</h1>
-<p class="lead">HebronGuide는 받는 사람과 주는 사람의 자리를 나누지 않습니다. 오늘 받은 사람이 내일의 호스트가 되고, 어제의 유학 선배가 오늘의 멘토가 됩니다. 일주일에 30분, 한 달에 한 번만 비워 두어도 다음 사람의 큰 길이 됩니다.</p></div>
+<header class="in top vo"><div><h1 class="h1 h1c">우리 도시는<br/>우리가 맞이해요</h1>
+<p class="lead">도시 환대지기는 내가 사는 도시에 새로 오는 분을 맞이하는 이웃이에요. 한 도시에 한 분씩, 보수 없이 함께하는 봉사예요.</p>
+<!-- 신청이 열렸는지는 /city-host.js 한 곳에서 정한다. 닫혀 있는 모습이 바탕이다. -->
+<div class="ho-b" data-host="open" hidden><a class="btn go" href="/city-host-apply.html" data-way="self">제가 해 볼게요</a><a class="btn bl" href="/city-host-apply.html?way=recommend" data-way="recommend">좋은 분을 추천할게요</a></div>
+<p class="ho-c" data-host="closed">신청은 아직 받지 않아요. 준비가 되면 이 자리에 신청 단추가 생겨요.</p></div>
 <div class="vo-p"><svg class="bs" viewBox="0 0 200 170" width="200" height="170" aria-hidden="true" focusable="false"><g transform="translate(92 304) scale(1.12 1.12)"><path d="M20,-179 L36,-148 L40,-134" fill="none" stroke="#D66A4D" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(40 -134) rotate(0)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#EDB58D"/></g><path d="M-11,-116 L-12,-62 L-13,-14" fill="none" stroke="#28617C" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-13 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#23312F"/></g><path d="M10,-116 L11,-62 L12,-14" fill="none" stroke="#2E6F8E" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(12 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#23312F"/></g><path d="M2,-208 V-190" fill="none" stroke="#DCA883" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M-21,-192 Q2,-200 21,-192 Q29,-187 29,-172 L25,-108 Q0,-102 -25,-108 L-29,-172 Q-29,-187 -21,-192Z" fill="#FF7F5C"/><path d="M-13,-170 H17 L20,-150 L27,-146 L30,-84 Q0,-76 -27,-84 L-24,-146 L-16,-150Z" fill="#FFFFFF"/><path d="M-12,-170 L-8,-194 M16,-170 L11,-194" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-2,-126 H16 V-108 Q7,-103 -2,-108Z" fill="#DCEDF3"/><ellipse cx="3" cy="-223" rx="18" ry="21" fill="#EDB58D"/><circle cx="-9" cy="-219" r="4.5" fill="#E1AB85"/><path d="M-15,-214 Q-21,-250 6,-250 Q28,-249 23,-229 Q20,-237 6,-237 Q-4,-236 -7,-224 Q-7,-214 -10,-211 Q-13,-210 -15,-214Z" fill="#3A2A22"/><circle cx="5.5" cy="-221" r="1.9" fill="#23312F"/><circle cx="15.5" cy="-221" r="1.9" fill="#23312F"/><path d="M6.5,-212.5 Q11,-208.5 15,-212.5" fill="none" stroke="#B4533C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1.5" cy="-214" r="3.6" fill="#F29A83" fill-opacity=".55"/><path d="M-18,-179 L-20,-142 L18,-134" fill="none" stroke="#E57252" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(18 -134) rotate(0)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#EDB58D"/></g><g transform="translate(40 -126) scale(1 1)"><path d="M-8,-31 q-7,-9 0,-18 t0,-18 M8,-29 q-7,-9 0,-18 t0,-16" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95"/><ellipse cx="0" cy="-21" rx="25" ry="6" fill="#FFFFFF"/><path d="M-25,-21 Q-21,0 -9,0 H9 Q21,0 25,-21 Q0,-11 -25,-21Z" fill="#4AA8DC"/></g></g></svg></div></header>
+
+<section class="in sec duo" id="host-do"><h2 class="h2">두 가지를 해요</h2>
+<div><div class="ho-i">
+<div class="cloth-n c-sky"><h3 class="h3">우리 도시 안내 살펴보기</h3><p>주소, 전화번호, 버스 요금처럼 바뀐 것이 보이면 알려 주세요. 고치는 일은 헤브론이 해요.</p></div>
+<div class="cloth-n c-mint"><h3 class="h3">물음에 답 찾아 주기</h3><p>헤브론에 들어온 물음을 전해 드리면 아는 만큼 답해 주세요. 모르는 것은 함께 찾아요.</p></div>
+</div>
+<p class="nt">한 달에 두세 시간, 일 년 동안이에요. 언제든 쉬거나 그만둘 수 있어요. 사람을 직접 만나는 일은 꼭 하지 않으셔도 돼요.</p>
+<div class="ho-no"><h3 class="h3">이런 일은 하지 않아요</h3><ul>
+<li>법률, 이민, 의료, 세금 상담. 공식 기관이나 전문가를 알려 드려요.</li>
+<li>돈이나 귀한 물건을 맡아 주는 일.</li>
+<li>어린이나 청소년과 단둘이 만나는 일.</li></ul></div>
+</div></section>
+
+<section class="in sec duo" id="host-spirit"><h2 class="h2">함께 지키는<br/>환대 정신</h2>
+<div><ol class="ho-sp">
+<li><b>누구든 똑같이 맞이해요.</b> 믿음도, 나라도, 형편도 가리지 않아요.</li>
+<li><b>도움에 조건을 달지 않아요.</b> 대가를 바라거나, 물건을 팔거나, 모임에 들라고 권하지 않아요. 신앙 이야기는 먼저 물으실 때만 나눠요.</li>
+<li><b>확인한 것만 알려 드려요.</b> 모르는 것은 모른다고 말해요.</li>
+<li><b>내 도시의 안내는 내가 살피고 돌봐요.</b> 틀린 곳을 보면 그냥 지나치지 않아요.</li>
+<li><b>사는 곳의 법을 지키고 문화를 존중해요.</b> 법에 어긋나는 일은 부탁받아도 하지 않아요.</li>
+</ol>
+<p class="nt">읽고 동의하신 분만 함께할 수 있어요.</p></div></section>
+
+<section class="in sec duo" id="host-after"><h2 class="h2">이렇게 시작해요</h2>
+<div><ol class="ho-st">
+<li><b>신청하거나 추천해 주세요.</b> 추천은 그분께 먼저 여쭤보고, 좋다고 하실 때 해 주세요.</li>
+<li><b>전화나 이메일로 이야기 나눠요.</b> 48시간 안에 먼저 연락드려요. 서로 궁금한 것을 묻고 확인해요.</li>
+<li><b>서로 좋으면 시작해요.</b> 신청한다고 바로 환대지기가 되는 것은 아니에요.</li>
+</ol>
+<p class="sm" style="margin-top:16px">환대지기의 이름과 연락처는 화면에 올리지 않아요.</p>
+<div class="ho-b" data-host="open" hidden><a class="btn bl" href="/city-host-apply.html" data-way="self">신청하러 가기</a></div></div></section>
+
+<header class="in sec" id="more-roles"><h2 class="h1 h1c">다른 봉사도 있어요</h2>
+<p class="lead">받은 환대를 다음 사람에게 돌려주는 자리예요. HebronGuide는 받는 사람과 주는 사람의 자리를 나누지 않습니다. 오늘 받은 사람이 내일의 호스트가 되고, 어제의 유학 선배가 오늘의 멘토가 됩니다. 일주일에 30분, 한 달에 한 번만 비워 두어도 다음 사람의 큰 길이 됩니다.</p></header>
 
 <section class="in sec duo"><h2 class="h2">정직한 안내</h2>
 <div class="pp"><p>HebronGuide는 지금 막 시작된 자리입니다. 자원봉사자 등록이 쌓이는 중이고, 모든 신청은 대표(김성수)가 직접 읽습니다.</p>
@@ -129,7 +181,8 @@ html[lang="en"] .jg main[lang="ko"]{word-break:keep-all}
 <!-- 2026-11-02: mailto 폼을 버렸다. 받는 사람의 메일 프로그램이 한글(UTF-8)을 Windows-1252로 읽어 깨졌고,
      메일 프로그램이 없는 사람은 아예 못 보냈다. 이제 서버(/api/submit-form)가 저장하고 메일로 알린다 — 새 서버 기능 없음(12개 한도).
      2026-12-30: 여섯 자리의 설명과 고르는 칸을 하나로 합쳤다. 읽은 자리에서 바로 고른다. -->
-<form id="volForm" novalidate>
+<p class="in sec" data-roles="closed" hidden><span class="ho-c" style="display:block">다른 봉사 신청은 잠시 쉬고 있어요. 다시 열면 이 자리에서 알려 드릴게요.</span></p>
+<form id="volForm" data-roles="open" novalidate>
 <section class="in sec"><fieldset class="rs"><legend><h2 class="h2">여섯 자리 중 당신이 맞는 자리</h2></legend>
 <p class="lead">모두 비정기, 비상근입니다. 할 수 있는 만큼만, 하고 싶은 자리만 선택하세요.</p>
 <p class="nt">관심 있는 자리 (복수 선택 가능)</p>
@@ -166,6 +219,7 @@ html[lang="en"] .jg main[lang="ko"]{word-break:keep-all}
 </div></footer>
 <!-- /ft -->
 <script src="/jogakbo.js"></script>
+<script src="/city-host.js"></script>
 <script>
 /* 자원봉사 등록 — 서버로 보낸다. 안 보내졌는데 보냈다고 하지 않는다. */
 (function(){
