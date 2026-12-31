@@ -267,6 +267,16 @@ select option,select optgroup{background:#0d1117;color:#e6edf3}
       </div>
 
       <div class="field">
+        <label for="churchAddr">교회 주소 <span class="opt">(적어 주시면 교회 소개에 바로 나옵니다)</span></label>
+        <input type="text" id="churchAddr" maxlength="300" placeholder="예: 123 Main St, Seattle, WA 98101" autocomplete="street-address">
+      </div>
+
+      <div class="field">
+        <label for="churchTime">주일예배 시간 <span class="opt">(적어 주시면 교회 소개에 바로 나옵니다)</span></label>
+        <input type="text" id="churchTime" maxlength="200" placeholder="예: 주일 오전 11시">
+      </div>
+
+      <div class="field">
         <label>카카오 ID <span class="opt">(선택)</span></label>
         <input type="text" id="kakaoId" placeholder="카카오톡 아이디">
       </div>
@@ -361,6 +371,8 @@ async function submitChurch() {
 
   const kakao = document.getElementById('kakaoId').value.trim()
   const web   = document.getElementById('churchWeb').value.trim()
+  const addr  = document.getElementById('churchAddr').value.trim()
+  const time  = document.getElementById('churchTime').value.trim()
 
   const data = {
     churchName: document.getElementById('churchName').value.trim(),
@@ -368,6 +380,8 @@ async function submitChurch() {
     phone:     phone,
     email:     document.getElementById('churchEmail').value.trim(),
     website:   web,
+    address:   addr,
+    serviceTimes: time,
     kakao:     kakao,
     city:      document.getElementById('cityName').value,
   }
@@ -411,7 +425,9 @@ async function submitChurch() {
     const phone  = document.getElementById('churchPhone').value.trim()
     const email  = document.getElementById('churchEmail').value.trim()
     const web    = document.getElementById('churchWeb').value.trim()
-    const body = `HebronGuide 교회 등록 신청\n\n교회명: ${church}\n담임목사: ${pastor}\n도시: ${city}\n전화: ${phone}\n이메일: ${email}\n홈페이지: ${web}`
+    const addr   = document.getElementById('churchAddr').value.trim()
+    const time   = document.getElementById('churchTime').value.trim()
+    const body = `HebronGuide 교회 등록 신청\n\n교회명: ${church}\n담임목사: ${pastor}\n도시: ${city}\n전화: ${phone}\n이메일: ${email}\n홈페이지: ${web}\n주소: ${addr}\n예배시간: ${time}`
     const mailto = `mailto:hebronplatform@gmail.com?subject=[교회 등록] ${encodeURIComponent(church)}&body=${encodeURIComponent(body)}`
     document.getElementById('email-fallback-link').href = mailto
     document.getElementById('step2').scrollIntoView({behavior:'smooth'})
@@ -425,8 +441,10 @@ function showEmailFallback() {
   const phone  = document.getElementById('churchPhone').value.trim()
   const email  = document.getElementById('churchEmail').value.trim()
   const web    = document.getElementById('churchWeb').value.trim()
+  const addr   = document.getElementById('churchAddr').value.trim()
+  const time   = document.getElementById('churchTime').value.trim()
 
-  const body = `HebronGuide 교회 등록 신청\n\n교회명: ${church}\n담임목사: ${pastor}\n도시: ${city}\n전화: ${phone}\n이메일: ${email}\n홈페이지: ${web}`
+  const body = `HebronGuide 교회 등록 신청\n\n교회명: ${church}\n담임목사: ${pastor}\n도시: ${city}\n전화: ${phone}\n이메일: ${email}\n홈페이지: ${web}\n주소: ${addr}\n예배시간: ${time}`
   const mailto = `mailto:hebronplatform@gmail.com?subject=[교회 등록] ${encodeURIComponent(church)}&body=${encodeURIComponent(body)}`
 
   document.getElementById('email-fallback').style.display = 'block'

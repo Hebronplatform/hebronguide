@@ -75,6 +75,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0}dt{color:va
 .st{font-size:16px;font-weight:700}.st.confirmed{color:var(--primary)}.st.mismatch{color:var(--warn)}.st.unconfirmed{color:var(--sub);font-weight:600}
 .f{display:grid;gap:12px;padding:6px 0 18px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 label{display:block;font-size:16px;font-weight:600}label>span{display:block;margin-bottom:4px}
+.holes{display:grid;gap:14px;margin-top:14px}.hole{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px}.hole h3{margin:0}.hole dl{margin-top:12px}.hole p.meta{margin:10px 0}
+.hole details{margin-top:10px}.hole summary{min-height:44px;padding:9px 0;cursor:pointer;color:var(--sub);font-size:16px}
 .log{list-style:none;margin:0 0 16px;padding:0}.log li{padding:10px 0;border-bottom:1.5px solid var(--line)}.log small{display:block;color:var(--sub);font-size:16px}
 .err{color:var(--warn);font-weight:600;margin:0}
 #say{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;max-width:calc(100vw - 32px);font-size:17px}
@@ -107,8 +109,8 @@ const Rules = (() => {
   const RELATION = { partner:'협력교회', partner_requested:'협력 신청', listed:'일반교회', directory:'명부 교회' }
   const STAGE = { new:'접수', checking:'사실 확인', to_contact:'연락할 차례', waiting:'답 기다림', active:'관계 이어감', hold:'잠시 멈춤', closed:'끝' }
   const EVERY = { partner:1, partner_requested:1, listed:3, directory:12 }   // 점검 간격(개월)
-  const has = v => v === true || (typeof v === 'string' && v.trim() !== '' && v.trim() !== '없음')
-  const grab = (d, label) => { const m = String(d || '').match(new RegExp(label + '[:\\s]+([^\\n]+)')); return m ? m[1].trim() : '' }
+  const has = v => v === true || (typeof v === 'string' && !/^(없음|없습니다|n\/?a|none|[-—.]*)$/i.test(v.trim()))
+  const grab = (d, label) => { const m = String(d || '').match(new RegExp(label + '[: \\t]+([^\\n]+)')); return m ? m[1].trim() : '' }
   const key = s => String(s || '').replace(/\(.*?\)/g, '').replace(/[\s·.,\-]/g, '').toLowerCase()
   const mail = s => { const v = String(s || '').trim().toLowerCase(); return v.includes('@') ? v : '' }
   const pastorish = s => /(목사|전도사|목)\s*$/.test(s || '') || (String(s || '').replace(/\s/g, '').length <= 4 && !/교회/.test(s || ''))
@@ -125,6 +127,25 @@ const Rules = (() => {
     const t = day(today), d = new Date(t.getFullYear(), t.getMonth() + months, 1)
     d.setDate(1 + ((2 - d.getDay() + 7) % 7))
     return iso(d)
+  }
+
+  /* 교회 기록의 빈칸과, 신청서에서 찾은 값. 이미 적힌 칸은 건드리지 않는다. */
+  const FILL = ['address', 'phone', 'email', 'website', 'service_time', 'denomination']
+  function gaps(c, as) {
+    const from = (k, a) => ({
+      address: () => grab(a.description, '주소'), phone: () => a.phone || grab(a.description, '전화'),
+      email: () => mail(a.email) || a._mail, website: () => a.website || grab(a.description, '웹사이트') || grab(a.description, '홈페이지'),
+      service_time: () => grab(a.description, '예배시간'), denomination: () => grab(a.description, '교단'),
+    })[k]()
+    // 이름만 같은 다른 교회의 신청서로 채우지 않도록, 신청서 번호, 이메일, 도시, 전화 가운데 하나는 맞아야 한다
+    const num = s => String(s || '').replace(/\D/g, '').slice(-8)
+    as = as.filter(a => c.source_id === a.id || (mail(c.email) && mail(c.email) === a._mail) || (c.city_slug && c.city_slug === a.city_slug)
+      || (num(c.phone).length === 8 && num(c.phone) === num(a.phone || grab(a.description, '전화'))))
+    const blank = FILL.filter(k => !has(c[k])), found = {}
+    let from_app = null
+    for (const k of blank) for (const a of as) { const v = String(from(k, a) || '').trim(); if (has(v) && /[0-9A-Za-z가-힣]/.test(v)) { found[k] = v; from_app ||= a; break } }
+    const ask = !c.hebron_partner && as.find(wants)
+    return { blank, found, partner: ask ? ask.id : null, on: (from_app || ask) ? String((from_app || ask).created_at).slice(0, 10) : null }
   }
 
   /* 원본 표 → 교회 카드. 연락처 원문은 카드의 value 에만 담긴다. */
@@ -170,6 +191,7 @@ const Rules = (() => {
         appCity: a ? a.city_slug : null, appliedOn: a ? String(a.created_at).slice(0, 10) : null, since: String((c || a).created_at).slice(0, 10),
         welcomed: as.some(x => (x.tags || []).includes('welcome_sent')),
         twins: c && !isDir(c) ? (byKey[key(c.name)] || []).filter(t => t.id !== c.id).map(t => ({ city: cities[t.city_slug] || t.city_slug, live: t.active !== false, dir: isDir(t) })) : [],
+        gaps: c && kind !== 'directory' ? gaps(c, as) : { blank: [], found: {}, partner: null, on: null },
         rel, contacts: rel ? (raw.contacts || []).filter(x => x.relation_id === rel.id) : [],
         checks: rel ? Object.fromEntries((raw.checks || []).filter(x => x.relation_id === rel.id).map(x => [x.item, x])) : {},
       })
@@ -189,7 +211,7 @@ const Rules = (() => {
     if (stopped) return t.sort((a, b) => a.weight - b.weight)
     if (c.pending) put(1, '새 신청이 검토를 기다립니다', `${c.appliedOn} 신청. 신청 화면은 48시간 안에 연락한다고 안내합니다`, true)
     if (c.asked && !c.partnerMark) put(1, '협력교회를 신청했는데 표시가 없습니다', `${c.appliedOn} 신청`, true)
-    if (c.partnerMark && !c.live) put(2, '협력교회인데 사이트에서 꺼져 있습니다', '왜 껐는지 먼저 확인해 주세요', true)
+    if (c.partnerMark && !c.live) put(6, '교회 기록이 꺼져 있습니다', '도시 페이지에 따로 적힌 교회는 꺼져 있어도 보입니다. 사이트에서 확인해 주세요')
     if (c.city && !c.cityName && ck.city_page?.state !== 'confirmed') put(2, `도시 페이지가 없는 분류입니다 (${c.city})`, '사이트 어느 도시에도 보이지 않을 수 있습니다')
     if (c.appCity && c.city && c.appCity !== c.city && c.cityName && ck.city_page?.state !== 'confirmed') put(4, '신청한 도시와 올라간 도시가 다릅니다', `신청 ${c.appCity}, 지금 ${c.city}`)
     const miss = ['phone', 'email', 'service_time', 'address'].filter(k => !has(c.value[k]) && ck[k]?.state !== 'confirmed').map(k => ITEMS[k])
@@ -200,7 +222,7 @@ const Rules = (() => {
     else if (r && r.last_contact_on && daysBetween(r.last_contact_on, today) > 182) put(4, '마지막 연락이 여섯 달을 넘었습니다', r.last_contact_on)
     return t.sort((a, b) => a.weight - b.weight)
   }
-  return { ITEMS, RELATION, STAGE, EVERY, has, build, todos, nextCheck, iso, daysBetween }
+  return { ITEMS, RELATION, STAGE, EVERY, FILL, has, build, todos, nextCheck, iso, daysBetween }
 })()
 if (typeof module !== 'undefined') module.exports = Rules
 </script>
@@ -260,6 +282,19 @@ function demoCall(action, b) {
     r.failed_contacts = c.result === 'no_answer' ? r.failed_contacts + 1 : c.result === 'answered' ? 0 : r.failed_contacts
     note('contact', 'insert', r.id, r.church_name, { summary: [null, c.summary], channel: [null, c.channel] }); return { contact: c }
   }
+  if (action === 'relation_fill') {
+    const c = DEMO.cards.find(x => x.church_id === b.church_id), ch = { church_id: [null, b.church_id], source: [null, b.source] }
+    for (const k in b.values) { ch[k] = [null, b.values[k]]; c.value[k] = b.values[k]; delete c.gaps.found[k] }
+    c.gaps.blank = c.gaps.blank.filter(k => !(k in b.values))
+    if (b.partner) { ch.hebron_partner = [false, true]; c.partnerMark = true; c.kind = 'partner'; ch._ask = c.gaps.partner; c.gaps.partner = null }
+    note('church', 'update', null, c.name, ch); return {}
+  }
+  if (action === 'relation_unfill') {
+    const x = raw.history.find(y => y.id === b.history_id), c = DEMO.cards.find(y => y.church_id === x.changes.church_id[1]), ch = { church_id: x.changes.church_id, undo_of: [null, x.id] }
+    for (const k of Rules.FILL) if (x.changes[k]) { ch[k] = [x.changes[k][1], null]; c.value[k] = ''; c.gaps.blank.push(k); c.gaps.found[k] = x.changes[k][1]; c.gaps.on ||= '' }
+    if (x.changes.hebron_partner) { ch.hebron_partner = [true, false]; c.partnerMark = false; c.kind = 'partner_requested'; c.gaps.partner = x.changes._ask }
+    note('church', 'delete', null, c.name, ch); return {}
+  }
   if (action === 'relation_check') {
     const k = b.check, i = raw.checks.findIndex(x => x.relation_id === k.relation_id && x.item === k.item), old = raw.checks[i]
     if (i >= 0) raw.checks[i] = { ...old, ...k }; else raw.checks.push({ id: 'demo-' + (++seq), ...k })
@@ -304,7 +339,7 @@ function render() {
     DEMO && h('p', { class: 'note' }, `눌러 보는 첫 판입니다. ${DEMO.asOf}에 읽은 실제 교회 목록이고, 전화와 이메일은 「있음」으로만 보입니다. 여기서 적은 것은 저장되지 않습니다.`),
     !DEMO && !ready && h('p', { class: 'note warn' }, '관계 기록을 담을 표가 아직 없어서 지금은 보기만 됩니다.'),
   ].filter(Boolean))
-  const T = [['now', '이번 점검', now.length], ['partner', '협력교회', P.length], ['general', '일반교회', G.length], ['history', '변경 이력', null]]
+  const T = [['now', '이번 점검', now.length], ['partner', '협력교회', P.length], ['general', '일반교회', G.length], ['fill', '빈 자료', holes().length], ['history', '변경 이력', null]]
   $('tabs').hidden = false
   $('tabs').replaceChildren(...T.map(([k, n, c]) => h('button', { role: 'tab', type: 'button', 'aria-selected': String(tab === k), onclick: () => { tab = k; q = ''; shown = 60; render() } }, n, c != null && h('b', {}, ' ' + c))))
   const v = $('view')
@@ -317,17 +352,65 @@ function render() {
       p.length ? h('h3', {}, `협력교회 ${p.length}곳`) : '', p.length ? list(p, [...p, ...g]) : '',
       g.length ? h('h3', { style: 'margin-top:28px' }, `일반교회 ${g.length}곳`) : '', g.length ? list(g, [...p, ...g]) : '')
   } else if (tab === 'partner') {
-    const F = { all: ['전체', () => true], need: ['볼 일 있음', urgent], ask: ['신청했지만 표시 없음', c => c.kind === 'partner_requested'], off: ['사이트에서 꺼짐', c => !c.live] }
+    const F = { all: ['전체', () => true], need: ['볼 일 있음', urgent], ask: ['신청했지만 표시 없음', c => c.kind === 'partner_requested'], off: ['기록 꺼짐', c => !c.live] }
     table(v, '협력교회', '협력교회로 표시된 곳과, 신청했지만 아직 표시가 없는 곳입니다.', P, F, 'partner')
   } else if (tab === 'general') {
     const F = { listed: ['신청해서 올라옴', c => c.kind === 'listed'], need: ['볼 일 있음', c => c.kind === 'listed' && urgent(c)], dir: [`명부에서 옮김 ${D.length}`, c => c.kind === 'directory'] }
     table(v, '일반교회', filter.general === 'dir' ? '교단 명부에서 옮긴 교회입니다. 신청한 적이 없으니 연락 대상에서 빼 두었고, 기록을 시작하면 점검에 들어옵니다.' : '협력 신청 없이 등재를 신청한 교회입니다.', [...G, ...D], F, 'general')
-  } else {
+  } else if (tab === 'fill') fillView(v)
+  else {
     v.replaceChildren(h('h2', {}, '변경 이력'), h('p', { class: 'lead' }, '이 관리판에서 바꾼 것이 저절로 쌓입니다. 고치거나 지울 수 없습니다.'),
-      raw.history.length ? h('ul', { class: 'log' }, raw.history.map(x => h('li', {}, h('b', {}, x.church_name || '이름 모름'), ' ', describe(x), h('small', {}, when(x.at)))))
+      raw.history.length ? h('ul', { class: 'log' }, raw.history.map(x => h('li', {}, h('b', {}, x.church_name || '이름 모름'), ' ', describe(x), h('small', {}, when(x.at)), undo(x))))
         : h('p', { class: 'empty' }, '아직 바꾼 기록이 없습니다.'))
   }
 }
+
+/* ── 빈 자료 ── */
+const holes = () => cards.filter(c => c.gaps && (c.gaps.blank.length || c.gaps.partner))
+const canFill = c => Object.keys(c.gaps.found).length > 0 || !!c.gaps.partner
+const fromApp = c => ({ church_id: c.church_id, values: c.gaps.found, source: `${c.gaps.on} 신청서`, ...(c.gaps.partner ? { partner: true, application_id: c.gaps.partner } : {}) })
+async function refresh(done) {
+  if (!DEMO) { const d = await call('relations_list'); raw = { ...raw, ...d } }
+  rebuild(); render(); say(DEMO ? done + ' (보기용이라 저장되지는 않습니다)' : done)
+}
+async function run(btn, err, fn) {
+  btn.disabled = true; err.hidden = true
+  try { await refresh(await fn()) } catch (e) { err.textContent = e.message; err.hidden = false; btn.disabled = false }
+}
+const errBox = () => h('p', { class: 'err', role: 'alert', hidden: true })
+function fillView(v) {
+  const all = holes().sort((a, b) => canFill(b) - canFill(a) || isPartner(b) - isPartner(a) || byName(a, b)), can = all.filter(canFill), e0 = errBox()
+  const every = h('button', { class: 'btn main', type: 'button', disabled: !ready, onclick: () => run(every, e0, async () => {
+    const bad = []
+    for (const c of can) { try { await call('relation_fill', fromApp(c)) } catch (e) { if (e.login) throw e; bad.push(`${c.name}: ${e.message}`) } }
+    if (bad.length === can.length) throw new Error(bad.join(' / '))
+    return bad.length ? `${can.length - bad.length}곳을 채우고 ${bad.length}곳은 남았습니다. ${bad.join(' / ')}` : `${can.length}곳을 채웠습니다`
+  }) }, `신청서에 있는 것 모두 채우기 (${can.length}곳)`)
+  v.replaceChildren(h('h2', {}, all.length ? `${all.length}곳에 빈 자료가 있습니다` : '빈 자료가 없습니다'),
+    h('p', { class: 'lead' }, '신청서에 적혀 있던 것은 찾아서 보여 드립니다. 빈칸만 채우고, 이미 적힌 것은 바꾸지 않습니다. 채운 것은 변경 이력에서 되돌릴 수 있습니다.'),
+    can.length ? h('div', { class: 'tools' }, every) : '', e0, h('div', { class: 'holes' }, all.map(hole)))
+}
+function hole(c) {
+  const g = c.gaps, left = g.blank.filter(k => !(k in g.found)), e = errBox(), e2 = errBox()
+  const b = h('button', { class: 'btn', type: 'button', disabled: !ready, onclick: () => run(b, e, async () => { await call('relation_fill', fromApp(c)); return `${c.name}을(를) 채웠습니다` }) }, '이 교회 채우기')
+  const inputs = Object.fromEntries(left.map(k => [k, h('input', { maxlength: 300 })])), src = h('input', { maxlength: 500, placeholder: '예: 교회 홈페이지, 답장' })
+  const s = h('button', { class: 'btn', type: 'button', disabled: !ready, onclick: () => run(s, e2, async () => {
+    const values = Object.fromEntries(left.map(k => [k, inputs[k].value.trim()]).filter(([, x]) => x))
+    if (!Object.keys(values).length) throw new Error('적은 것이 없습니다')
+    if (!src.value.trim()) throw new Error('어디서 확인했는지 적어 주세요')
+    await call('relation_fill', { church_id: c.church_id, values, source: src.value.trim() }); return `${c.name}에 적었습니다`
+  }) }, '적은 것 채우기')
+  return h('section', { class: 'hole' }, h('h3', {}, c.name, ' ', h('span', { class: 'tag ' + c.kind }, Rules.RELATION[c.kind])), h('span', { class: 'meta' }, cityOf(c)),
+    canFill(c) && h('div', {}, h('dl', {}, Object.entries(g.found).flatMap(([k, x]) => [h('dt', {}, Rules.ITEMS[k]), h('dd', {}, x)]), g.partner && [h('dt', {}, '협력교회 표시'), h('dd', {}, '신청서에 표시함')]),
+      h('p', { class: 'meta' }, `${g.on} 신청서에서 찾음`), e, b),
+    left.length > 0 && h('details', {}, h('summary', {}, `아직 없는 것: ${left.map(k => Rules.ITEMS[k]).join(', ')}`), h('div', { class: 'f' }, left.map(k => field(Rules.ITEMS[k], inputs[k])), field('어디서 확인했나요', src), e2, h('div', {}, s))))
+}
+function undo(x) {
+  if (x.what !== 'church' || x.op !== 'update' || raw.history.some(y => String(y.changes?.undo_of?.[1]) === String(x.id))) return null
+  const e = errBox(), b = h('button', { class: 'btn', type: 'button', disabled: !ready, onclick: () => run(b, e, async () => { await call('relation_unfill', { history_id: x.id }); return '되돌렸습니다' }) }, '되돌리기')
+  return h('div', {}, e, b)
+}
+
 function table(v, title, lead, all, F, name) {
   const box = h('div'), draw = () => {
     const k = q.replace(/\s/g, '').toLowerCase()
@@ -345,7 +428,7 @@ function list(rows, all) {
     h('span', { class: 'sq ' + c.kind, 'aria-hidden': 'true' }),
     h('span', {}, h('span', { class: 'nm' }, c.name), h('span', { class: 'meta' }, cityOf(c) + (c.rel?.last_contact_on ? `, 마지막 연락 ${c.rel.last_contact_on}` : ''))),
     h('span', { class: 'why' }, c.todo.length ? h('span', {}, c.todo[0].text) : h('span', { class: 'more' }, c.kind === 'directory' ? '기록 시작 전' : '볼 일 없음'), c.todo.length > 1 && h('span', { class: 'more' }, `그 밖에 ${c.todo.length - 1}가지`)),
-    h('span', { class: 'tag ' + (c.live ? c.kind : 'off') }, c.live ? Rules.RELATION[c.kind] : '사이트에서 꺼짐')))))
+    h('span', { class: 'tag ' + (c.live ? c.kind : 'off') }, c.live ? Rules.RELATION[c.kind] : '기록 꺼짐')))))
 }
 
 /* ── 교회 한 곳 ── */
@@ -406,7 +489,7 @@ function draw() {
     return h('details', { class: 'ck' }, h('summary', {}, h('b', {}, Rules.ITEMS[k]), h('span', { class: 'v' }, text), h('span', { class: 'st ' + st }, { confirmed: `확인 ${x?.checked_on || ''}`, mismatch: '서로 다름', unconfirmed: '미확인' }[st])),
       h('div', { class: 'f' }, h('div', { class: 'two' }, field('상태', s), field('확인한 날', d)), field('근거', src), e, h('div', {}, b)))
   }
-  const hist = r ? raw.history.filter(x => x.relation_id === r.id) : []
+  const hist = r ? raw.history.filter(x => x.relation_id === r.id || x.changes?.church_id?.[1] === c.church_id && x.what === 'church') : raw.history.filter(x => x.what === 'church' && c.church_id && x.changes?.church_id?.[1] === c.church_id)
   $('pn').replaceChildren(
     h('div', { class: 'pt' },
       h('button', { class: 'btn', type: 'button', disabled: at === 0, onclick: () => move(-1) }, '이전'),
@@ -414,11 +497,11 @@ function draw() {
       h('button', { class: 'btn', type: 'button', disabled: last, onclick: () => move(1) }, '다음'),
       h('button', { class: 'btn', type: 'button', onclick: () => $('panel').close() }, '닫기')),
     h('h2', { id: 'pname', tabindex: '-1' }, c.name),
-    h('p', { style: 'margin:0 0 16px' }, h('span', { class: 'tag ' + c.kind }, Rules.RELATION[c.kind]), ' ', !c.live && h('span', { class: 'tag off' }, '사이트에서 꺼짐'), ' ', h('span', { class: 'meta', style: 'display:inline' }, cityOf(c))),
+    h('p', { style: 'margin:0 0 16px' }, h('span', { class: 'tag ' + c.kind }, Rules.RELATION[c.kind]), ' ', !c.live && h('span', { class: 'tag off' }, '기록 꺼짐'), ' ', h('span', { class: 'meta', style: 'display:inline' }, cityOf(c))),
     c.todo.length ? h('ul', { class: 'todo' }, c.todo.map(t => h('li', { class: t.bad && 'bad' }, t.text, t.more && h('small', {}, t.more)))) : h('p', { class: 'lead' }, '지금 볼 일이 없습니다.'),
     h('section', { class: 'b' }, h('h3', {}, '지금 상태'), h('dl', {},
       h('dt', {}, '신청한 날'), h('dd', {}, c.appliedOn || '신청 기록 없음'),
-      h('dt', {}, '사이트'), h('dd', {}, c.live ? (c.onlyApplication ? '신청서 그대로 보이는 중' : c.cityName ? '보이는 중' : '켜져 있지만 도시 페이지가 없음') : '꺼져 있음'),
+      h('dt', {}, '사이트'), h('dd', {}, c.live ? (c.onlyApplication ? '신청서 그대로 보이는 중' : c.cityName ? '보이는 중' : '켜져 있지만 도시 페이지가 없음') : '교회 기록은 꺼져 있음. 도시 페이지에 따로 적힌 교회라면 보입니다'),
       h('dt', {}, '진행'), h('dd', {}, r ? Rules.STAGE[r.stage] : '기록 시작 전'),
       h('dt', {}, '마지막 연락'), h('dd', {}, r?.last_contact_on || '기록 없음'),
       h('dt', {}, '다음 할 일'), h('dd', {}, r?.next_action ? `${r.next_action}${r.next_due ? ` (${r.next_due})` : ''}` : r?.next_due ? `점검 (${r.next_due})` : '정하지 않음'),
@@ -439,6 +522,11 @@ function describe(x) {
   const c = x.changes || {}, say = v => v == null ? '없음' : W[v] || String(v)
   if (x.what === 'contact') return `연락 기록 ${x.op === 'delete' ? '지움' : '더함'}: ${(c.summary || [])[x.op === 'delete' ? 0 : 1] || ''}`
   if (x.what === 'check') return `${Rules.ITEMS[(c.item || [])[1] || (c.item || [])[0]] || '항목'}: ${c.state ? say(c.state[1]) : '근거 고침'}`
+  if (x.what === 'church') {
+    const n = Object.keys(c).filter(k => Rules.FILL.includes(k)).map(k => x.op === 'delete' ? Rules.ITEMS[k] : `${Rules.ITEMS[k]} ${c[k][1]}`)
+    if (c.hebron_partner) n.push('협력교회 표시')
+    return x.op === 'delete' ? `채운 것을 되돌림: ${n.join(', ')}` : `빈칸 채움: ${n.join(', ')} (${say((c.source || [])[1])})`
+  }
   if (x.op === 'insert') return '관계 기록을 시작함'
   if (x.op === 'delete') return '관계 기록을 지움'
   return Object.entries(c).filter(([k]) => L[k]).map(([k, [a, b]]) => `${L[k]} ${say(a)}에서 ${say(b)}(으)로`).join(', ') || '고침'

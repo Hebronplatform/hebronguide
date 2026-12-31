@@ -184,7 +184,7 @@ async function sha256Hex(s) {
    서비스 키를 쓰는 이 함수만 읽고 쓸 수 있다. 화면이 직접 읽지 못한다.
    새 함수 파일을 두지 않는다 — /api 는 12개가 한도다.
    ─────────────────────────────────────────────────────────── */
-const REL_ACTIONS = ['relations_list', 'relation_save', 'relation_log', 'relation_check']
+const REL_ACTIONS = ['relations_list', 'relation_save', 'relation_log', 'relation_check', 'relation_fill', 'relation_unfill']
 
 const REL_ENUM = {
   relation: ['partner', 'partner_requested', 'listed', 'directory'],
@@ -249,6 +249,33 @@ function relClean(input, spec) {
 }
 class RelInputError extends Error {}
 
+// 교회 기록에서 비어 있을 때만 채울 수 있는 칸. 이미 적힌 값은 이 길로 바꾸지 못한다.
+const REL_FILL = { address: 300, phone: 60, email: 120, website: 300, service_time: 200, denomination: 80 }
+const relBlank = (v) => v === null || v === undefined || v === false || (typeof v === 'string' && /^(없음|없습니다|n\/?a|none|[-—.]*)$/i.test(v.trim()))
+const relAsked = (a) => /Hebron.*협력교회.*✅|✅.*Hebron/i.test(a.description || '') || (a.tags || []).includes('hebron_partner')
+
+// 고치고 나서 이력을 남긴다. 이력을 못 남기면 고친 것도 되돌려, 까닭 모를 변경이 남지 않게 한다.
+async function relPatchChurch(row, patch, op, extra) {
+  const q = { id: `eq.${row.id}` }
+  const before = Object.fromEntries(Object.keys(patch).map(k => [k, row[k] ?? null]))
+  const saved = await relFetch('churches', 'PATCH', q, patch, 'return=representation')
+  if (!saved.length) throw new RelInputError('교회 기록을 찾지 못했습니다')
+  const changes = { ...Object.fromEntries(Object.keys(patch).map(k => [k, [before[k], patch[k]]])), church_id: [null, row.id], ...extra }
+  try {
+    const log = await relFetch('hg_church_history', 'POST', null, { church_name: row.name, what: 'church', op, changes }, 'return=representation')
+    return log[0]
+  } catch (e) {
+    await relFetch('churches', 'PATCH', q, before)
+    throw e
+  }
+}
+const relChurch = async (id) => {
+  if (!isUuid(id)) throw new RelInputError('어느 교회인지 정해지지 않았습니다')
+  const rows = await relFetch('churches', 'GET', { id: `eq.${id}`, select: ['id', 'name', 'hebron_partner', 'tier', ...Object.keys(REL_FILL)].join(',') })
+  if (!rows.length) throw new RelInputError('교회 기록을 찾지 못했습니다')
+  return rows[0]
+}
+
 async function handleRelations(action, body) {
   const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: CORS })
   try {
@@ -312,6 +339,45 @@ async function handleRelations(action, body) {
       if (row.state !== 'unconfirmed' && (!row.source || !row.checked_on)) throw new RelInputError('확인한 근거와 날짜가 필요합니다')
       const saved = await relFetch('hg_church_check', 'POST', { on_conflict: 'relation_id,item' }, row, 'resolution=merge-duplicates,return=representation')
       return json({ ok: true, check: saved[0] })
+    }
+
+    // 빈칸 채우기. 값마다 어디서 왔는지 적어야 하고, 협력 표시는 신청서에 표시가 있을 때만 켠다.
+    if (action === 'relation_fill') {
+      const row = await relChurch(body.church_id)
+      const patch = relClean(body.values, REL_FILL)
+      if (Object.keys(patch).some(k => String(body.values[k]).trim().length > REL_FILL[k])) throw new RelInputError('적은 내용이 너무 깁니다')
+      for (const k of Object.keys(patch)) if (relBlank(patch[k])) delete patch[k]
+      if (patch.email && !/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(patch.email)) throw new RelInputError('이메일 모양이 맞지 않습니다')
+      if (patch.website) {
+        if (!/^https?:\/\//i.test(patch.website)) patch.website = `https://${patch.website}`
+        if (!/^https?:\/\/[^\s"'<>.]+(\.[^\s"'<>.]+)+$/i.test(patch.website)) throw new RelInputError('홈페이지 주소가 맞지 않습니다')
+      }
+      if (body.partner === true) {
+        if (!isUuid(body.application_id)) throw new RelInputError('협력 신청서가 정해지지 않았습니다')
+        const app = await relFetch('community_items', 'GET', { id: `eq.${body.application_id}`, category: 'eq.church', select: 'description,tags' })
+        if (!app.length || !relAsked(app[0])) throw new RelInputError('신청서에 협력교회 표시가 없습니다')
+        patch.hebron_partner = true
+        if ((row.tier || 2) > 1) patch.tier = 1
+      }
+      const source = String(body.source || '').trim().slice(0, 500)
+      if (!Object.keys(patch).length) throw new RelInputError('채울 내용이 없습니다')
+      if (!source) throw new RelInputError('어디서 확인했는지 적어 주세요')
+      const taken = Object.keys(patch).filter(k => k !== 'tier' && !relBlank(row[k]))
+      if (taken.length) throw new RelInputError('그 사이 이미 채워진 칸이 있습니다. 새로고침해 주세요')
+      return json({ ok: true, log: await relPatchChurch(row, patch, 'update', { source: [null, source] }) })
+    }
+
+    // 채운 것을 되돌린다. 채운 뒤에 누가 다시 고친 칸이 있으면 건드리지 않고 알린다.
+    if (action === 'relation_unfill') {
+      const no = Number(body.history_id)
+      if (!Number.isSafeInteger(no) || no < 1) throw new RelInputError('어느 기록인지 정해지지 않았습니다')
+      const log = (await relFetch('hg_church_history', 'GET', { id: `eq.${no}`, what: 'eq.church', op: 'eq.update', select: 'id,changes' }))[0]
+      if (!log) throw new RelInputError('되돌릴 기록을 찾지 못했습니다')
+      const row = await relChurch(log.changes.church_id[1])
+      const keys = Object.keys(log.changes).filter(k => k in REL_FILL || k === 'hebron_partner' || k === 'tier')
+      if (keys.some(k => (row[k] ?? null) !== log.changes[k][1])) throw new RelInputError('채운 뒤에 바뀐 칸이 있어 되돌리지 않았습니다')
+      const patch = Object.fromEntries(keys.map(k => [k, log.changes[k][0]]))
+      return json({ ok: true, log: await relPatchChurch(row, patch, 'delete', { undo_of: [null, no] }) })
     }
     return json({ error: `알 수 없는 액션: ${action}` }, 400)
   } catch (e) {
