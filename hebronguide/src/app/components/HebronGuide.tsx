@@ -9722,14 +9722,14 @@ function getDayOneItems(slug: string) {
             : cc === "KR" ? "운전면허시험장 방문 — 갱신·재발급"
             : cc === "UK" ? "DVLA 온라인 교환 — 한국 면허 인정"
             : cc === "DE" ? "Führerscheinstelle 방문 — 교환 가능"
-            : "입국 90일 이내 필수",
+            : "기한은 지역마다 달라요. 면허 기관에서 확인하세요",
       sub_en: cc === "CA" ? "ON/BC/AB: direct exchange with Korean license"
             : cc === "AU" ? "Visit state road authority — check recognition"
             : cc === "JP" ? "JAF translation → license center (Korea = treaty)"
             : cc === "KR" ? "Visit driving license office for renewal"
             : cc === "UK" ? "DVLA online exchange — Korean license accepted"
             : cc === "DE" ? "Visit Führerscheinstelle — exchange possible"
-            : "Required within 90 days of arrival",
+            : "Deadlines vary by place. Check with your licensing office",
     },
     {
       id: "id_number", phase: "d1", icon: <ChecklistIcon><rect x="2.5" y="5.5" width="19" height="13" rx="2"/><circle cx="8.3" cy="10.8" r="1.9"/><path d="M5.4 15.6c.6-1.2 1.7-1.9 2.9-1.9s2.3.7 2.9 1.9"/><path d="M14.5 10h4M14.5 13.5h4"/></ChecklistIcon>,
@@ -23221,7 +23221,7 @@ function HelpScreen({ onHome, initialSub = 0, fromQuickMenu = false }: { onHome?
                            : "Miami immigration legal specialist. Asylum, deportation defense, DACA.\n📞 305-573-1106 | 🔗 aijustice.org",
                   tags: ko ? ["망명","추방방어","FL"] : ["Asylum","Deportation","FL"] },
                 { emoji: "🏠", name: ko ? "FL 임차인 권리 (약함 주의)" : "Florida Tenant Rights (Weak — Caution)",
-                  desc: ko ? "플로리다 임차인 보호법 약함!\n• 퇴거: 통보 후 3일 이내 퇴거 or 법원 절차\n• 임대료 인상 제한 없음\n분췰 → Legal Services Miami: 305-576-0080"
+                  desc: ko ? "플로리다 임차인 보호법 약함!\n• 퇴거: 통보 후 3일 이내 퇴거 or 법원 절차\n• 임대료 인상 제한 없음\n분쟁 → Legal Services Miami: 305-576-0080"
                            : "Florida has weak tenant protection laws!\n• Eviction: 3 days after notice or court process\n• No rent increase limits in FL\nDisputes → Legal Services Miami: 305-576-0080",
                   tags: ko ? ["임차인권리","FL법","주의"] : ["Tenant Rights","FL Law","Caution"] },
                 ...universal,
