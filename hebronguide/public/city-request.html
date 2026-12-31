@@ -1,329 +1,214 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>
+/* 언어 결정 — 고른 것 > 윈도우·브라우저 언어 > 영어. 우선 두 언어만.
+   검색 로봇은 늘 바탕 언어(한국어)로 — 로봇 브라우저는 영어라 영어 제목이 검색에 뜨는 것을 막는다 (목사님 2026-11-08 「한국어를 첫째로」 · 웹 노출 정본 2-A). 보여 주는 글은 사람과 같다. */
+(function(){
+  var bot=/bot|crawl|spider|slurp|yeti|daum|bingpreview|facebookexternalhit|embedly|headless|lighthouse/i.test(navigator.userAgent||'')||navigator.webdriver===true;
+  if(bot){ document.documentElement.lang='ko'; return; }
+  var lang=null;
+  try{ var s=localStorage.getItem('hg_lang'); if(s==='ko'||s==='en') lang=s; }catch(e){}
+  if(!lang){
+    var p=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];
+    lang='en';
+    for(var i=0;i<p.length;i++){ if(String(p[i]||'').toLowerCase().indexOf('ko')===0){ lang='ko'; break; } }
+  }
+  document.documentElement.lang=lang;
+})();
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>도시 신청 — HebronGuide를 우리 도시에 | HebronGuide</title>
 <meta name="description" content="우리 가족이 사는 도시에, 우리 교회가 있는 도시에 HebronGuide가 오기를 원하세요? 신청해 주세요. 입소문으로 흐르는 환대입니다.">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#FFFFFF"/>
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"/>
+<link rel="stylesheet" href="/jogakbo.css"/>
 <style>
-:root{
-  --bg:#0d1117;--surface:rgba(255,255,255,0.04);--surface2:rgba(255,255,255,0.07);
-  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
-  --gold:#C9A227;--gold2:#f0c040;--mint:#6EE7B7;
-  --text:#ECFDF5;--muted:rgba(236,253,245,0.55);
-  --red:#EB5757;
-}
-*{box-sizing:border-box;margin:0;padding:0;}
-html{scroll-behavior:smooth;background:var(--bg);}
-body{font-family:'Pretendard Variable',-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);line-height:1.75;min-height:100vh;}
-input:-webkit-autofill,input:-webkit-autofill:focus,select:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #1a2030 inset !important;-webkit-text-fill-color:var(--text) !important;}
-option,optgroup{background:var(--bg);color:var(--text);}
-
-/* NAV */
-nav{position:sticky;top:0;z-index:100;background:rgba(13,17,23,.97);backdrop-filter:blur(12px);display:flex;justify-content:space-between;align-items:center;padding:14px 24px;border-bottom:1px solid var(--border);}
-.logo{color:var(--gold);font-weight:800;font-size:1rem;text-decoration:none;letter-spacing:.02em;font-family:'Cinzel',serif;}
-.nav-back{color:var(--muted);text-decoration:none;font-size:.8rem;display:flex;align-items:center;gap:6px;transition:color .2s;}
-.nav-back:hover{color:var(--gold);}
-
-/* HERO */
-.hero{text-align:center;padding:56px 24px 36px;background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(201,162,39,.1),transparent);}
-.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(110,231,183,.1);border:1px solid rgba(110,231,183,.3);color:var(--mint);font-size:.78rem;font-weight:800;padding:5px 16px;border-radius:20px;margin-bottom:16px;letter-spacing:.06em;}
-h1{font-family:'Pretendard Variable',sans-serif;font-size:clamp(1.6rem,4vw,2.3rem);font-weight:800;color:#fff;line-height:1.35;margin-bottom:10px;}
-h1 .brand{font-family:'Cinzel',serif;font-size:.52em;color:var(--gold);display:block;letter-spacing:.08em;margin-bottom:6px;font-weight:700;}
-.hero-sub{font-size:.9rem;color:var(--muted);margin-bottom:20px;line-height:2;}
-
-/* 시적 섹션 */
-.poem{max-width:520px;margin:0 auto 32px;padding:22px 28px;background:rgba(201,162,39,.06);border:1px solid rgba(201,162,39,.18);border-radius:16px;text-align:left;}
-.poem p{font-size:.92rem;line-height:2.6;color:rgba(236,253,245,.85);}
-.poem p strong{color:#fff;}
-.poem p em{color:var(--mint);font-style:normal;}
-.poem-ref{font-size:.75rem;color:rgba(236,253,245,.62);margin-top:12px;border-top:1px solid rgba(201,162,39,.15);padding-top:10px;}
-
-/* CONTAINER */
-.container{max-width:560px;margin:0 auto;padding:0 20px 80px;}
-
-/* 폼 카드 */
-.form-card{background:var(--surface);border:1px solid var(--border2);border-radius:18px;padding:28px 24px;}
-.form-title{font-size:1rem;font-weight:800;color:#fff;margin-bottom:4px;}
-.form-sub{font-size:.8rem;color:var(--muted);margin-bottom:22px;line-height:1.8;}
-
-/* 역할 라디오 */
-.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
-.role-btn{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:10px 14px;cursor:pointer;transition:all .2s;font-size:.83rem;color:var(--muted);font-family:'Pretendard Variable',sans-serif;}
-.role-btn input{accent-color:var(--gold);width:15px;height:15px;flex-shrink:0;}
-.role-btn:has(input:checked){border-color:var(--gold);background:rgba(201,162,39,.08);color:#fff;}
-
-/* 필드 */
-.field{margin-bottom:14px;}
-label{display:block;font-size:.8rem;font-weight:700;color:rgba(236,253,245,0.7);margin-bottom:5px;}
-label .req{color:var(--gold);margin-left:2px;}
-label .opt{color:rgba(236,253,245,.62);font-weight:400;margin-left:4px;font-size:.78rem;}
-input,textarea,select{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:10px 14px;font-size:.88rem;color:var(--text);font-family:'Pretendard Variable',sans-serif;outline:none;transition:border-color .2s;-webkit-appearance:none;}
-input:focus,textarea:focus,select:focus{border-color:var(--gold);}
-select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M0 0l6 8 6-8z' fill='%23666'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px;}
-textarea{min-height:80px;resize:vertical;line-height:1.7;}
-.error-msg{font-size:.75rem;color:#FCA5A5;margin-top:4px;display:none;}
-.field.error input,.field.error select,.field.error textarea{border-color:#EF4444;}
-.field.error .error-msg{display:block;}
-
-/* 힌트 박스 */
-.hint-box{background:rgba(110,231,183,.06);border:1px solid rgba(110,231,183,.2);border-radius:10px;padding:12px 16px;margin:16px 0;font-size:.78rem;color:rgba(236,253,245,.72);line-height:1.8;}
-.hint-box strong{color:var(--mint);}
-
-/* 동의 */
-.agree-item{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;}
-.agree-item input[type=checkbox]{width:17px;height:17px;margin-top:2px;accent-color:var(--gold);flex-shrink:0;cursor:pointer;}
-.agree-item label{font-size:.8rem;color:rgba(236,253,245,.78);cursor:pointer;line-height:1.6;}
-
-/* 버튼 */
-.btn-submit{width:100%;background:linear-gradient(135deg,var(--gold),#d4a020);color:#0d1117;border:none;padding:14px;border-radius:12px;font-size:.95rem;font-weight:800;cursor:pointer;font-family:'Pretendard Variable',sans-serif;margin-top:20px;transition:all .2s;box-shadow:0 4px 16px rgba(201,162,39,.3);}
-.btn-submit:hover{box-shadow:0 6px 24px rgba(201,162,39,.45);transform:translateY(-1px);}
-
-/* 성공 */
-.success{display:none;text-align:center;padding:40px 20px;}
-.success.show{display:block;}
-.success-icon{font-size:3.5rem;margin-bottom:14px;}
-.success h2{font-size:1.4rem;font-weight:800;color:#fff;margin-bottom:10px;}
-.success p{color:var(--muted);font-size:.88rem;line-height:2;}
-.success .share-nudge{margin-top:24px;background:rgba(201,162,39,.08);border:1px solid rgba(201,162,39,.25);border-radius:14px;padding:18px 20px;}
-.success .share-nudge p{color:rgba(236,253,245,.8);font-size:.85rem;margin-bottom:14px;}
-
-/* SNS 공유 */
-.sns-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;}
-.sns-btn{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:none;cursor:pointer;}
-.sns-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;}
-.sns-label{font-size:.78rem;color:var(--muted);font-family:'Pretendard Variable',sans-serif;}
-
-/* 통계 */
-.city-count{display:inline-flex;align-items:center;gap:8px;background:rgba(110,231,183,.08);border:1px solid rgba(110,231,183,.2);border-radius:20px;padding:6px 18px;font-size:.8rem;color:var(--mint);margin-bottom:28px;font-weight:700;}
-
-/* 메인으로 돌아가기 */
-.back-footer{text-align:center;padding:44px 24px 64px;border-top:1px solid rgba(255,255,255,0.07);}
-
-  /* 손가락 크기 · 초점 (2026-11-03) */
-  button,input,select,textarea{font-family:inherit;}
-  input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select{min-height:44px;}
-  textarea{min-height:88px;}
-  input[type=checkbox],input[type=radio]{width:20px;height:20px;}
-  label:has(> input[type=checkbox]),label:has(> input[type=radio]){min-height:44px;}
-  .logo,.nav-logo,.nav-back,.back,.lang-btn,.lang,header nav a,footer a{display:inline-flex;align-items:center;min-height:44px;}
-  .lang-btn,.lang{min-width:44px;justify-content:center;}
-  :focus-visible{outline:3px solid #F0C040;outline-offset:2px;}
-  .foot-links a{display:inline-flex;align-items:center;min-height:44px;}
-  /* 손가락 크기 · 초점 (2026-11-04) */
-  a[href="/about.html"],a[href="/privacy.html"]{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;}
+.jg main{word-break:keep-all}
+.jg .fx{padding-top:28px}
+.jg .wy{margin-top:28px;border-bottom:1px solid var(--line)}
+.jg .wy>div{padding:14px 0;border-top:1px solid var(--line)}
+.jg .wy dt{font-weight:700}
+.jg .wy dd{color:var(--sub);margin-top:2px}
+.jg .fb{margin-top:44px}
+.jg .fb .fg{margin-top:24px}
+.jg .rq,.jg .op{font-weight:500;color:var(--sub);margin-left:6px}
+.jg .rq{color:var(--ink)}
+.jg textarea.inp{min-height:132px;line-height:1.6;resize:vertical}
+.jg select.inp{-webkit-appearance:none;appearance:none;line-height:24px;padding-right:48px;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='%2312302F' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 18px center}
+.jg .inp[aria-invalid="true"]{border-color:var(--warn)}
+.jg .error-msg{display:none;margin-top:6px;font-size:17px;font-weight:600;color:var(--warn)}
+.jg .error .error-msg{display:block}
+.jg fieldset{border:0;margin:0;padding:0;min-width:0}
+.jg legend{padding:0;font-weight:700;margin-bottom:8px}
+.jg .pks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.jg .fg .rd{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 14px;margin:0;border:2px solid var(--edge);border-radius:12px;font-weight:600;line-height:1.35;cursor:pointer}
+.jg .fg .rd:hover{background:var(--mist)}
+.jg .fg .rd:has(input:checked){border-color:var(--ink);background:var(--mint)}
+.jg input[type=radio],.jg input[type=checkbox]{flex:none;width:24px;height:24px;margin:0;accent-color:var(--primary)}
+.jg .fg .ag{display:flex;align-items:flex-start;gap:12px;min-height:48px;padding:10px 0;margin:0;font-weight:500;cursor:pointer}
+.jg .fb .go{width:100%;min-height:60px;font-size:19px}
+.jg .go:disabled{background:var(--mist);color:var(--sub);cursor:default}
+.jg .ok-m{width:64px;height:64px;margin-bottom:18px}
+.jg .ends{margin-top:72px;display:flex;flex-wrap:wrap;gap:0 24px}
+.jg .ends .tl,.jg .ul{text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--edge);text-decoration-thickness:2px}
+@media (min-width:900px){.jg .fx{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:80px;align-items:start;padding-top:56px}.jg .fx .h1c{font-size:54px}.jg .fx .h2{font-size:32px}.jg .fb{margin-top:8px}.jg .ends{margin-top:112px}}
+.jg #reqCityOther{margin-top:10px}
+.jg #successBox{display:none}
+.jg #successBox.show{display:block}
+.jg .nudge{margin-top:32px;padding-top:24px;border-top:1px solid var(--line)}
+.jg .sns-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.jg .sns-row .btn{white-space:normal}
+.jg .poem{margin-top:72px}
+.jg .poem .h3+div{margin-top:14px}
+.jg .poem p+p{margin-top:16px}
+.jg #sendErr{margin-top:14px}
+@media (min-width:900px){.jg .poem{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:80px;margin-top:112px;padding:44px}.jg .poem .h3{font-size:30px}.jg .poem .h3+div{margin-top:0}}
 </style>
 </head>
-<body>
-
-<nav>
-  <a href="/seattle/" class="logo">HebronGuide</a>
-  <a href="javascript:history.back()" class="nav-back">← 돌아가기</a>
-</nav>
-
-<!-- HERO -->
-<div class="hero">
-  <div class="hero-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5a13 13 0 0 1 0 17 13 13 0 0 1 0-17z"/></svg> 도시 신청</div>
-  <h1>
-    <span class="brand">HebronGuide</span>
-    우리 도시도 연결해 주세요
-  </h1>
-  <p class="hero-sub">
-    가족이 사는 도시에 · 교회가 있는 도시에<br>
-    HebronGuide 연결을 원하시나요?<br>
-    신청해 주세요. <strong style="color:var(--mint);">한 분의 신청이 그 도시를 열게 됩니다.</strong>
-  </p>
-
-  <div class="city-count">현재 81개 도시 운영 중 · 계속 확장 중</div>
-
-  <!-- 시적 메시지 -->
-  <div class="poem">
-    <p>
-      강물은 혼자 흐르지 않습니다.<br>
-      <strong>입소문 하나가 강줄기를 바꿉니다.</strong>
-    </p>
-    <p style="margin-top:14px;">
-      당신이 신청하면, 그 도시가 열립니다.<br>
-      당신이 전하면, <em>그 도시의 이민자가 집을 찾습니다.</em><br>
-      당신이 추천하면, <strong>교회와 교회가 이어집니다.</strong>
-    </p>
-    <div class="poem-ref">
-      낯선 이의 발걸음에 식탁이 차려지는 자리
-    </div>
-  </div>
+<body class="jg">
+<!-- hd: -->
+<a class="vh-f" href="#main"><span class="ko">본문으로 건너뛰기</span><span class="en">Skip to content</span></a>
+<header class="hd"><div class="in hd-in">
+<a class="brand" href="/"><svg class="mark" viewBox="0 0 30 30" width="30" height="30" aria-hidden="true" focusable="false"><path d="M15,0.5 L10,10 L15,15 Z" fill="#FFC53A"/><path d="M15,0.5 L20,10 L15,15 Z" fill="#FFB120"/><path d="M29.5,15 L20,10 L15,15 Z" fill="#FF8F6E"/><path d="M29.5,15 L20,20 L15,15 Z" fill="#FF714E"/><path d="M15,29.5 L20,20 L15,15 Z" fill="#5CC79A"/><path d="M15,29.5 L10,20 L15,15 Z" fill="#3DB47D"/><path d="M0.5,15 L10,20 L15,15 Z" fill="#4AA8DC"/><path d="M0.5,15 L10,10 L15,15 Z" fill="#2D8ECF"/><rect x="12.5" y="12.5" width="5" height="5" fill="#FFFFFF"/></svg><span>HebronGuide<sup class="tm-mark">™</sup></span></a>
+<div class="hd-r"><button class="tl-b" type="button" id="lang-btn" onclick="toggleLang()" aria-label="언어 바꾸기, Change language"><span id="lang-label" lang="en">English</span></button><div class="mn"><button class="mb" type="button" id="hgBurger" onclick="toggleMenu()" aria-expanded="false" aria-controls="hgDrawer"><span class="ko">메뉴</span><span class="en">Menu</span></button>
+<div class="mp" id="hgDrawer">
+<ul><li><a class="row" href="/people/"><span><span class="ko">환대의 얼굴들</span><span class="en">Faces of Hospitality</span></span></a></li></ul>
+<p class="mt"><span class="ko">처음 오신 분</span><span class="en">Just arriving</span></p><ul>
+<li><a class="row" href="/arrive.html"><span><span class="ko">막 도착했어요</span><span class="en">Just arrived</span></span></a></li>
+<li><a class="row" href="/hospitality-board.html"><span><span class="ko">게시판</span><span class="en">Board</span></span></a></li>
+<li><a class="row" href="/faq.html"><span><span class="ko">자주 묻는 질문</span><span class="en">FAQ</span></span></a></li>
+<li><a class="row" href="/about.html"><span><span class="ko">헤브론 이야기</span><span class="en">About Hebron</span></span></a></li>
+<li><a class="row" href="/career-ready.html"><span><span class="ko">환대의 커리어</span><span class="en">Career Ready</span></span></a></li>
+</ul><p class="mt"><span class="ko">함께하는 분</span><span class="en">Joining in</span></p><ul>
+<li><a class="row" href="/ad-request.html#list"><span><span class="ko">무료 등재 신청</span><span class="en">List for free</span></span><span class="sub"><span class="ko">교회와 업소</span><span class="en">churches and businesses</span></span></a></li>
+<li><a class="row" href="/volunteer.html"><span><span class="ko">환대의 자원봉사</span><span class="en">Volunteer</span></span></a></li>
+<li><a class="row" href="/donate.html"><span><span class="ko">환대의 후원</span><span class="en">Support</span></span></a></li>
+<li><a class="row" href="https://nanuriweb.com" target="_blank" rel="noopener"><span><span class="ko">홈페이지 제작 나누리웹</span><span class="en">Websites by NanuriWeb</span></span></a></li>
+</ul><p class="mt cm-x"><span class="ko">커뮤니티</span><span class="en">Community</span></p><ul class="cm-x">
+<li><a class="row" href="/community.html#posts"><span><span class="ko">이웃 글</span><span class="en">Neighbor posts</span></span></a></li>
+<li><a class="row" href="/community.html#jobs"><span><span class="ko">구인구직</span><span class="en">Jobs</span></span></a></li>
+</ul></div></div></div>
+<nav class="gn" aria-label="주요 메뉴, Main menu"><a class="tl" href="/#cities"><span class="ko">도시</span><span class="en">City</span></a><a class="tl" href="/arrive.html"><span class="ko">도착</span><span class="en">Arrived</span></a><a class="tl" href="/open.html"><span class="ko">돕기</span><span class="en">Lend a hand</span></a><a class="tl" href="/people/"><span class="ko">얼굴들</span><span class="en">People</span></a><a class="tl cm-x" href="/community.html"><span class="ko">커뮤니티</span><span class="en">Community</span></a></nav>
+</div></header>
+<div class="mv" id="hgMenuOverlay" onclick="closeMenu()"></div>
+<!-- /hd -->
+<p class="en in ko-note" lang="en">This page is only in Korean for now.</p>
+<main id="main" class="in" lang="ko">
+<div class="fx">
+<div class="fx-i" id="intro">
+<h1 class="h1 h1c">우리 도시도 연결해 주세요</h1>
+<p class="lead">가족이 사는 도시에, 교회가 있는 도시에 HebronGuide 연결을 원하시나요? 신청해 주세요. 한 분의 신청이 그 도시를 열게 됩니다.</p>
+<dl class="wy">
+<div><dt>신청하는 것</dt><dd>HebronGuide를 우리 도시에 여는 일이에요. 현재 81개 도시를 운영 중이고, 계속 확장 중입니다.</dd></div>
+<div><dt>준비할 것</dt><dd>도시 이름과 이메일. 누구든지 신청하실 수 있습니다.</dd></div>
+<div><dt>보내시면</dt><dd>신청 후 도시 준비 현황을 이메일로 알려드립니다.</dd></div>
+</dl>
 </div>
-
-<!-- 신청 폼 -->
-<div class="container">
-  <div class="form-card" id="formCard">
-    <div class="form-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 1 0-13 0c0 5 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg> 도시 신청서</div>
-    <div class="form-sub">누구든지 신청하실 수 있습니다.<br>신청 후 도시 준비 현황을 이메일로 알려드립니다.</div>
-
-    <!-- 역할 (선택) -->
-    <div class="field">
-      <label>나는 <span class="opt">(선택)</span></label>
-      <div class="role-grid">
-        <label class="role-btn"><input type="radio" name="role" value="이민자·이주자"> 이민자 / 이주자</label>
-        <label class="role-btn"><input type="radio" name="role" value="주민"> 지역 주민</label>
-        <label class="role-btn"><input type="radio" name="role" value="목회자·성도"> 목회자 / 성도</label>
-        <label class="role-btn"><input type="radio" name="role" value="기타"> 기타</label>
-      </div>
-    </div>
-
-    <!-- 이름 -->
-    <div class="field">
-      <label>성함 <span class="opt">(선택)</span></label>
-      <input type="text" id="reqName" placeholder="예: 홍길동">
-    </div>
-
-    <!-- 이메일 -->
-    <div class="field" id="f-email">
-      <label>이메일 <span class="req">*</span></label>
-      <input type="email" id="reqEmail" placeholder="example@email.com">
-      <div class="error-msg">올바른 이메일을 입력해 주세요</div>
-    </div>
-
-    <!-- 신청 도시 -->
-    <div class="field" id="f-city">
-      <label>신청 도시 <span class="req">*</span></label>
-      <select id="reqCity" onchange="checkOtherCity()">
-        <option value="">도시 선택</option>
-        <optgroup label=" 미국 — 운영 중">
-          <option value="시애틀, WA ">시애틀 (Seattle, WA) <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4.5 12.5 9 17 19.5 6.5"/></svg></option>
-          <option value="달라스, TX ">달라스 (Dallas, TX) <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4.5 12.5 9 17 19.5 6.5"/></svg></option>
-          <option value="샌프란시스코, CA ">샌프란시스코 (San Francisco, CA) <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4.5 12.5 9 17 19.5 6.5"/></svg></option>
-          <option value="뉴욕, NY ">뉴욕 (New York, NY) <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4.5 12.5 9 17 19.5 6.5"/></svg></option>
-          <option value="내슈빌, TN ">내슈빌 (Nashville, TN) <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4.5 12.5 9 17 19.5 6.5"/></svg></option>
-          <option value="보스턴, MA ">보스턴 (Boston, MA) <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4.5 12.5 9 17 19.5 6.5"/></svg></option>
-          <option value="로스앤젤레스, CA ">로스앤젤레스 (LA, CA) <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4.5 12.5 9 17 19.5 6.5"/></svg></option>
-          <option value="휴스턴, TX ">휴스턴 (Houston, TX) <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4.5 12.5 9 17 19.5 6.5"/></svg></option>
-          <option value="애틀랜타, GA ">애틀랜타 (Atlanta, GA) <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4.5 12.5 9 17 19.5 6.5"/></svg></option>
-          <option value="시카고, IL ">시카고 (Chicago, IL) <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4.5 12.5 9 17 19.5 6.5"/></svg></option>
-          <option value="필라델피아, PA ">필라델피아 (Philadelphia, PA) <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4.5 12.5 9 17 19.5 6.5"/></svg></option>
-          <option value="마이애미, FL ">마이애미 (Miami, FL) <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4.5 12.5 9 17 19.5 6.5"/></svg></option>
-          <option value="캔자스시티, MO ">캔자스시티 (Kansas City, MO) <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4.5 12.5 9 17 19.5 6.5"/></svg></option>
-          <option value="워싱턴 D.C. ">워싱턴 D.C. <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4.5 12.5 9 17 19.5 6.5"/></svg></option>
-        </optgroup>
-        <optgroup label=" 미국 — 신청 가능">
-          <option value="피닉스, AZ">피닉스 (Phoenix, AZ)</option>
-          <option value="샌디에고, CA">샌디에고 (San Diego, CA)</option>
-          <option value="포틀랜드, OR">포틀랜드 (Portland, OR)</option>
-          <option value="덴버, CO">덴버 (Denver, CO)</option>
-          <option value="미니애폴리스, MN">미니애폴리스 (Minneapolis, MN)</option>
-          <option value="롤리, NC">롤리 (Raleigh, NC)</option>
-          <option value="샬럿, NC">샬럿 (Charlotte, NC)</option>
-          <option value="콜럼버스, OH">콜럼버스 (Columbus, OH)</option>
-          <option value="호놀룰루, HI">호놀룰루 (Honolulu, HI)</option>
-        </optgroup>
-        <optgroup label=" 캐나다">
-          <option value="토론토, ON ">토론토 (Toronto, ON) <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4.5 12.5 9 17 19.5 6.5"/></svg></option>
-          <option value="밴쿠버, BC ">밴쿠버 (Vancouver, BC) <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4.5 12.5 9 17 19.5 6.5"/></svg></option>
-          <option value="캘거리, AB">캘거리 (Calgary, AB)</option>
-          <option value="에드먼턴, AB">에드먼턴 (Edmonton, AB)</option>
-          <option value="오타와, ON">오타와 (Ottawa, ON)</option>
-          <option value="위니펙, MB">위니펙 (Winnipeg, MB)</option>
-        </optgroup>
-        <optgroup label=" 한국">
-          <option value="서울, 한국">서울 (Seoul)</option>
-          <option value="부산, 한국">부산 (Busan)</option>
-          <option value="기타 한국 도시">기타 한국 도시</option>
-        </optgroup>
-        <optgroup label=" 호주">
-          <option value="시드니, NSW">시드니 (Sydney)</option>
-          <option value="멜버른, VIC">멜버른 (Melbourne)</option>
-          <option value="브리즈번, QLD">브리즈번 (Brisbane)</option>
-          <option value="퍼스, WA">퍼스 (Perth)</option>
-        </optgroup>
-        <optgroup label=" 기타">
-          <option value="기타">기타 도시 (직접 입력)</option>
-        </optgroup>
-      </select>
-      <input type="text" id="reqCityOther" placeholder="도시명 직접 입력 (국가 포함)" style="display:none;margin-top:8px;">
-      <div class="error-msg">도시를 선택해 주세요</div>
-    </div>
-
-    <!-- 연결 이유 -->
-    <div class="field">
-      <label>이 도시에 HebronGuide가 필요한 이유 <span class="opt">(선택)</span></label>
-      <textarea id="reqReason" placeholder="예: 딸이 거기에 이사 갔어요. 교회가 있는데 이민자 환대를 하고 싶어요. 한인들이 많은데 정보가 없어요..."></textarea>
-    </div>
-
-    <!-- 추천인 -->
-    <div class="field">
-      <label>누구에게 HebronGuide를 추천받으셨나요? <span class="opt">(선택)</span></label>
-      <input type="text" id="reqRef" placeholder="예: 홍길동 목사님, 카카오톡 단체방, 프레젠테이션에서...">
-    </div>
-
-    <div class="hint-box">
-      <strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4.5 12.5 9 17 19.5 6.5"/></svg> 이미 운영 중인 도시</strong>를 선택하셔도 됩니다.<br>
-      콘텐츠 보강 및 협력교회 확대를 위해 계속 업데이트합니다.
-    </div>
-
-    <div class="agree-item">
-      <input type="checkbox" id="agree1">
-      <label for="agree1">신청 정보를 HebronGuide 도시 확장에 활용하는 것에 동의합니다</label>
-    </div>
-
-    <button class="btn-submit" onclick="submitRequest()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5a13 13 0 0 1 0 17 13 13 0 0 1 0-17z"/></svg> 우리 도시에 HebronGuide 신청하기</button>
-  </div>
-
-  <!-- 성공 화면 -->
-  <div class="success" id="successBox">
-    <div class="success-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 3v7"/><path d="M9 6l3 4 3-4"/><path d="M7 21c0-4 2-7 5-7s5 3 5 7z"/></svg></div>
-    <h2>신청이 접수되었습니다</h2>
-    <p>
-      감사합니다. 한 분 한 분의 신청이<br>
-      새 도시를 여는 씨앗이 됩니다.<br><br>
-      도시 준비 현황을 이메일로 알려드리겠습니다.
-    </p>
-
-    <!-- 공유 독려 -->
-    <div class="share-nudge">
-      <p>
-        <strong style="color:var(--gold);">입소문이 강물을 만듭니다.</strong><br>
-        가족과 이웃, 주변 분들께 이 링크를 전해 주세요.
-      </p>
-      <div class="sns-row">
-        <button class="sns-btn" onclick="shareKakao()">
-          <div class="sns-icon" style="background:#FEE500;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4 5h16v11H9l-4 4V5z"/></svg></div>
-          <span class="sns-label">카카오톡</span>
-        </button>
-        <button class="sns-btn" onclick="shareWhatsApp()">
-          <div class="sns-icon" style="background:#25D366;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg></div>
-          <span class="sns-label">WhatsApp</span>
-        </button>
-        <button class="sns-btn" onclick="shareSMS()">
-          <div class="sns-icon" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg></div>
-          <span class="sns-label">문자</span>
-        </button>
-        <button class="sns-btn" onclick="copyLink()">
-          <div class="sns-icon" style="background:rgba(201,162,39,.15);border:1px solid rgba(201,162,39,.4);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M9.5 14.5 14.5 9.5"/><path d="M8 12 6 14a3 3 0 0 0 4.2 4.2l2-2"/><path d="M16 12l2-2a3 3 0 0 0-4.2-4.2l-2 2"/></svg></div>
-          <span class="sns-label" id="copyLabel">링크 복사</span>
-        </button>
-      </div>
-    </div>
-  </div>
+<div class="fb">
+<div id="formCard">
+<h2 class="h2">도시 신청서</h2>
+<div class="fg">
+<div class="field" id="f-city">
+<label for="reqCity">신청 도시<span class="rq">(필수)</span></label>
+<select class="inp" id="reqCity" aria-required="true" aria-describedby="e-city" onchange="checkOtherCity()">
+<option value="">도시 선택</option>
+<optgroup label="미국, 운영 중">
+<option value="시애틀, WA ">시애틀 (Seattle, WA)</option>
+<option value="달라스, TX ">달라스 (Dallas, TX)</option>
+<option value="샌프란시스코, CA ">샌프란시스코 (San Francisco, CA)</option>
+<option value="뉴욕, NY ">뉴욕 (New York, NY)</option>
+<option value="내슈빌, TN ">내슈빌 (Nashville, TN)</option>
+<option value="보스턴, MA ">보스턴 (Boston, MA)</option>
+<option value="로스앤젤레스, CA ">로스앤젤레스 (LA, CA)</option>
+<option value="휴스턴, TX ">휴스턴 (Houston, TX)</option>
+<option value="애틀랜타, GA ">애틀랜타 (Atlanta, GA)</option>
+<option value="시카고, IL ">시카고 (Chicago, IL)</option>
+<option value="필라델피아, PA ">필라델피아 (Philadelphia, PA)</option>
+<option value="마이애미, FL ">마이애미 (Miami, FL)</option>
+<option value="캔자스시티, MO ">캔자스시티 (Kansas City, MO)</option>
+<option value="워싱턴 D.C. ">워싱턴 D.C.</option>
+</optgroup>
+<optgroup label="미국, 신청 가능">
+<option value="피닉스, AZ">피닉스 (Phoenix, AZ)</option>
+<option value="샌디에고, CA">샌디에고 (San Diego, CA)</option>
+<option value="포틀랜드, OR">포틀랜드 (Portland, OR)</option>
+<option value="덴버, CO">덴버 (Denver, CO)</option>
+<option value="미니애폴리스, MN">미니애폴리스 (Minneapolis, MN)</option>
+<option value="롤리, NC">롤리 (Raleigh, NC)</option>
+<option value="샬럿, NC">샬럿 (Charlotte, NC)</option>
+<option value="콜럼버스, OH">콜럼버스 (Columbus, OH)</option>
+<option value="호놀룰루, HI">호놀룰루 (Honolulu, HI)</option>
+</optgroup>
+<optgroup label="캐나다">
+<option value="토론토, ON ">토론토 (Toronto, ON)</option>
+<option value="밴쿠버, BC ">밴쿠버 (Vancouver, BC)</option>
+<option value="캘거리, AB">캘거리 (Calgary, AB)</option>
+<option value="에드먼턴, AB">에드먼턴 (Edmonton, AB)</option>
+<option value="오타와, ON">오타와 (Ottawa, ON)</option>
+<option value="위니펙, MB">위니펙 (Winnipeg, MB)</option>
+</optgroup>
+<optgroup label="한국">
+<option value="서울, 한국">서울 (Seoul)</option>
+<option value="부산, 한국">부산 (Busan)</option>
+<option value="기타 한국 도시">기타 한국 도시</option>
+</optgroup>
+<optgroup label="호주">
+<option value="시드니, NSW">시드니 (Sydney)</option>
+<option value="멜버른, VIC">멜버른 (Melbourne)</option>
+<option value="브리즈번, QLD">브리즈번 (Brisbane)</option>
+<option value="퍼스, WA">퍼스 (Perth)</option>
+</optgroup>
+<optgroup label="기타">
+<option value="기타">기타 도시 (직접 입력)</option>
+</optgroup>
+</select>
+<input class="inp" type="text" id="reqCityOther" aria-label="도시명 직접 입력, 국가 포함" placeholder="도시명 직접 입력 (국가 포함)" style="display:none">
+<p class="error-msg" id="e-city">도시를 선택해 주세요</p>
+<p class="hint"><b>이미 운영 중인 도시</b>를 선택하셔도 됩니다. 콘텐츠 보강 및 협력교회 확대를 위해 계속 업데이트합니다.</p>
 </div>
-
-<!-- 메인으로 돌아가기 -->
-<div class="back-footer">
-  <a href="/seattle/" style="display:inline-flex;align-items:center;gap:10px;background:rgba(201,162,39,0.12);border:1px solid rgba(201,162,39,0.35);color:#C9A227;text-decoration:none;padding:14px 36px;border-radius:50px;font-weight:800;font-size:.95rem;font-family:'Pretendard Variable',sans-serif;">
-    ← &nbsp;HebronGuide 메인으로 돌아가기
-  </a>
-  <div class="foot-links" style="margin-top:20px;display:flex;justify-content:center;gap:18px;flex-wrap:wrap;align-items:center;">
-    <a href="/founding-partner.html" style="font-size:.78rem;color:rgba(236,253,245,.62);text-decoration:none;font-family:'Pretendard Variable',sans-serif;">협력 신청</a>
-    <span style="color:rgba(255,255,255,.62);">·</span>
-    <a href="/ad-request.html" style="font-size:.78rem;color:rgba(236,253,245,.62);text-decoration:none;font-family:'Pretendard Variable',sans-serif;">무료 등재</a>
-    <span style="color:rgba(255,255,255,.62);">·</span>
-    <a href="/about.html" style="font-size:.78rem;color:rgba(236,253,245,.62);text-decoration:none;font-family:'Pretendard Variable',sans-serif;">소개</a>
-    <span style="color:rgba(255,255,255,.62);">·</span>
-    <a href="/privacy.html" style="font-size:.78rem;color:rgba(236,253,245,.62);text-decoration:none;font-family:'Pretendard Variable',sans-serif;">개인정보</a>
-  </div>
-  <div style="margin-top:14px;font-size:.78rem;color:rgba(236,253,245,.62);font-family:'Pretendard Variable',sans-serif;">© 2026 HebronGuide · hebronguide.com</div>
+<div class="field" id="f-email">
+<label for="reqEmail">이메일<span class="rq">(필수)</span></label>
+<input class="inp" type="email" id="reqEmail" aria-required="true" aria-describedby="e-email" autocomplete="email" placeholder="example@email.com">
+<p class="error-msg" id="e-email">올바른 이메일을 입력해 주세요</p>
 </div>
-
+<fieldset class="field"><legend>나는<span class="op">(선택)</span></legend><div class="pks">
+<label class="rd"><input type="radio" name="role" value="이민자·이주자">이민자, 이주자</label>
+<label class="rd"><input type="radio" name="role" value="주민">지역 주민</label>
+<label class="rd"><input type="radio" name="role" value="목회자·성도">목회자, 성도</label>
+<label class="rd"><input type="radio" name="role" value="기타">기타</label>
+</div></fieldset>
+<div class="field"><label for="reqName">성함<span class="op">(선택)</span></label><input class="inp" type="text" id="reqName" autocomplete="name" placeholder="예: 홍길동"></div>
+<div class="field"><label for="reqReason">이 도시에 HebronGuide가 필요한 이유<span class="op">(선택)</span></label><textarea class="inp" id="reqReason" placeholder="예: 딸이 거기에 이사 갔어요. 교회가 있는데 이민자 환대를 하고 싶어요. 한인들이 많은데 정보가 없어요..."></textarea></div>
+<div class="field"><label for="reqRef">누구에게 HebronGuide를 추천받으셨나요?<span class="op">(선택)</span></label><input class="inp" type="text" id="reqRef" placeholder="예: 홍길동 목사님, 카카오톡 단체방, 프레젠테이션에서..."></div>
+<div class="field" id="f-agree"><label class="ag" for="agree1"><input type="checkbox" id="agree1" aria-required="true" aria-describedby="e-agree"><span>신청 정보를 HebronGuide 도시 확장에 활용하는 것에 동의합니다<span class="rq">(필수)</span></span></label><p class="error-msg" id="e-agree">동의 항목을 체크해 주세요.</p></div>
+<div><button type="button" class="btn go btn-submit" onclick="submitRequest()">우리 도시에 신청하기</button>
+<p class="err hide" id="sendErr" role="alert"></p></div>
+</div>
+</div>
+<div id="successBox"><svg class="ok-m" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false"><rect width="64" height="64" fill="#C4EFD9"/><rect x="58" width="6" height="64" fill="#8FD9AE"/><rect y="58" width="58" height="6" fill="#8FD9AE"/><path d="M16 30 L26 41 L43 20" fill="none" stroke="#12302F" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<h2 class="h2" id="okT" tabindex="-1">신청이 접수되었습니다</h2>
+<p class="lead">감사합니다. 한 분 한 분의 신청이 새 도시를 여는 씨앗이 됩니다. 도시 준비 현황을 이메일로 알려드리겠습니다.</p>
+<div class="nudge"><p><b>입소문이 강물을 만듭니다.</b> 가족과 이웃, 주변 분들께 이 링크를 전해 주세요.</p>
+<div class="sns-row"><button type="button" class="btn" onclick="shareKakao()">카카오톡</button><button type="button" class="btn" onclick="shareWhatsApp()">WhatsApp</button><button type="button" class="btn" onclick="shareSMS()">문자</button><button type="button" class="btn" onclick="copyLink()"><span id="copyLabel" aria-live="polite">링크 복사</span></button></div></div>
+</div>
+</div>
+</div>
+<section class="poem cloth-n c-sky"><h2 class="h3">강물은 혼자 흐르지 않습니다.<br>입소문 하나가 강줄기를 바꿉니다.</h2>
+<div><p>당신이 신청하면, 그 도시가 열립니다.<br>당신이 전하면, 그 도시의 이민자가 집을 찾습니다.<br>당신이 추천하면, 교회와 교회가 이어집니다.</p>
+<p>낯선 이의 발걸음에 식탁이 차려지는 자리</p></div></section>
+<nav class="ends" aria-label="이어 보기"><a class="tl" href="/seattle/">HebronGuide 메인으로 돌아가기</a><a class="tl" href="/founding-partner.html">협력 신청</a><a class="tl" href="/ad-request.html">무료 등재</a><a class="tl" href="/about.html">소개</a><a class="tl" href="/privacy.html">개인정보</a></nav>
+<div id="hgShareToast" role="status"></div>
+</main>
+<!-- ft -->
+<footer class="ft"><div class="in">
+<div class="ft-b"><p class="ft-l"><span class="ko">어디에 도착하든, 첫 밤이 혼자가 아니도록.</span><span class="en">Wherever you land, so the first night isn’t spent alone.</span></p>
+<p class="ft-k"><a class="tl" href="mailto:Hebronplatform@gmail.com">Hebronplatform@gmail.com</a><a class="tl" href="/privacy.html"><span class="ko">개인정보</span><span class="en">Privacy</span></a><a class="tl" href="/terms.html"><span class="ko">이용약관</span><span class="en">Terms</span></a></p>
+<p class="sm">© 2026 HebronGuide™ Hebron Platform LLC, <span class="ko">무단 전재와 복제 금지</span><span class="en">All rights reserved</span></p></div>
+</div></footer>
+<!-- /ft -->
+<script src="/jogakbo.js"></script>
 <script>
 const SHARE_URL = 'https://hebronguide.com/city-request.html';
 const SHARE_TEXT = ' 우리 도시에 HebronGuide를 신청해요 — 81개 도시 한인 이민자 환대 플랫폼. 가족이 사는 도시에, 교회가 있는 도시에 신청해 주세요.';
@@ -339,28 +224,40 @@ function getRole() {
   return r ? r.value : '';
 }
 
+function mark(box, bad) {
+  box.classList.toggle('error', bad);
+  const f = box.querySelector('select,input');
+  if (bad) f.setAttribute('aria-invalid', 'true'); else f.removeAttribute('aria-invalid');
+}
+
+function say(t) {
+  const e = document.getElementById('hgShareToast');
+  e.textContent = t; e.classList.add('show');
+  clearTimeout(say.t); say.t = setTimeout(() => e.classList.remove('show'), 3200);
+}
+
 function validate() {
   let ok = true;
   const email = document.getElementById('reqEmail').value.trim();
   const city  = document.getElementById('reqCity').value;
-  const role  = getRole();
-
   const ef = document.getElementById('f-email');
   const cf = document.getElementById('f-city');
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { ef?.classList.add('error'); ok = false; }
-  else ef?.classList.remove('error');
-  if (!city) { cf?.classList.add('error'); ok = false; }
-  else cf?.classList.remove('error');
-  if (!document.getElementById('agree1').checked) { alert('동의 항목을 체크해 주세요.'); ok = false; }
+  // 「기타」를 고르고 이름을 비워 두면 서버가 받지 않는다 — 여기서 먼저 알린다
+  const other = document.getElementById('reqCityOther');
+  mark(cf, !city || (city === '기타' && !other.value.trim()));
+  mark(ef, !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+  mark(document.getElementById('f-agree'), !document.getElementById('agree1').checked);
+  const first = document.querySelector('#formCard .error [aria-invalid]');
+  if (first) { (first.id === 'reqCity' && city ? other : first).focus(); ok = false; }
   return ok;
 }
 
 async function submitRequest() {
   if (!validate()) return;
 
-  const btn = document.querySelector('.submit-btn');
-  if (btn) { btn.disabled = true; btn.textContent = '신청 중...'; }
+  const btn = document.querySelector('.btn-submit'), label = btn.textContent, err = document.getElementById('sendErr');
+  btn.disabled = true; btn.textContent = '신청 중...'; err.classList.add('hide');
 
   const city = document.getElementById('reqCity').value === '기타'
     ? document.getElementById('reqCityOther').value
@@ -375,22 +272,35 @@ async function submitRequest() {
 
   // ── 서버 API: Supabase 저장 + 관리자 이메일 알림 ──────────────
   try {
-    await fetch('/api/submit-city-request', {
+    const r = await fetch('/api/submit-city-request', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ role, name, email, city, reason, ref }),
     });
-  } catch(e) { console.warn('신청 전송 실패:', e.message); }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+  } catch(e) {
+    console.warn('신청 전송 실패:', e.message);
+    err.textContent = '보내지 못했습니다. 적으신 글은 그대로 있어요. 잠시 뒤 다시 눌러 주시거나 ';
+    const a = document.createElement('a');
+    a.className = 'ul'; a.textContent = 'hebronplatform@gmail.com';
+    a.href = 'mailto:hebronplatform@gmail.com?subject=' + encodeURIComponent('[도시 신청] ' + city) + '&body=' + encodeURIComponent(description);
+    err.append(a, '으로 보내 주세요.');
+    err.classList.remove('hide');
+    btn.disabled = false; btn.textContent = label;
+    return;
+  }
 
   document.getElementById('formCard').style.display = 'none';
   document.getElementById('successBox').classList.add('show');
+  document.getElementById('okT').focus({ preventScroll: true });
+  document.getElementById('successBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 function shareKakao() {
   if (/Mobi|Android|iPhone/i.test(navigator.userAgent)) {
     window.location.href = `kakaotalk://msg/send?msg=${encodeURIComponent(SHARE_TEXT + '\n' + SHARE_URL)}`;
   } else {
-    navigator.clipboard?.writeText(SHARE_URL).then(() => alert('링크가 복사됐습니다. 카카오톡에 붙여넣기 하세요.'));
+    navigator.clipboard?.writeText(SHARE_URL).then(() => say('링크가 복사됐습니다. 카카오톡에 붙여넣기 하세요.'));
   }
 }
 function shareWhatsApp() {
@@ -402,7 +312,7 @@ function shareSMS() {
 function copyLink() {
   navigator.clipboard?.writeText(SHARE_URL).then(() => {
     const label = document.getElementById('copyLabel');
-    if (label) { label.textContent = ' 복사됨'; setTimeout(() => label.textContent = '링크 복사', 2000); }
+    if (label) { label.textContent = '복사됨'; setTimeout(() => label.textContent = '링크 복사', 2000); }
   });
 }
 </script>

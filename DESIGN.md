@@ -1,5 +1,7 @@
 # HebronGuide 디자인 시스템 · DESIGN.md
 
+> **2026-12-30 바뀜**: 색, 글자, 모양, 부품의 정본은 이제 [`docs/DESIGN_JOGAKBO.md`](docs/DESIGN_JOGAKBO.md) (조각보)입니다. 어긋나는 곳은 그 문서를 따릅니다.
+
 > **버전**: 2026-10-17 v1.0 (최초 정립)
 > **상위 정본**: `01_Coding/HEBRON_DESIGN_SYSTEM.md` (Hebron Master Design System)
 > **이 문서의 역할**: HebronGuide 전용 — 지금 라이브 중인 페이지 (map · lounge · seattle-plus · about · arrive · voices 등) 패턴을 공식화·확장 기준 제공

@@ -7,480 +7,250 @@
   <meta property="og:title" content="회사소개 | HebronGuide" />
   <meta property="og:description" content="낯선 도시에 도착한 모든 한인이 혼자가 아니도록. 정보·커뮤니티·환대가 한자리에." />
   <meta property="og:url" content="https://hebronguide.com/about.html" />
-  <meta name="theme-color" content="#0d1117" />
+  <meta name="theme-color" content="#FFFFFF" />
   <title>회사소개 · About | HebronGuide</title>
-  <style>
-    /* ─────────────────────────────────────────
-       HebronGuide — about.html (v2)
-       실제 배포 소스: hebronguide/public/about.html
-       (build.sh가 dist 경유 후 public/about.html로 복사)
-       Updated: 2026-07-26
-    ───────────────────────────────────────── */
-    :root {
-      --bg:         #0d1117;
-      --bg2:        #161b22;
-      --bg3:        #1c2330;
-      --border:     rgba(255,255,255,0.08);
-      --accent:     #c8a96e;
-      --accent2:    #e8c97e;
-      --blue:       #4a9eda;
-      --text:       #e6edf3;
-      --muted:      #8b949e;
-      --max-w:      680px;
-      --r:          10px;
-    }
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: 'Pretendard Variable', -apple-system, 'Segoe UI', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.8;
-      font-size: 16px;
-    }
-    a { color: inherit; text-decoration: none; }
-
-    .top-nav {
-      position: sticky; top: 0; z-index: 100;
-      background: rgba(13,17,23,0.92);
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 0 20px; height: 52px;
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    .nav-logo { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
-    .nav-logo img { width: 30px; height: 30px; border-radius: 7px; flex-shrink: 0; }
-    .nav-logo em { font-style: normal; color: inherit; }
-    .nav-back { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; transition: color 0.2s; }
-    .nav-back:hover { color: var(--text); }
-
-    .lang-bar { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 8px 20px; display: flex; justify-content: flex-end; gap: 8px; }
-    .lang-btn { padding: 4px 14px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; transition: all 0.18s; font-family: inherit; }
-    .lang-btn.active { background: var(--accent); color: #0d1117; border-color: var(--accent); font-weight: 600; }
-
-    .hero { padding: 72px 20px 64px; text-align: center; background: radial-gradient(ellipse at 50% 0%, rgba(200,169,110,0.12) 0%, transparent 65%), var(--bg); }
-    .hero-eyebrow { font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 20px; display: block; }
-    .hero h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 20px; }
-    .hero h1 .line2 { color: var(--accent2); }
-    .hero-sub { color: #c9d1d9; font-size: 1rem; max-width: 480px; margin: 0 auto; line-height: 1.7; }
-
-    .sections { padding: 20px 20px 60px; }
-    .section { max-width: var(--max-w); margin: 0 auto 52px; }
-    .section-tag { font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 12px; display: block; }
-    .section h2 { font-size: clamp(1.3rem, 3vw, 1.75rem); font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; margin-bottom: 18px; color: var(--text); }
-    .section p { color: rgba(230,237,243,0.85); margin-bottom: 14px; font-size: 0.97rem; }
-    .section p:last-child { margin-bottom: 0; }
-
-    blockquote { border-left: 2px solid var(--accent); padding: 12px 20px; margin: 20px 0; background: rgba(200,169,110,0.06); border-radius: 0 var(--r) var(--r) 0; font-style: italic; color: var(--muted); font-size: 0.95rem; }
-
-    .values { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
-    .val-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 18px 22px; }
-    .val-card strong { display: block; color: var(--accent); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
-    .val-card p { font-size: 0.92rem; color: var(--muted); margin: 0; }
-
-    .timeline { display: flex; overflow-x: auto; gap: 0; margin-top: 24px; padding-bottom: 4px; -ms-overflow-style: none; scrollbar-width: none; }
-    .timeline::-webkit-scrollbar { display: none; }
-    .tl-step { flex: 1; min-width: 90px; text-align: center; position: relative; padding: 16px 8px; background: var(--bg2); border: 1px solid var(--border); }
-    .tl-step:first-child { border-radius: var(--r) 0 0 var(--r); }
-    .tl-step:last-child  { border-radius: 0 var(--r) var(--r) 0; }
-    .tl-step:not(:last-child)::after { content: ''; position: absolute; right: -1px; top: 50%; transform: translateY(-50%); width: 1px; height: 60%; background: var(--border); }
-    .tl-step.current { background: rgba(200,169,110,0.1); border-color: rgba(200,169,110,0.3); }
-    .tl-year { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
-    .tl-num  { font-size: 1.5rem; font-weight: 800; color: var(--text); display: block; }
-    .tl-step.current .tl-num { color: var(--accent2); }
-    .tl-label { font-size: 12px; color: var(--muted); margin-top: 2px; display: block; }
-
-    .partner-box { background: linear-gradient(135deg, rgba(200,169,110,0.12) 0%, rgba(74,158,218,0.08) 100%); border: 1px solid rgba(200,169,110,0.25); border-radius: 14px; padding: 36px 32px; margin-top: 16px; }
-    .partner-box p { font-size: 0.97rem; margin-bottom: 20px; }
-    .cta-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 28px; background: var(--accent); color: #0d1117; border-radius: 8px; font-weight: 700; font-size: 0.9rem; letter-spacing: 0.01em; transition: background 0.18s; }
-    .cta-btn:hover { background: var(--accent2); }
-
-    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px; }
-    @media (max-width: 460px) { .about-grid { grid-template-columns: 1fr; } }
-    .about-item { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 14px 18px; }
-    .about-label { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
-    .about-value { font-size: 0.9rem; color: var(--text); }
-    .about-value a { color: var(--blue); }
-
-    .divider { max-width: var(--max-w); margin: 0 auto 52px; border: none; border-top: 1px solid var(--border); }
-
-    .back-link { display: block; text-align: center; padding: 24px 20px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--border); transition: color 0.2s; }
-    .back-link:hover { color: var(--text); }
-
-    footer { background: var(--bg2); border-top: 1px solid var(--border); padding: 28px 20px; text-align: center; }
-    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; margin-bottom: 14px; }
-    .footer-links a { font-size: 13px; color: var(--muted); transition: color 0.2s; }
-    .footer-links a:hover { color: var(--text); }
-    .footer-copy { font-size: 12px; color: rgba(139,148,158,0.95); }
-
-    [data-ko], [data-en] { }
-    body.en [data-ko] { display: none !important; }
-    body:not(.en) [data-en] { display: none !important; }
-  
-  /* 손가락 크기 · 초점 (2026-11-03) */
-  button,input,select,textarea{font-family:inherit;}
-  input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select{min-height:44px;}
-  textarea{min-height:88px;}
-  input[type=checkbox],input[type=radio]{width:20px;height:20px;}
-  label:has(> input[type=checkbox]),label:has(> input[type=radio]){min-height:44px;}
-  .logo,.nav-logo,.nav-back,.back,.lang-btn,.lang,header nav a,footer a{display:inline-flex;align-items:center;min-height:44px;}
-  .lang-btn,.lang{min-width:44px;justify-content:center;}
-  :focus-visible{outline:3px solid #F0C040;outline-offset:2px;}
-  /* 손가락 크기 · 초점 (2026-11-04) */
-  a[href="/voices.html"]{display:inline-flex;align-items:center;min-height:44px;}
-</style>
+<script>
+/* 언어 결정 — 고른 것 > 윈도우·브라우저 언어 > 영어. 우선 두 언어만.
+   검색 로봇은 늘 바탕 언어(한국어)로 — 로봇 브라우저는 영어라 영어 제목이 검색에 뜨는 것을 막는다 (목사님 2026-11-08 「한국어를 첫째로」 · 웹 노출 정본 2-A). 보여 주는 글은 사람과 같다. */
+(function(){
+  var bot=/bot|crawl|spider|slurp|yeti|daum|bingpreview|facebookexternalhit|embedly|headless|lighthouse/i.test(navigator.userAgent||'')||navigator.webdriver===true;
+  if(bot){ document.documentElement.lang='ko'; return; }
+  var lang=null;
+  try{ var s=localStorage.getItem('hg_lang'); if(s==='ko'||s==='en') lang=s; }catch(e){}
+  if(!lang){
+    var p=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];
+    lang='en';
+    for(var i=0;i<p.length;i++){ if(String(p[i]||'').toLowerCase().indexOf('ko')===0){ lang='ko'; break; } }
+  }
+  document.documentElement.lang=lang;
+})();
+</script>
+<script>
+/* 이 페이지만 예전에 다른 이름(hg-lang)으로 말을 기억했다. 새 이름이 비어 있으면 그것을 이어받는다 */
+try { if (!localStorage.getItem('hg_lang')) { var o = localStorage.getItem('hg-lang'); if (o === 'ko' || o === 'en') document.documentElement.lang = o; } } catch (e) {}
+</script>
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"/>
+<link rel="stylesheet" href="/jogakbo.css"/>
+<style>
+/* 헤브론 이야기 — 긴 글. 왼쪽 차례는 PC에서 따라온다 */
+.jg .ab{padding-top:28px}
+.jg .ab .h1c b{display:block;font-weight:800}
+.jg .ab .lead{max-width:640px}
+.jg .ab-a{margin:28px -20px 0}
+.jg .tk{width:100%;height:auto}
+.jg .toc ul{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:24px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.jg .toc a{display:inline-block;padding:10px 0;min-height:44px;line-height:24px;font-weight:600;color:var(--sub)}
+.jg .toc a:hover{color:var(--primary)}
+.jg .read section{scroll-margin-top:96px;margin-top:72px}
+.jg .read section:first-child{margin-top:40px}
+.jg .read section>*{margin-top:18px}
+.jg .read section>h2{margin-top:0}
+.jg .read section>h3{margin-top:48px}
+.jg .read{line-height:1.75}
+.jg .read strong{font-weight:700}
+.jg .read em{font-style:normal;font-weight:700}
+.jg blockquote{margin:0}
+.jg .read .bq{font-size:27px;line-height:1.45;font-weight:800;letter-spacing:-.035em;margin:36px 0}
+.jg .vo p{font-size:20px;line-height:1.65}
+.jg .vo p+p{margin-top:14px}
+.jg .vo strong{background:var(--sun)}
+.jg .vo footer{margin-top:18px}
+.jg .read a.mo{display:inline-block;padding:10px 0;min-height:44px;line-height:24px;font-weight:700}
+.jg .vd{position:relative;padding-bottom:56.25%;height:0;background:var(--mist);overflow:hidden}
+.jg .vd iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0}
+.jg .lg{padding:24px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.jg .read .lg h3{margin-top:14px}
+.jg .lg p{margin-top:8px}
+.jg .lg img{display:block;border-radius:12px}
+.jg .vl dt{font-size:21px;font-weight:700;letter-spacing:-.025em;margin-top:28px}
+.jg .vl dd{margin-top:4px}
+.jg .read ol.four{display:grid;grid-template-columns:1fr 1fr;list-style:none;padding:0;margin-bottom:0}
+.jg .read .four li{margin:0;padding:18px 18px 16px;border-right:6px solid;border-bottom:6px solid;line-height:1.5}
+.jg .four li>span{font-size:17px}
+.jg .four li>span{display:block}
+.jg .four b{display:block;font-size:30px;font-weight:800;letter-spacing:-.04em;line-height:1.35}
+.jg .read .four .fo1{background:var(--sky);border-color:var(--sky-e)}.jg .read .four .fo2{background:var(--gold);border-color:var(--gold-e)}.jg .read .four .fo3{background:var(--leaf);border-color:var(--leaf-e)}.jg .read .four .fo4{background:var(--rose);border-color:var(--rose-e)}
+.jg .inf{border-top:1px solid var(--line)}
+.jg .inf div{display:grid;grid-template-columns:88px minmax(0,1fr);column-gap:16px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+.jg .inf dt{color:var(--sub)}
+.jg .inf dd{font-weight:600;overflow-wrap:anywhere;letter-spacing:-.03em}
+@media (min-width:900px){
+.jg .ab{padding-top:44px}
+.jg .ab-a{margin:40px 0 0}
+.jg .ab-g{display:grid;grid-template-columns:220px minmax(0,1fr);column-gap:80px;margin-top:64px}
+.jg .toc ul{display:block;position:sticky;top:112px;margin:0;padding:0;border:0}
+.jg .toc a{padding:8px 0;font-size:19px}
+.jg .read{max-width:700px}
+.jg .read section:first-child{margin-top:0}
+.jg .read section{margin-top:96px}
+.jg .read .bq{font-size:36px;margin:48px 0}
+.jg .lg{display:flex;gap:28px}
+.jg .lg img{flex:none}
+.jg .lg>div{flex:1;min-width:0}
+.jg .read .lg h3{margin-top:0}
+.jg .read ol.four{grid-template-columns:repeat(4,1fr)}
+}
+</style>
 </head>
-<body>
+<body class="jg">
+<!-- hd: -->
+<a class="vh-f" href="#main"><span class="ko">본문으로 건너뛰기</span><span class="en">Skip to content</span></a>
+<header class="hd"><div class="in hd-in">
+<a class="brand" href="/"><svg class="mark" viewBox="0 0 30 30" width="30" height="30" aria-hidden="true" focusable="false"><path d="M15,0.5 L10,10 L15,15 Z" fill="#FFC53A"/><path d="M15,0.5 L20,10 L15,15 Z" fill="#FFB120"/><path d="M29.5,15 L20,10 L15,15 Z" fill="#FF8F6E"/><path d="M29.5,15 L20,20 L15,15 Z" fill="#FF714E"/><path d="M15,29.5 L20,20 L15,15 Z" fill="#5CC79A"/><path d="M15,29.5 L10,20 L15,15 Z" fill="#3DB47D"/><path d="M0.5,15 L10,20 L15,15 Z" fill="#4AA8DC"/><path d="M0.5,15 L10,10 L15,15 Z" fill="#2D8ECF"/><rect x="12.5" y="12.5" width="5" height="5" fill="#FFFFFF"/></svg><span>HebronGuide<sup class="tm-mark">™</sup></span></a>
+<div class="hd-r"><button class="tl-b" type="button" id="lang-btn" onclick="toggleLang()" aria-label="언어 바꾸기, Change language"><span id="lang-label" lang="en">English</span></button><div class="mn"><button class="mb" type="button" id="hgBurger" onclick="toggleMenu()" aria-expanded="false" aria-controls="hgDrawer"><span class="ko">메뉴</span><span class="en">Menu</span></button>
+<div class="mp" id="hgDrawer">
+<ul><li><a class="row" href="/people/"><span><span class="ko">환대의 얼굴들</span><span class="en">Faces of Hospitality</span></span></a></li></ul>
+<p class="mt"><span class="ko">처음 오신 분</span><span class="en">Just arriving</span></p><ul>
+<li><a class="row" href="/arrive.html"><span><span class="ko">막 도착했어요</span><span class="en">Just arrived</span></span></a></li>
+<li><a class="row" href="/hospitality-board.html"><span><span class="ko">게시판</span><span class="en">Board</span></span></a></li>
+<li><a class="row" href="/faq.html"><span><span class="ko">자주 묻는 질문</span><span class="en">FAQ</span></span></a></li>
+<li><a class="row" href="/about.html"><span><span class="ko">헤브론 이야기</span><span class="en">About Hebron</span></span></a></li>
+<li><a class="row" href="/career-ready.html"><span><span class="ko">환대의 커리어</span><span class="en">Career Ready</span></span></a></li>
+</ul><p class="mt"><span class="ko">함께하는 분</span><span class="en">Joining in</span></p><ul>
+<li><a class="row" href="/ad-request.html#list"><span><span class="ko">무료 등재 신청</span><span class="en">List for free</span></span><span class="sub"><span class="ko">교회와 업소</span><span class="en">churches and businesses</span></span></a></li>
+<li><a class="row" href="/volunteer.html"><span><span class="ko">환대의 자원봉사</span><span class="en">Volunteer</span></span></a></li>
+<li><a class="row" href="/donate.html"><span><span class="ko">환대의 후원</span><span class="en">Support</span></span></a></li>
+<li><a class="row" href="https://nanuriweb.com" target="_blank" rel="noopener"><span><span class="ko">홈페이지 제작 나누리웹</span><span class="en">Websites by NanuriWeb</span></span></a></li>
+</ul><p class="mt cm-x"><span class="ko">커뮤니티</span><span class="en">Community</span></p><ul class="cm-x">
+<li><a class="row" href="/community.html#posts"><span><span class="ko">이웃 글</span><span class="en">Neighbor posts</span></span></a></li>
+<li><a class="row" href="/community.html#jobs"><span><span class="ko">구인구직</span><span class="en">Jobs</span></span></a></li>
+</ul></div></div></div>
+<nav class="gn" aria-label="주요 메뉴, Main menu"><a class="tl" href="/#cities"><span class="ko">도시</span><span class="en">City</span></a><a class="tl" href="/arrive.html"><span class="ko">도착</span><span class="en">Arrived</span></a><a class="tl" href="/open.html"><span class="ko">돕기</span><span class="en">Lend a hand</span></a><a class="tl" href="/people/"><span class="ko">얼굴들</span><span class="en">People</span></a><a class="tl cm-x" href="/community.html"><span class="ko">커뮤니티</span><span class="en">Community</span></a></nav>
+</div></header>
+<div class="mv" id="hgMenuOverlay" onclick="closeMenu()"></div>
+<!-- /hd -->
+<main id="main" class="in ab">
+  <h1 class="h1 h1c"><span class="ko">새로운 도시, 첫날. <b>당신은 혼자가 아닙니다.</b></span><span class="en">A New City. Day One. <b>You Are Not Alone.</b></span></h1>
+  <p class="lead"><span class="ko">전 세계 한인 이민자를 위한 정착 정보, 커뮤니티, 환대의 플랫폼.</span><span class="en">A digital hospitality platform for Korean immigrants worldwide — connecting you to the information, community, and people you need, from day one.</span></p>
+  <div class="ab-a"><svg class="tk only-m" viewBox="0 0 520 300" width="520" height="300" aria-hidden="true" focusable="false"><rect x="-160" y="0" width="160" height="130" fill="#E6F6FD"/><rect x="-6" y="0" width="6" height="130" fill="#DCF2FC"/><rect x="-160" y="124" width="154" height="6" fill="#DCF2FC"/><rect x="-160" y="130" width="160" height="90" fill="#D6F0FC"/><rect x="-6" y="130" width="6" height="90" fill="#C7EAFA"/><rect x="-160" y="214" width="154" height="6" fill="#C7EAFA"/><rect x="520" y="0" width="160" height="120" fill="#E6F6FD"/><rect x="674" y="0" width="6" height="120" fill="#DCF2FC"/><rect x="520" y="114" width="154" height="6" fill="#DCF2FC"/><rect x="520" y="120" width="160" height="100" fill="#D6F0FC"/><rect x="674" y="120" width="6" height="100" fill="#C7EAFA"/><rect x="520" y="214" width="154" height="6" fill="#C7EAFA"/><rect x="0" y="0" width="150" height="110" fill="#D6F0FC"/><rect x="144" y="0" width="6" height="110" fill="#C7EAFA"/><rect x="0" y="104" width="144" height="6" fill="#C7EAFA"/><rect x="150" y="0" width="200" height="80" fill="#E6F6FD"/><rect x="344" y="0" width="6" height="80" fill="#DCF2FC"/><rect x="150" y="74" width="194" height="6" fill="#DCF2FC"/><rect x="350" y="0" width="170" height="130" fill="#BFE6FA"/><rect x="514" y="0" width="6" height="130" fill="#AADCF8"/><rect x="350" y="124" width="164" height="6" fill="#AADCF8"/><rect x="0" y="110" width="90" height="110" fill="#E6F6FD"/><rect x="84" y="110" width="6" height="110" fill="#DCF2FC"/><rect x="0" y="214" width="84" height="6" fill="#DCF2FC"/><rect x="90" y="110" width="60" height="110" fill="#BFE6FA"/><rect x="144" y="110" width="6" height="110" fill="#AADCF8"/><rect x="90" y="214" width="54" height="6" fill="#AADCF8"/><rect x="150" y="80" width="200" height="140" fill="#FFF1B5"/><rect x="344" y="80" width="6" height="140" fill="#FFEB9D"/><rect x="150" y="214" width="194" height="6" fill="#FFEB9D"/><rect x="350" y="130" width="170" height="90" fill="#D6F0FC"/><rect x="514" y="130" width="6" height="90" fill="#C7EAFA"/><rect x="350" y="214" width="164" height="6" fill="#C7EAFA"/><g transform="translate(40 236) scale(0.9 0.9)"><path d="M0,0 V-70" fill="none" stroke="#9A6B4B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-46,-60 L0,-190 V-60Z" fill="#5CC79A"/><path d="M0,-190 L46,-60 H0Z" fill="#46B38A"/><path d="M-46,-60 H46" fill="none" stroke="#3FA17C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(488 232) scale(1 1)"><path d="M0,0 V-70" fill="none" stroke="#9A6B4B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-46,-60 L0,-190 V-60Z" fill="#7FD0A2"/><path d="M0,-190 L46,-60 H0Z" fill="#5CC79A"/><path d="M-46,-60 H46" fill="none" stroke="#52B38A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="-160" y="220" width="160" height="80" fill="#A9E3BF"/><rect x="-6" y="220" width="6" height="80" fill="#8FD8AA"/><rect x="-160" y="294" width="154" height="6" fill="#8FD8AA"/><rect x="520" y="220" width="160" height="80" fill="#BDEACB"/><rect x="674" y="220" width="6" height="80" fill="#A7E2B9"/><rect x="520" y="294" width="154" height="6" fill="#A7E2B9"/><rect x="0" y="220" width="170" height="80" fill="#BDEACB"/><rect x="164" y="220" width="6" height="80" fill="#A7E2B9"/><rect x="0" y="294" width="164" height="6" fill="#A7E2B9"/><rect x="170" y="220" width="180" height="34" fill="#A9E3BF"/><rect x="344" y="220" width="6" height="34" fill="#8FD8AA"/><rect x="170" y="248" width="174" height="6" fill="#8FD8AA"/><rect x="350" y="220" width="170" height="80" fill="#A9E3BF"/><rect x="514" y="220" width="6" height="80" fill="#8FD8AA"/><rect x="350" y="294" width="164" height="6" fill="#8FD8AA"/><rect x="170" y="254" width="180" height="46" fill="#8FD9AE"/><rect x="344" y="254" width="6" height="46" fill="#71CB95"/><rect x="170" y="294" width="174" height="6" fill="#71CB95"/><g transform="translate(140 284) scale(0.98 0.98)"><path d="M20,-179 L34,-146 L62,-128" fill="none" stroke="#7566AE" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(62 -128) rotate(-10)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#FAD6B8"/><path d="M2,-4 L8,-11" fill="none" stroke="#FAD6B8" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M-9,-60 L-9,-14" fill="none" stroke="#FAD6B8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-9 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#5B4A42"/></g><path d="M11,-60 L11,-14" fill="none" stroke="#FAD6B8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(11 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#5B4A42"/></g><path d="M-23,-130 H23 L37,-48 Q0,-38 -37,-48Z" fill="#F2B632"/><path d="M8,-108 L15,-44" fill="none" stroke="#D4A02C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-14" cy="-218" r="9" fill="#C9D0D2"/><circle cx="-15" cy="-230" r="10" fill="#C9D0D2"/><circle cx="-7" cy="-241" r="11" fill="#C9D0D2"/><circle cx="6" cy="-245" r="11" fill="#C9D0D2"/><circle cx="18" cy="-238" r="9" fill="#C9D0D2"/><path d="M2,-208 V-190" fill="none" stroke="#E8C7AB" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M-21,-192 Q2,-200 21,-192 Q29,-187 29,-172 L25,-108 Q0,-102 -25,-108 L-29,-172 Q-29,-187 -21,-192Z" fill="#8C7AD0"/><ellipse cx="3" cy="-223" rx="18" ry="21" fill="#FAD6B8"/><circle cx="-9" cy="-219" r="4.5" fill="#EDCBAE"/><path d="M-15,-212 Q-20,-246 4,-248 Q24,-247 23,-231 Q13,-228 7,-235 Q-2,-228 -8,-224 Q-7,-214 -10,-209Z" fill="#C9D0D2"/><circle cx="5.5" cy="-221" r="1.9" fill="#23312F"/><circle cx="15.5" cy="-221" r="1.9" fill="#23312F"/><path d="M6.5,-212.5 Q11,-208.5 15,-212.5" fill="none" stroke="#B4533C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1.5" cy="-214" r="3.6" fill="#F29A83" fill-opacity=".55"/><path d="M-20,-179 L-26,-146 L10,-138" fill="none" stroke="#7E6DBB" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(10 -138) rotate(0)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#FAD6B8"/><path d="M2,-4 L8,-11" fill="none" stroke="#FAD6B8" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(262 284) scale(-1 1)"><path d="M20,-179 L36,-148 L40,-134" fill="none" stroke="#DCEDF3" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(40 -134) rotate(0)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#EDB58D"/></g><path d="M-11,-116 L-12,-62 L-13,-14" fill="none" stroke="#28617C" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-13 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#23312F"/></g><path d="M10,-116 L11,-62 L12,-14" fill="none" stroke="#2E6F8E" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(12 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#23312F"/></g><path d="M2,-208 V-190" fill="none" stroke="#DCA883" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M-21,-192 Q2,-200 21,-192 Q29,-187 29,-172 L25,-108 Q0,-102 -25,-108 L-29,-172 Q-29,-187 -21,-192Z" fill="#FFFFFF"/><ellipse cx="3" cy="-223" rx="18" ry="21" fill="#EDB58D"/><circle cx="-9" cy="-219" r="4.5" fill="#E1AB85"/><path d="M-15,-214 Q-21,-250 6,-250 Q28,-249 23,-229 Q20,-237 6,-237 Q-4,-236 -7,-224 Q-7,-214 -10,-211 Q-13,-210 -15,-214Z" fill="#3A2A22"/><circle cx="5.5" cy="-221" r="1.9" fill="#23312F"/><circle cx="15.5" cy="-221" r="1.9" fill="#23312F"/><path d="M6.5,-212.5 Q11,-208.5 15,-212.5" fill="none" stroke="#B4533C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1.5" cy="-214" r="3.6" fill="#F29A83" fill-opacity=".55"/><path d="M-18,-179 L-20,-142 L18,-134" fill="none" stroke="#DCEDF3" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(18 -134) rotate(0)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#EDB58D"/></g><g transform="translate(42 -130) scale(1 1)"><path d="M-7,-28.5 q-7,-9 0,-18 t0,-18 M7,-26.5 q-7,-9 0,-18 t0,-16" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95"/><ellipse cx="0" cy="-18.5" rx="22" ry="5.3" fill="#FFFFFF"/><path d="M-22,-18.5 Q-18.5,0 -7.9,0 H7.9 Q18.5,0 22,-18.5 Q0,-9.7 -22,-18.5Z" fill="#FF7F5C"/></g></g><g transform="translate(330 288) scale(-0.68 0.68)"><path d="M20,-179 L36,-206 L34,-240" fill="none" stroke="#D6A530" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(34 -240) rotate(-90)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#EDB58D"/><path d="M2,-4 L8,-11" fill="none" stroke="#EDB58D" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M-11,-116 L-12,-62 L-13,-14" fill="none" stroke="#4193C1" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-13 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#23312F"/></g><path d="M10,-116 L11,-62 L12,-14" fill="none" stroke="#4AA8DC" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(12 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#23312F"/></g><path d="M-19,-222 Q-22,-251 4,-251 Q28,-250 25,-222 L24,-203 Q4,-196 -17,-202 Q-21,-206 -19,-222Z" fill="#5B3A2A"/><path d="M2,-208 V-190" fill="none" stroke="#DCA883" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M-21,-192 Q2,-200 21,-192 Q29,-187 29,-172 L25,-108 Q0,-102 -25,-108 L-29,-172 Q-29,-187 -21,-192Z" fill="#FFC53A"/><ellipse cx="3" cy="-223" rx="18" ry="21" fill="#EDB58D"/><path d="M-15,-219 Q-18,-248 5,-248 Q25,-247 23,-227 Q10,-228 4,-238 Q-3,-227 -11,-223 L-12,-206 Q-16,-210 -15,-219Z" fill="#5B3A2A"/><circle cx="5.5" cy="-221" r="1.9" fill="#23312F"/><circle cx="15.5" cy="-221" r="1.9" fill="#23312F"/><path d="M6.5,-212.5 Q11,-208.5 15,-212.5" fill="none" stroke="#B4533C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1.5" cy="-214" r="3.6" fill="#F29A83" fill-opacity=".55"/><path d="M-20,-179 L-30,-146 L-24,-112" fill="none" stroke="#E5B134" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-24 -112) rotate(95)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#EDB58D"/><path d="M2,-4 L8,-11" fill="none" stroke="#EDB58D" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(412 284) scale(-0.98 0.98)"><path d="M18,-178 L42,-168 L60,-196" fill="none" stroke="#3A9681" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(60 -196) rotate(-60)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#F6C9A6"/><path d="M2,-4 L8,-11" fill="none" stroke="#F6C9A6" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M-11,-116 L-12,-62 L-13,-14" fill="none" stroke="#1E4642" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-13 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#23312F"/></g><path d="M10,-116 L11,-62 L12,-14" fill="none" stroke="#23504C" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(12 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#23312F"/></g><circle cx="-15" cy="-243" r="10" fill="#4A332B"/><path d="M2,-208 V-190" fill="none" stroke="#E4BA9A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M-21,-192 Q2,-200 21,-192 Q29,-187 29,-172 L25,-108 Q0,-102 -25,-108 L-29,-172 Q-29,-187 -21,-192Z" fill="#46B39A"/><ellipse cx="3" cy="-223" rx="18" ry="21" fill="#F6C9A6"/><circle cx="-9" cy="-219" r="4.5" fill="#E9BE9D"/><path d="M-15,-214 Q-20,-248 4,-248 Q25,-248 23,-230 Q8,-231 0,-238 Q-5,-228 -8,-216 Q-11,-210 -15,-214Z" fill="#4A332B"/><circle cx="5.5" cy="-221" r="1.9" fill="#23312F"/><circle cx="15.5" cy="-221" r="1.9" fill="#23312F"/><path d="M6.5,-212.5 Q11,-208.5 15,-212.5" fill="none" stroke="#B4533C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1.5" cy="-214" r="3.6" fill="#F29A83" fill-opacity=".55"/><path d="M-20,-179 L-29,-145 L-24,-110" fill="none" stroke="#3FA18A" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-24 -110) rotate(95)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#F6C9A6"/></g></g></svg><svg class="tk only-p" viewBox="-160 0 840 300" width="840" height="300" aria-hidden="true" focusable="false"><rect x="-160" y="0" width="160" height="130" fill="#E6F6FD"/><rect x="-6" y="0" width="6" height="130" fill="#DCF2FC"/><rect x="-160" y="124" width="154" height="6" fill="#DCF2FC"/><rect x="-160" y="130" width="160" height="90" fill="#D6F0FC"/><rect x="-6" y="130" width="6" height="90" fill="#C7EAFA"/><rect x="-160" y="214" width="154" height="6" fill="#C7EAFA"/><rect x="520" y="0" width="160" height="120" fill="#E6F6FD"/><rect x="674" y="0" width="6" height="120" fill="#DCF2FC"/><rect x="520" y="114" width="154" height="6" fill="#DCF2FC"/><rect x="520" y="120" width="160" height="100" fill="#D6F0FC"/><rect x="674" y="120" width="6" height="100" fill="#C7EAFA"/><rect x="520" y="214" width="154" height="6" fill="#C7EAFA"/><rect x="0" y="0" width="150" height="110" fill="#D6F0FC"/><rect x="144" y="0" width="6" height="110" fill="#C7EAFA"/><rect x="0" y="104" width="144" height="6" fill="#C7EAFA"/><rect x="150" y="0" width="200" height="80" fill="#E6F6FD"/><rect x="344" y="0" width="6" height="80" fill="#DCF2FC"/><rect x="150" y="74" width="194" height="6" fill="#DCF2FC"/><rect x="350" y="0" width="170" height="130" fill="#BFE6FA"/><rect x="514" y="0" width="6" height="130" fill="#AADCF8"/><rect x="350" y="124" width="164" height="6" fill="#AADCF8"/><rect x="0" y="110" width="90" height="110" fill="#E6F6FD"/><rect x="84" y="110" width="6" height="110" fill="#DCF2FC"/><rect x="0" y="214" width="84" height="6" fill="#DCF2FC"/><rect x="90" y="110" width="60" height="110" fill="#BFE6FA"/><rect x="144" y="110" width="6" height="110" fill="#AADCF8"/><rect x="90" y="214" width="54" height="6" fill="#AADCF8"/><rect x="150" y="80" width="200" height="140" fill="#FFF1B5"/><rect x="344" y="80" width="6" height="140" fill="#FFEB9D"/><rect x="150" y="214" width="194" height="6" fill="#FFEB9D"/><rect x="350" y="130" width="170" height="90" fill="#D6F0FC"/><rect x="514" y="130" width="6" height="90" fill="#C7EAFA"/><rect x="350" y="214" width="164" height="6" fill="#C7EAFA"/><g transform="translate(40 236) scale(0.9 0.9)"><path d="M0,0 V-70" fill="none" stroke="#9A6B4B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-46,-60 L0,-190 V-60Z" fill="#5CC79A"/><path d="M0,-190 L46,-60 H0Z" fill="#46B38A"/><path d="M-46,-60 H46" fill="none" stroke="#3FA17C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(488 232) scale(1 1)"><path d="M0,0 V-70" fill="none" stroke="#9A6B4B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-46,-60 L0,-190 V-60Z" fill="#7FD0A2"/><path d="M0,-190 L46,-60 H0Z" fill="#5CC79A"/><path d="M-46,-60 H46" fill="none" stroke="#52B38A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="-160" y="220" width="160" height="80" fill="#A9E3BF"/><rect x="-6" y="220" width="6" height="80" fill="#8FD8AA"/><rect x="-160" y="294" width="154" height="6" fill="#8FD8AA"/><rect x="520" y="220" width="160" height="80" fill="#BDEACB"/><rect x="674" y="220" width="6" height="80" fill="#A7E2B9"/><rect x="520" y="294" width="154" height="6" fill="#A7E2B9"/><rect x="0" y="220" width="170" height="80" fill="#BDEACB"/><rect x="164" y="220" width="6" height="80" fill="#A7E2B9"/><rect x="0" y="294" width="164" height="6" fill="#A7E2B9"/><rect x="170" y="220" width="180" height="34" fill="#A9E3BF"/><rect x="344" y="220" width="6" height="34" fill="#8FD8AA"/><rect x="170" y="248" width="174" height="6" fill="#8FD8AA"/><rect x="350" y="220" width="170" height="80" fill="#A9E3BF"/><rect x="514" y="220" width="6" height="80" fill="#8FD8AA"/><rect x="350" y="294" width="164" height="6" fill="#8FD8AA"/><rect x="170" y="254" width="180" height="46" fill="#8FD9AE"/><rect x="344" y="254" width="6" height="46" fill="#71CB95"/><rect x="170" y="294" width="174" height="6" fill="#71CB95"/><g transform="translate(140 284) scale(0.98 0.98)"><path d="M20,-179 L34,-146 L62,-128" fill="none" stroke="#7566AE" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(62 -128) rotate(-10)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#FAD6B8"/><path d="M2,-4 L8,-11" fill="none" stroke="#FAD6B8" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M-9,-60 L-9,-14" fill="none" stroke="#FAD6B8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-9 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#5B4A42"/></g><path d="M11,-60 L11,-14" fill="none" stroke="#FAD6B8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(11 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#5B4A42"/></g><path d="M-23,-130 H23 L37,-48 Q0,-38 -37,-48Z" fill="#F2B632"/><path d="M8,-108 L15,-44" fill="none" stroke="#D4A02C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-14" cy="-218" r="9" fill="#C9D0D2"/><circle cx="-15" cy="-230" r="10" fill="#C9D0D2"/><circle cx="-7" cy="-241" r="11" fill="#C9D0D2"/><circle cx="6" cy="-245" r="11" fill="#C9D0D2"/><circle cx="18" cy="-238" r="9" fill="#C9D0D2"/><path d="M2,-208 V-190" fill="none" stroke="#E8C7AB" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M-21,-192 Q2,-200 21,-192 Q29,-187 29,-172 L25,-108 Q0,-102 -25,-108 L-29,-172 Q-29,-187 -21,-192Z" fill="#8C7AD0"/><ellipse cx="3" cy="-223" rx="18" ry="21" fill="#FAD6B8"/><circle cx="-9" cy="-219" r="4.5" fill="#EDCBAE"/><path d="M-15,-212 Q-20,-246 4,-248 Q24,-247 23,-231 Q13,-228 7,-235 Q-2,-228 -8,-224 Q-7,-214 -10,-209Z" fill="#C9D0D2"/><circle cx="5.5" cy="-221" r="1.9" fill="#23312F"/><circle cx="15.5" cy="-221" r="1.9" fill="#23312F"/><path d="M6.5,-212.5 Q11,-208.5 15,-212.5" fill="none" stroke="#B4533C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1.5" cy="-214" r="3.6" fill="#F29A83" fill-opacity=".55"/><path d="M-20,-179 L-26,-146 L10,-138" fill="none" stroke="#7E6DBB" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(10 -138) rotate(0)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#FAD6B8"/><path d="M2,-4 L8,-11" fill="none" stroke="#FAD6B8" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(262 284) scale(-1 1)"><path d="M20,-179 L36,-148 L40,-134" fill="none" stroke="#DCEDF3" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(40 -134) rotate(0)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#EDB58D"/></g><path d="M-11,-116 L-12,-62 L-13,-14" fill="none" stroke="#28617C" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-13 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#23312F"/></g><path d="M10,-116 L11,-62 L12,-14" fill="none" stroke="#2E6F8E" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(12 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#23312F"/></g><path d="M2,-208 V-190" fill="none" stroke="#DCA883" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M-21,-192 Q2,-200 21,-192 Q29,-187 29,-172 L25,-108 Q0,-102 -25,-108 L-29,-172 Q-29,-187 -21,-192Z" fill="#FFFFFF"/><ellipse cx="3" cy="-223" rx="18" ry="21" fill="#EDB58D"/><circle cx="-9" cy="-219" r="4.5" fill="#E1AB85"/><path d="M-15,-214 Q-21,-250 6,-250 Q28,-249 23,-229 Q20,-237 6,-237 Q-4,-236 -7,-224 Q-7,-214 -10,-211 Q-13,-210 -15,-214Z" fill="#3A2A22"/><circle cx="5.5" cy="-221" r="1.9" fill="#23312F"/><circle cx="15.5" cy="-221" r="1.9" fill="#23312F"/><path d="M6.5,-212.5 Q11,-208.5 15,-212.5" fill="none" stroke="#B4533C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1.5" cy="-214" r="3.6" fill="#F29A83" fill-opacity=".55"/><path d="M-18,-179 L-20,-142 L18,-134" fill="none" stroke="#DCEDF3" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(18 -134) rotate(0)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#EDB58D"/></g><g transform="translate(42 -130) scale(1 1)"><path d="M-7,-28.5 q-7,-9 0,-18 t0,-18 M7,-26.5 q-7,-9 0,-18 t0,-16" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95"/><ellipse cx="0" cy="-18.5" rx="22" ry="5.3" fill="#FFFFFF"/><path d="M-22,-18.5 Q-18.5,0 -7.9,0 H7.9 Q18.5,0 22,-18.5 Q0,-9.7 -22,-18.5Z" fill="#FF7F5C"/></g></g><g transform="translate(330 288) scale(-0.68 0.68)"><path d="M20,-179 L36,-206 L34,-240" fill="none" stroke="#D6A530" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(34 -240) rotate(-90)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#EDB58D"/><path d="M2,-4 L8,-11" fill="none" stroke="#EDB58D" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M-11,-116 L-12,-62 L-13,-14" fill="none" stroke="#4193C1" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-13 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#23312F"/></g><path d="M10,-116 L11,-62 L12,-14" fill="none" stroke="#4AA8DC" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(12 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#23312F"/></g><path d="M-19,-222 Q-22,-251 4,-251 Q28,-250 25,-222 L24,-203 Q4,-196 -17,-202 Q-21,-206 -19,-222Z" fill="#5B3A2A"/><path d="M2,-208 V-190" fill="none" stroke="#DCA883" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M-21,-192 Q2,-200 21,-192 Q29,-187 29,-172 L25,-108 Q0,-102 -25,-108 L-29,-172 Q-29,-187 -21,-192Z" fill="#FFC53A"/><ellipse cx="3" cy="-223" rx="18" ry="21" fill="#EDB58D"/><path d="M-15,-219 Q-18,-248 5,-248 Q25,-247 23,-227 Q10,-228 4,-238 Q-3,-227 -11,-223 L-12,-206 Q-16,-210 -15,-219Z" fill="#5B3A2A"/><circle cx="5.5" cy="-221" r="1.9" fill="#23312F"/><circle cx="15.5" cy="-221" r="1.9" fill="#23312F"/><path d="M6.5,-212.5 Q11,-208.5 15,-212.5" fill="none" stroke="#B4533C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1.5" cy="-214" r="3.6" fill="#F29A83" fill-opacity=".55"/><path d="M-20,-179 L-30,-146 L-24,-112" fill="none" stroke="#E5B134" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-24 -112) rotate(95)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#EDB58D"/><path d="M2,-4 L8,-11" fill="none" stroke="#EDB58D" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(412 284) scale(-0.98 0.98)"><path d="M18,-178 L42,-168 L60,-196" fill="none" stroke="#3A9681" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(60 -196) rotate(-60)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#F6C9A6"/><path d="M2,-4 L8,-11" fill="none" stroke="#F6C9A6" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M-11,-116 L-12,-62 L-13,-14" fill="none" stroke="#1E4642" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-13 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#23312F"/></g><path d="M10,-116 L11,-62 L12,-14" fill="none" stroke="#23504C" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(12 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#23312F"/></g><circle cx="-15" cy="-243" r="10" fill="#4A332B"/><path d="M2,-208 V-190" fill="none" stroke="#E4BA9A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M-21,-192 Q2,-200 21,-192 Q29,-187 29,-172 L25,-108 Q0,-102 -25,-108 L-29,-172 Q-29,-187 -21,-192Z" fill="#46B39A"/><ellipse cx="3" cy="-223" rx="18" ry="21" fill="#F6C9A6"/><circle cx="-9" cy="-219" r="4.5" fill="#E9BE9D"/><path d="M-15,-214 Q-20,-248 4,-248 Q25,-248 23,-230 Q8,-231 0,-238 Q-5,-228 -8,-216 Q-11,-210 -15,-214Z" fill="#4A332B"/><circle cx="5.5" cy="-221" r="1.9" fill="#23312F"/><circle cx="15.5" cy="-221" r="1.9" fill="#23312F"/><path d="M6.5,-212.5 Q11,-208.5 15,-212.5" fill="none" stroke="#B4533C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1.5" cy="-214" r="3.6" fill="#F29A83" fill-opacity=".55"/><path d="M-20,-179 L-29,-145 L-24,-110" fill="none" stroke="#3FA18A" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-24 -110) rotate(95)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#F6C9A6"/></g></g></svg></div>
 
-  <!-- ── NAV ── -->
-  <nav class="top-nav">
-    <a class="nav-logo" href="/">
-      <img src="https://hebronguide.com/icon-192.png" alt="HebronGuide 로고 — 창 13:14-18 사방 나침반" />
-      Hebron<em>Guide</em>
-    </a>
-    <a class="nav-back" href="javascript:history.back()">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-        <path d="M10 12L6 8l4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <span data-ko>돌아가기</span>
-      <span data-en>Back</span>
-    </a>
-  </nav>
+  <div class="ab-g">
+  <nav class="toc" aria-label="차례, Contents"><ul><li><a href="#what"><span class="ko">플랫폼 소개</span><span class="en">Platform</span></a></li><li><a href="#begin"><span class="ko">창립 이야기</span><span class="en">Our Beginning</span></a></li><li><a href="#why"><span class="ko">우리의 이야기</span><span class="en">Our Story</span></a></li><li><a href="#how"><span class="ko">우리의 방식</span><span class="en">How We Work</span></a></li><li><a href="#exist"><span class="ko">존재 이유</span><span class="en">Why We Exist</span></a></li><li><a href="#join"><span class="ko">등록하기</span><span class="en">Register</span></a></li><li><a href="#info"><span class="ko">운영 정보</span><span class="en">About</span></a></li></ul></nav>
+  <div class="read">
+  <section id="what">
+    <h2><span class="ko">HebronGuide란?</span><span class="en">What is HebronGuide?</span></h2>
+    <p class="ko">낯선 도시에서 가장 먼저 찾는 곳이 되고자 합니다.</p>
+    <p class="ko">길을 찾는 이에게는 나침반이, 맞이하려는 이에게는 문이 됩니다.</p>
+    <p class="en">HebronGuide is your first stop in a new city. From daily essentials and administrative paperwork to trusted local businesses and Korean community churches — we provide verified, practical information in both Korean and English.</p>
+    <p class="en">Whether you need a compass or a community, we're here.</p>
+  </section>
 
-  <!-- ── LANG BAR ── -->
-  <div class="lang-bar">
-    <button class="lang-btn active" onclick="setLang('ko')">한국어</button>
-    <button class="lang-btn" onclick="setLang('en')">English</button>
-  </div>
-
-  <!-- ── HERO ── -->
-  <header class="hero">
-    <img src="https://hebronguide.com/icon-192.png"
-         alt="HebronGuide — 창 13:14-18 동서남북 사방 나침반"
-         style="width:64px;height:64px;border-radius:15px;margin-bottom:20px;box-shadow:0 4px 24px rgba(0,0,0,0.4);" />
-    <span class="hero-eyebrow">
-      <span data-ko>회사소개</span>
-      <span data-en>About HebronGuide</span>
-    </span>
-    <h1>
-      <span data-ko>새로운 도시, 첫날—<br><span class="line2">당신은 혼자가 아닙니다.</span></span>
-      <span data-en>A New City. Day One.<br><span class="line2">You Are Not Alone.</span></span>
-    </h1>
-    <p class="hero-sub">
-      <span data-ko>전 세계 한인 이민자를 위한 정착 정보, 커뮤니티, 환대의 플랫폼.</span>
-      <span data-en>A digital hospitality platform for Korean immigrants worldwide — connecting you to the information, community, and people you need, from day one.</span>
-    </p>
-  </header>
-
-  <!-- ── MAIN CONTENT ── -->
-  <main class="sections">
-
-    <!-- WHAT IS HEBRONGUIDE -->
-    <div class="section">
-      <span class="section-tag" data-ko>플랫폼 소개</span>
-      <span class="section-tag" data-en>Platform</span>
-
-      <h2>
-        <span data-ko>HebronGuide란?</span>
-        <span data-en>What is HebronGuide?</span>
-      </h2>
-
-      <p data-ko>낯선 도시에서 가장 먼저 찾는 곳이 되고자 합니다.</p>
-      <p data-ko>길을 찾는 이에게는 나침반이, 맞이하려는 이에게는 문이 됩니다.</p>
-
-      <p data-en>HebronGuide is your first stop in a new city. From daily essentials and administrative paperwork to trusted local businesses and Korean community churches — we provide verified, practical information in both Korean and English.</p>
-      <p data-en>Whether you need a compass or a community, we're here.</p>
-    </div>
-
-    <hr class="divider" />
-
-    <!-- HOW IT STARTED -->
-    <div class="section">
-      <span class="section-tag" data-ko>창립 이야기</span>
-      <span class="section-tag" data-en>Our Beginning</span>
-
-      <h2>
-        <span data-ko>25년 사역의 자리에서</span>
-        <span data-en>From 25 Years of Ministry</span>
-      </h2>
-
-      <p data-ko>HebronGuide 는 25년간 북미 한인 이민자 공동체를 섬긴 한 목회자의 질문에서 시작된 환대 플랫폼입니다. 북미 한인 이민자 공동체에서 뿌리내려, 지금은 지구촌 모든 나라의 이주민 가족에게 환대의 다리가 되는 길로 걸어갑니다.</p>
-      <p data-en>HebronGuide began from a question raised by a pastor who spent 25 years serving Korean immigrant communities in North America. Rooted in Korean immigrant communities across North America, it is now extending its hand to immigrant families from every nation around the world.</p>
-
-      <div class="video-container" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;max-width:100%;margin-top:1.5rem;border-radius:8px;">
-        <iframe style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"
+  <section id="begin">
+    <h2><span class="ko">25년 사역의 자리에서</span><span class="en">From 25 Years of Ministry</span></h2>
+    <p class="ko">HebronGuide 는 25년간 북미 한인 이민자 공동체를 섬긴 한 목회자의 질문에서 시작된 환대 플랫폼입니다. 북미 한인 이민자 공동체에서 뿌리내려, 지금은 지구촌 모든 나라의 이주민 가족에게 환대의 다리가 되는 길로 걸어갑니다.</p>
+    <p class="en">HebronGuide began from a question raised by a pastor who spent 25 years serving Korean immigrant communities in North America. Rooted in Korean immigrant communities across North America, it is now extending its hand to immigrant families from every nation around the world.</p>
+    <div class="vd"><iframe
                 src="https://www.youtube.com/embed/vXPCbt47rok"
                 title="HebronGuide 창립 과정 — Builders Lounge 4차 모임 발표"
                 loading="lazy"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowfullscreen></iframe>
-      </div>
+                allowfullscreen></iframe></div>
+    <p class="ko sm">창립 과정은 Builders Lounge 4차 모임 (개발자 커뮤니티) 에서 소개되었습니다.</p>
+    <p class="en sm">The founding journey was shared at Builders Lounge Session 4, a developer community gathering.</p>
+  </section>
 
-      <p data-ko style="margin-top:0.75rem;font-size:0.9em;opacity:0.85;">창립 과정은 Builders Lounge 4차 모임 (개발자 커뮤니티) 에서 소개되었습니다.</p>
-      <p data-en style="margin-top:0.75rem;font-size:0.9em;opacity:0.75;">▶ The founding journey was shared at Builders Lounge Session 4, a developer community gathering.</p>
-    </div>
+  <section id="why">
+    <h2><span class="ko">왜 HebronGuide인가?</span><span class="en">Why HebronGuide?</span></h2>
+    <p class="ko">25년간 이민자 교회를 섬긴 목사의 질문에서 시작됐습니다.</p>
+    <p class="en">It started with a simple question from a pastor who spent 25 years serving immigrant communities.</p>
+    <blockquote class="bq"><span class="ko">"왜 새로 도착한 사람들은 가장 중요한 첫 몇 달을 홀로 헤매야 할까?"</span><span class="en">"Why do people arriving in a new city spend their most critical first months navigating entirely alone?"</span></blockquote>
+    <p class="ko">정보의 부재, 신뢰할 곳 없는 낯선 도시, 아는 사람 하나 없는 밤. 그 간격을 좁히고 싶었습니다.</p>
+    <p class="en">The lack of reliable information, nowhere trustworthy to turn, evenings without a familiar face — we built HebronGuide to close that gap.</p>
+    <p class="ko"><strong>Hebron(헤브론)</strong>은 히브리어로 <em>연합·교제·동반자</em>를 뜻합니다. 그 이름처럼, 누구도 처음을 혼자 시작하지 않도록.</p>
+    <p class="en"><strong>Hebron (<span lang="he" dir="rtl">הֶבְרוֹן</span>)</strong> means <em>fellowship, partnership, and belonging</em> in Hebrew. No one should have to begin alone.</p>
 
-    <hr class="divider" />
-
-    <!-- OUR STORY -->
-    <div class="section">
-      <span class="section-tag" data-ko>우리의 이야기</span>
-      <span class="section-tag" data-en>Our Story</span>
-
-      <h2>
-        <span data-ko>왜 HebronGuide인가?</span>
-        <span data-en>Why HebronGuide?</span>
-      </h2>
-
-      <p data-ko>25년간 이민자 교회를 섬긴 목사의 질문에서 시작됐습니다.</p>
-      <p data-en>It started with a simple question from a pastor who spent 25 years serving immigrant communities.</p>
-
-      <blockquote>
-        <span data-ko>"왜 새로 도착한 사람들은 가장 중요한 첫 몇 달을 홀로 헤매야 할까?"</span>
-        <span data-en>"Why do people arriving in a new city spend their most critical first months navigating entirely alone?"</span>
-      </blockquote>
-
-      <p data-ko>정보의 부재, 신뢰할 곳 없는 낯선 도시, 아는 사람 하나 없는 밤—그 간격을 좁히고 싶었습니다.</p>
-      <p data-en>The lack of reliable information, nowhere trustworthy to turn, evenings without a familiar face — we built HebronGuide to close that gap.</p>
-
-      <p data-ko><strong style="color:var(--accent)">Hebron(헤브론)</strong>은 히브리어로 <em>연합·교제·동반자</em>를 뜻합니다. 그 이름처럼, 누구도 처음을 혼자 시작하지 않도록.</p>
-      <p data-en><strong style="color:var(--accent)">Hebron (הֶבְרוֹן)</strong> means <em>fellowship, partnership, and belonging</em> in Hebrew. No one should have to begin alone.</p>
-
-      <!-- LOGO MEANING CARD -->
-      <div style="display:flex;align-items:flex-start;gap:18px;margin-top:28px;padding:20px 22px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);">
-        <img src="https://hebronguide.com/icon-192.png" alt="HebronGuide 로고" style="width:52px;height:52px;border-radius:10px;flex-shrink:0;margin-top:2px;" />
-        <div>
-          <div style="font-size: 12px;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;" data-ko>로고가 담은 이야기</div>
-          <div style="font-size: 12px;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;" data-en>The Story Behind the Logo</div>
-          <p style="font-size:0.88rem;color:var(--muted);margin:0;" data-ko>나침반 모양의 사방(四方) 별은 "눈을 들어 동서남북을 바라보라"는 말씀에서 왔습니다. 어느 방향으로 흩어졌든, 그곳에 이미 연결의 손이 뻗어 있다는 선언입니다. 금색 북방 포인트가 첫 방향을 가리키고, 중심의 흰 점이 모든 방향이 만나는 곳—헤브론을 상징합니다.</p>
-          <p style="font-size:0.88rem;color:var(--muted);margin:0;" data-en>The four-pointed compass star is a declaration: wherever you've scattered — north, south, east, or west — a connection already reaches there. The gold north-point marks the first direction; the white center dot where all directions meet is Hebron itself.</p>
-        </div>
-      </div>
-
-      <!-- 환대의 목소리 — 캐나다 오일권 목사 -->
-      <blockquote style="margin:36px 0 0;padding:22px 24px;background:var(--bg2);border-left:3px solid var(--accent);border-radius:6px;">
-        <div style="font-size: 12px;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);margin-bottom:14px;" data-ko>환대의 목소리</div>
-        <div style="font-size: 12px;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);margin-bottom:14px;" data-en>A Voice on Hospitality</div>
-
-        <p data-ko style="margin:0 0 10px;font-size:0.95rem;line-height:1.7;">"환대는 담장 너머로 서로를 참아 주는 관용이 아니라, <strong style="color:var(--accent2)">낯선 사람을 내 식탁과 삶 안으로 들이는 일</strong>이다."</p>
-        <p data-ko style="margin:0 0 10px;font-size:0.95rem;line-height:1.7;">"환대는 거창한 행사가 아니라 <strong style="color:var(--accent2)">누군가 내 이름을 물어 준 순간</strong>이다."</p>
-        <p data-ko style="margin:0 0 16px;font-size:0.95rem;line-height:1.7;">"환대는 <strong style="color:var(--accent2)">문을 여는 것이 아니라 눈을 여는 것</strong>에서 시작된다."</p>
-
-        <p data-en style="margin:0 0 10px;font-size:0.95rem;line-height:1.7;">"Hospitality is not tolerance across a fence, but <strong style="color:var(--accent2)">welcoming the stranger to our table and into our lives</strong>."</p>
-        <p data-en style="margin:0 0 10px;font-size:0.95rem;line-height:1.7;">"Hospitality is not a grand event, but <strong style="color:var(--accent2)">the moment someone asked my name</strong>."</p>
-        <p data-en style="margin:0 0 16px;font-size:0.95rem;line-height:1.7;">"Hospitality begins not by opening a door, but <strong style="color:var(--accent2)">by opening our eyes</strong>."</p>
-
-        <footer style="font-size:0.82rem;color:var(--muted);font-style:normal;">
-          <span data-ko>— 오일권 목사 · 캐나다 EFCC CPD · 환대 컨퍼런스 참석 후기 중</span>
-          <span data-en>— Rev. Il-Kwon Oh · EFCC CPD, Canada · from "Reflections on the Hospitality Conference"</span>
-        </footer>
-
-        <div style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);text-align:right;font-size:0.85rem;">
-          <a href="/voices.html" style="color:var(--accent);border-bottom:1px dashed rgba(200,169,110,0.4);" data-ko>전문 읽기 · 환대의 목소리들 →</a>
-          <a href="/voices.html" style="color:var(--accent);border-bottom:1px dashed rgba(200,169,110,0.4);" data-en>Read full · Voices on Hospitality →</a>
-        </div>
-      </blockquote>
-    </div>
-
-    <hr class="divider" />
-
-    <!-- HOW WE WORK -->
-    <div class="section">
-      <span class="section-tag" data-ko>우리의 방식</span>
-      <span class="section-tag" data-en>How We Work</span>
-
-      <h2>
-        <span data-ko>섬김의 방식</span>
-        <span data-en>Our Principles</span>
-      </h2>
-
-      <div class="values">
-        <div class="val-card">
-          <strong data-ko>검증된 정보만</strong>
-          <strong data-en>Verified Information Only</strong>
-          <p data-ko>직접 확인한 것만 올립니다. 틀리면 고칩니다.</p>
-          <p data-en>We publish only what we've confirmed. If we're wrong, we fix it. Transparency is our credibility.</p>
-        </div>
-        <div class="val-card">
-          <strong data-ko>황금률</strong>
-          <strong data-en>The Golden Rule</strong>
-          <p data-ko>받고 싶은 대로 대접합니다.</p>
-          <p data-en>We treat every person the way we'd want to be treated — in every line of code, every piece of content.</p>
-        </div>
-        <div class="val-card">
-          <strong data-ko>연결, 강요 없이</strong>
-          <strong data-en>Connection, Not Pressure</strong>
-          <p data-ko>커뮤니티와 교회를 소개하되, 선택은 당신의 것입니다. 우리는 문을 열 뿐입니다.</p>
-          <p data-en>We introduce community and churches — but the choice is always yours. We only open the door.</p>
-        </div>
+    <div class="lg">
+      <img src="https://hebronguide.com/icon-192.png" alt="HebronGuide, 창 13:14-18 동서남북 사방 나침반" width="72" height="72" loading="lazy"/>
+      <div><h3><span class="ko">로고가 담은 이야기</span><span class="en">The Story Behind the Logo</span></h3>
+    <p class="ko">나침반 모양의 사방(四方) 별은 "눈을 들어 동서남북을 바라보라"는 말씀에서 왔습니다. 어느 방향으로 흩어졌든, 그곳에 이미 연결의 손이 뻗어 있다는 선언입니다. 금색 북쪽 조각이 첫 방향을 가리키고, 가운데 흰 자리가 모든 방향이 만나는 곳, 헤브론을 상징합니다. 색이 다른 네 조각은 조각보처럼 서로 다른 이웃이 이어져 하나가 된다는 뜻입니다.</p>
+    <p class="en">The four-pointed compass star is a declaration: wherever you've scattered — north, south, east, or west — a connection already reaches there. The gold north point marks the first direction, and the white space at the center, where all directions meet, is Hebron itself. The four colors are pieced together like a jogakbo, a Korean patchwork cloth: different neighbors joined as one.</p>
       </div>
     </div>
 
-    <hr class="divider" />
+    <!-- 환대의 목소리 — 캐나다 오일권 목사 -->
+    <h3><span class="ko">환대의 목소리</span><span class="en">A Voice on Hospitality</span></h3>
+    <blockquote class="vo">
+    <p class="ko">"환대는 담장 너머로 서로를 참아 주는 관용이 아니라, <strong>낯선 사람을 내 식탁과 삶 안으로 들이는 일</strong>이다."</p>
+    <p class="ko">"환대는 거창한 행사가 아니라 <strong>누군가 내 이름을 물어 준 순간</strong>이다."</p>
+    <p class="ko">"환대는 <strong>문을 여는 것이 아니라 눈을 여는 것</strong>에서 시작된다."</p>
+    <p class="en">"Hospitality is not tolerance across a fence, but <strong>welcoming the stranger to our table and into our lives</strong>."</p>
+    <p class="en">"Hospitality is not a grand event, but <strong>the moment someone asked my name</strong>."</p>
+    <p class="en">"Hospitality begins not by opening a door, but <strong>by opening our eyes</strong>."</p>
+      <footer class="sm"><span class="ko">오일권 목사, 캐나다 EFCC CPD, 환대 컨퍼런스 참석 후기 중</span><span class="en">Rev. Il-Kwon Oh, EFCC CPD, Canada, from "Reflections on the Hospitality Conference"</span></footer>
+    </blockquote>
+    <p><a class="mo" href="/voices.html"><span class="ko">전문 읽기, 환대의 목소리들</span><span class="en">Read full, Voices on Hospitality</span></a></p>
+  </section>
 
-    <!-- VISION -->
-    <div class="section">
-      <span class="section-tag" data-ko>존재 이유</span>
-      <span class="section-tag" data-en>Why We Exist</span>
+  <section id="how">
+    <h2><span class="ko">섬김의 방식</span><span class="en">Our Principles</span></h2>
+    <dl class="vl">
+      <dt><span class="ko">검증된 정보만</span><span class="en">Verified Information Only</span></dt>
+      <dd><span class="ko">직접 확인한 것만 올립니다. 틀리면 고칩니다.</span><span class="en">We publish only what we've confirmed. If we're wrong, we fix it. Transparency is our credibility.</span></dd>
+      <dt><span class="ko">황금률</span><span class="en">The Golden Rule</span></dt>
+      <dd><span class="ko">받고 싶은 대로 대접합니다.</span><span class="en">We treat every person the way we'd want to be treated — in every line of code, every piece of content.</span></dd>
+      <dt><span class="ko">연결, 강요 없이</span><span class="en">Connection, Not Pressure</span></dt>
+      <dd><span class="ko">커뮤니티와 교회를 소개하되, 선택은 당신의 것입니다. 우리는 문을 열 뿐입니다.</span><span class="en">We introduce community and churches — but the choice is always yours. We only open the door.</span></dd>
+    </dl>
+  </section>
 
-      <h2>
-        <span data-ko>어느 도시에서도, 어느 누구도 혼자가 아니도록</span>
-        <span data-en>So that no one, in any city, is ever alone</span>
-      </h2>
+  <section id="exist">
+    <h2><span class="ko">어느 도시에서도, 어느 누구도 혼자가 아니도록</span><span class="en">So that no one, in any city, is ever alone</span></h2>
+    <p class="ko">HebronGuide는 이름 그대로 <strong>가이드(안내자)</strong>입니다. 더 커지는 것이 목적이 아니라, <strong>잇는 것</strong>이 목적입니다. 그래서 우리는 네 가지를 잇습니다.</p>
+    <p class="en">As the name says — a <strong>guide</strong>. We connect four things.</p>
+    <ol class="four">
+      <li class="fo1"><span><span class="ko">하나</span><span class="en">One</span></span><b><span class="ko">도시</span><span class="en">City</span></b><span><span class="ko">사람과 새 도시</span><span class="en">Person to a new city</span></span></li>
+      <li class="fo2"><span><span class="ko">둘</span><span class="en">Two</span></span><b><span class="ko">교회</span><span class="en">Church</span></b><span><span class="ko">사람과 교회</span><span class="en">Person to a church</span></span></li>
+      <li class="fo3"><span><span class="ko">셋</span><span class="en">Three</span></span><b><span class="ko">이웃</span><span class="en">Local</span></b><span><span class="ko">사람과 사업체</span><span class="en">Person to local businesses</span></span></li>
+      <li class="fo4"><span><span class="ko">넷</span><span class="en">Four</span></span><b><span class="ko">사람</span><span class="en">People</span></b><span><span class="ko">사람과 사람</span><span class="en">Person to person</span></span></li>
+    </ol>
+    <p><span class="ko">지금 <strong><span class="hg-city-count">81</span>개 도시</strong>와 함께합니다.</span><span class="en">Walking with <strong><span class="hg-city-count">81</span> cities</strong> today.</span></p>
+  </section>
 
-      <p data-ko>HebronGuide는 이름 그대로 <strong>가이드(안내자)</strong>입니다. 더 커지는 것이 목적이 아니라, <strong>잇는 것</strong>이 목적입니다. 그래서 우리는 네 가지를 잇습니다.</p>
-      <p data-en>As the name says — a <strong>guide</strong>. We connect four things.</p>
+  <section id="join">
+    <h2><span class="ko">교회 등록, 업체 등록</span><span class="en">Register a church or a business</span></h2>
+    <p><span class="ko">모두 무료입니다.</span><span class="en">Always free.</span></p>
+    <p><a class="btn go" href="https://hebronguide.com/ad-request.html"><span class="ko">지금 등록하기</span><span class="en">Register now</span></a></p>
+  </section>
 
-      <div class="timeline">
-        <div class="tl-step current">
-          <span class="tl-year" data-ko>하나</span>
-          <span class="tl-year" data-en>One</span>
-          <span class="tl-num" data-ko>도시</span>
-          <span class="tl-num" data-en>City</span>
-          <span class="tl-label" data-ko>사람과 새 도시</span>
-          <span class="tl-label" data-en>Person to a new city</span>
-        </div>
-        <div class="tl-step current">
-          <span class="tl-year" data-ko>둘</span>
-          <span class="tl-year" data-en>Two</span>
-          <span class="tl-num" data-ko>교회</span>
-          <span class="tl-num" data-en>Church</span>
-          <span class="tl-label" data-ko>사람과 교회</span>
-          <span class="tl-label" data-en>Person to a church</span>
-        </div>
-        <div class="tl-step current">
-          <span class="tl-year" data-ko>셋</span>
-          <span class="tl-year" data-en>Three</span>
-          <span class="tl-num" data-ko>이웃</span>
-          <span class="tl-num" data-en>Local</span>
-          <span class="tl-label" data-ko>사람과 사업체</span>
-          <span class="tl-label" data-en>Person to local businesses</span>
-        </div>
-        <div class="tl-step current">
-          <span class="tl-year" data-ko>넷</span>
-          <span class="tl-year" data-en>Four</span>
-          <span class="tl-num" data-ko>사람</span>
-          <span class="tl-num" data-en>People</span>
-          <span class="tl-label" data-ko>사람과 사람</span>
-          <span class="tl-label" data-en>Person to person</span>
-        </div>
-      </div>
-
-      <p style="margin-top:22px;font-size:.95rem;opacity:.8;">
-        <span data-ko>지금 <strong><span class="hg-city-count">81</span>개 도시</strong>와 함께합니다.</span>
-        <span data-en>Walking with <strong><span class="hg-city-count">81</span> cities</strong> today.</span>
-      </p>
-    </div>
-
-    <hr class="divider" />
-
-    <!-- PARTNERSHIP -->
-    <div class="section">
-      <span class="section-tag" data-ko>등록하기</span>
-      <span class="section-tag" data-en>Register</span>
-
-      <h2>
-        <span data-ko>교회 등록 · 업체 등록</span>
-        <span data-en>Register a church or a business</span>
-      </h2>
-
-      <div class="partner-box">
-        <p data-ko>모두 무료입니다.</p>
-        <p data-en>Always free.</p>
-        <a class="cta-btn" href="https://hebronguide.com/ad-request.html">
-          <span data-ko>지금 등록하기</span>
-          <span data-en>Register now</span>
-          →
-        </a>
-      </div>
-    </div>
-
-    <hr class="divider" />
-
-    <!-- ABOUT INFO -->
-    <div class="section">
-      <span class="section-tag" data-ko>운영 정보</span>
-      <span class="section-tag" data-en>About</span>
-
-      <div class="about-grid">
-        <div class="about-item">
-          <div class="about-label" data-ko>운영사</div>
-          <div class="about-label" data-en>Operated by</div>
-          <div class="about-value">HebronGuide</div>
-        </div>
-        <div class="about-item">
-          <div class="about-label" data-ko>서비스 지역</div>
-          <div class="about-label" data-en>Service Area</div>
-          <div class="about-value" data-ko><span class="hg-city-count">81</span>개+ 도시</div>
-          <div class="about-value" data-en><span class="hg-city-count">81</span>+ cities worldwide</div>
-        </div>
-        <div class="about-item">
-          <div class="about-label" data-ko>지원 언어</div>
-          <div class="about-label" data-en>Languages</div>
-          <div class="about-value">한국어 · English</div>
-        </div>
-        <div class="about-item">
-          <div class="about-label" data-ko>문의</div>
-          <div class="about-label" data-en>Contact</div>
-          <div class="about-value"><a href="mailto:hebronplatform@gmail.com" style="display:inline-flex;align-items:center;min-height:44px">hebronplatform@gmail.com</a></div>
-        </div>
-      </div>
-    </div>
-
-  </main>
-
-  <!-- ── BACK LINK ── -->
-  <a class="back-link" href="/seattle/" id="backLink">
-    <span data-ko>← HebronGuide 메인으로 돌아가기</span>
-    <span data-en>← Back to HebronGuide</span>
-  </a>
-
-  <!-- ── FOOTER ── -->
-  <footer>
-    <div class="footer-links">
-      <a href="/about.html" data-ko>회사소개</a>
-      <a href="/about.html" data-en>About</a>
-      <a href="/ad-request.html" data-ko>등록하기</a>
-      <a href="/ad-request.html" data-en>Register</a>
-      <a href="/privacy.html" data-ko>개인정보처리방침</a>
-      <a href="/privacy.html" data-en>Privacy</a>
-      <a href="/terms.html" data-ko>이용약관</a>
-      <a href="/terms.html" data-en>Terms</a>
-    </div>
-    <div class="footer-copy">© 2026 HebronGuide</div>
-  </footer>
-
-  <script>
-    function setLang(lang) {
-      document.body.className = lang === 'en' ? 'en' : '';
-      document.querySelectorAll('.lang-btn').forEach((btn, i) => {
-        btn.classList.toggle('active', (lang === 'ko' && i === 0) || (lang === 'en' && i === 1));
-      });
-      localStorage.setItem('hg-lang', lang);
-    }
-    const saved = localStorage.getItem('hg-lang');
-    if (saved === 'en') setLang('en');
-
-    /* HebronGuide — 도시 자동 복귀 (다른 페이지들과 동일한 방식) */
-    (function(){
-      function detectCity(){
-        var p = new URLSearchParams(location.search);
-        if (p.get('city')) return p.get('city');
-        var ref = document.referrer;
-        if (ref) { var m = ref.match(/hebronguide\.com\/([a-z]+)\//); if (m && m[1]) return m[1]; }
-        return 'seattle';
-      }
-      var city = detectCity();
-      if (city !== 'seattle') {
-        var back = document.getElementById('backLink');
-        if (back) back.href = '/' + city + '/';
-        var nav = document.querySelector('.nav-logo');
-        if (nav) nav.href = '/' + city + '/';
-      }
-    })();
-  </script>
-  <!-- 도시 수 단일 진실 공급원 -->
-  <script src="/js/hg-config.js"></script>
+  <section id="info">
+    <h2><span class="ko">운영 정보</span><span class="en">About</span></h2>
+    <dl class="inf">
+      <div><dt><span class="ko">운영사</span><span class="en">Operated by</span></dt><dd>HebronGuide</dd></div>
+      <div><dt><span class="ko">서비스 지역</span><span class="en">Service Area</span></dt><dd><span class="ko"><span class="hg-city-count">81</span>개+ 도시</span><span class="en"><span class="hg-city-count">81</span>+ cities worldwide</span></dd></div>
+      <div><dt><span class="ko">지원 언어</span><span class="en">Languages</span></dt><dd>한국어, English</dd></div>
+      <div><dt><span class="ko">문의</span><span class="en">Contact</span></dt><dd><a class="mo" href="mailto:hebronplatform@gmail.com">hebronplatform@gmail.com</a></dd></div>
+    </dl>
+    <p><a class="mo" href="/seattle/" id="backLink"><span class="ko">HebronGuide 메인으로 돌아가기</span><span class="en">Back to HebronGuide</span></a></p>
+  </section>
+  </div>
+  </div>
+</main>
+<!-- ft -->
+<footer class="ft"><div class="in">
+<div class="ft-b"><p class="ft-l"><span class="ko">어디에 도착하든, 첫 밤이 혼자가 아니도록.</span><span class="en">Wherever you land, so the first night isn’t spent alone.</span></p>
+<p class="ft-k"><a class="tl" href="mailto:Hebronplatform@gmail.com">Hebronplatform@gmail.com</a><a class="tl" href="/privacy.html"><span class="ko">개인정보</span><span class="en">Privacy</span></a><a class="tl" href="/terms.html"><span class="ko">이용약관</span><span class="en">Terms</span></a></p>
+<p class="sm">© 2026 HebronGuide™ Hebron Platform LLC, <span class="ko">무단 전재와 복제 금지</span><span class="en">All rights reserved</span></p></div>
+</div></footer>
+<!-- /ft -->
+<script src="/jogakbo.js"></script>
+<script>
+/* HebronGuide — 도시 자동 복귀 (다른 페이지들과 동일한 방식) */
+(function(){
+  function detectCity(){
+    var p = new URLSearchParams(location.search);
+    if (p.get('city')) return p.get('city');
+    var ref = document.referrer;
+    if (ref) { var m = ref.match(/hebronguide\.com\/([a-z]+)\//); if (m && m[1]) return m[1]; }
+    return 'seattle';
+  }
+  var city = detectCity();
+  if (city !== 'seattle') {
+    var back = document.getElementById('backLink');
+    if (back) back.href = '/' + city + '/';
+  }
+})();
+</script>
+<!-- 도시 수 단일 진실 공급원 -->
+<script src="/js/hg-config.js"></script>
 </body>
 </html>

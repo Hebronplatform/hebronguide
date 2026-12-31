@@ -2,346 +2,227 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>도움말 & 문의 — HebronGuide</title>
 <meta name="description" content="HebronGuide 24시간 도움말 센터. AI 즉시 답변 · 자주 묻는 질문 · 카카오·이메일 문의">
 <meta property="og:title" content="HebronGuide 도움말 센터">
 <meta property="og:description" content="24시간 AI 즉시 답변 · FAQ · 직접 문의">
 <meta property="og:url" content="https://hebronguide.com/help.html">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap" rel="stylesheet">
+<link rel="icon" href="/icon-192.png">
+<meta name="theme-color" content="#FFFFFF">
+<script>
+/* 언어 결정 — 고른 것 > 윈도우·브라우저 언어 > 영어. 우선 두 언어만.
+   검색 로봇은 늘 바탕 언어(한국어)로 — 로봇 브라우저는 영어라 영어 제목이 검색에 뜨는 것을 막는다 (목사님 2026-11-08 「한국어를 첫째로」 · 웹 노출 정본 2-A). 보여 주는 글은 사람과 같다. */
+(function(){
+  var bot=/bot|crawl|spider|slurp|yeti|daum|bingpreview|facebookexternalhit|embedly|headless|lighthouse/i.test(navigator.userAgent||'')||navigator.webdriver===true;
+  if(bot){ document.documentElement.lang='ko'; return; }
+  var lang=null;
+  try{ var s=localStorage.getItem('hg_lang'); if(s==='ko'||s==='en') lang=s; }catch(e){}
+  if(!lang){
+    var p=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];
+    lang='en';
+    for(var i=0;i<p.length;i++){ if(String(p[i]||'').toLowerCase().indexOf('ko')===0){ lang='ko'; break; } }
+  }
+  document.documentElement.lang=lang;
+})();
+</script>
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"/>
+<link rel="stylesheet" href="/jogakbo.css"/>
 <style>
-:root{--bg:#0d1117;--card:#161b22;--border:rgba(255,255,255,.1);--gold:#C9A227;--mint:#6EE7B7;--text:#e6edf3;--muted:#8b949e}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Pretendard Variable',-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
-html[lang="en"] .ko{display:none!important}
-html[lang="ko"] .en{display:none!important}
-
-/* 헤더 */
-.header{background:rgba(13,17,23,.97);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
-.logo{color:var(--gold);font-weight:800;font-size:1rem;text-decoration:none}
-.header-right{display:flex;align-items:center;gap:10px}
-.lang-btn{background:none;border:1px solid var(--border);color:var(--muted);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:.78rem;transition:.2s}
-.lang-btn.active,.lang-btn:hover{border-color:var(--mint);color:var(--mint)}
-
-/* 히어로 */
-.hero{text-align:center;padding:36px 20px 28px;background:linear-gradient(135deg,rgba(110,231,183,.08),rgba(201,162,39,.05))}
-.hero-badge{display:inline-block;background:rgba(110,231,183,.12);border:1px solid rgba(110,231,183,.3);color:var(--mint);border-radius:20px;padding:4px 14px;font-size:.75rem;font-weight:800;margin-bottom:12px}
-.hero h1{font-size:1.7rem;font-weight:800;margin-bottom:8px}
-.hero p{color:var(--muted);font-size:.88rem;line-height:1.7}
-
-/* 메인 */
-.main{max-width:760px;margin:0 auto;padding:24px 16px 60px}
-
-/* ── AI 채팅 ── */
-.chat-card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:20px}
-.chat-header{background:linear-gradient(135deg,rgba(110,231,183,.1),rgba(201,162,39,.05));padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
-.chat-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--mint),var(--gold));display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
-.chat-name{font-weight:700;font-size:.92rem}
-.chat-status{font-size:.78rem;color:var(--mint);display:flex;align-items:center;gap:4px}
-.chat-status::before{content:'';width:6px;height:6px;background:var(--mint);border-radius:50%;display:inline-block}
-.chat-messages{height:280px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
-.msg{max-width:85%;padding:10px 14px;border-radius:12px;font-size:.85rem;line-height:1.6}
-.msg.bot{background:rgba(255,255,255,.06);border:1px solid var(--border);align-self:flex-start;border-radius:4px 12px 12px 12px}
-.msg.user{background:rgba(110,231,183,.12);border:1px solid rgba(110,231,183,.2);align-self:flex-end;border-radius:12px 4px 12px 12px;color:var(--mint)}
-.msg.typing{color:var(--muted);font-style:italic}
-.chat-input-row{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--border)}
-.chat-input{flex:1;background:#0d1117;border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:.88rem;color:var(--text);font-family:inherit;outline:none;transition:.2s;resize:none;height:44px;min-height:44px}
-.chat-input:focus{border-color:var(--mint)}
-.btn-send{background:var(--mint);color:#000;border:none;border-radius:10px;padding:10px 16px;font-weight:800;cursor:pointer;font-size:.88rem;transition:.2s;white-space:nowrap}
-.btn-send:hover{background:#5dd5a8}
-.btn-send:disabled{opacity:.5;cursor:not-allowed}
-
-/* 빠른 질문 태그 */
-.quick-tags{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 12px}
-.quick-tag{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:.78rem;color:var(--muted);cursor:pointer;transition:.2s}
-.quick-tag:hover{border-color:var(--mint);color:var(--mint)}
-
-/* ── FAQ ── */
-.section-title{font-size:.75rem;font-weight:800;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px}
-.faq-search{width:100%;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 14px;font-size:.88rem;color:var(--text);outline:none;margin-bottom:14px;font-family:inherit;transition:.2s}
-.faq-search:focus{border-color:var(--mint)}
-.faq-list{display:flex;flex-direction:column;gap:6px;margin-bottom:20px}
-.faq-item{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;transition:.2s}
-.faq-item:hover{border-color:rgba(255,255,255,.62)}
-.faq-q{padding:14px 16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:.88rem;font-weight:600;user-select:none}
-.faq-q .arrow{color:var(--muted);transition:.2s;flex-shrink:0;margin-left:8px}
-.faq-item.open .arrow{transform:rotate(180deg);color:var(--mint)}
-.faq-a{display:none;padding:0 16px 14px;font-size:.83rem;color:var(--muted);line-height:1.8;border-top:1px solid var(--border)}
-.faq-item.open .faq-a{display:block}
-.faq-item.hidden{display:none}
-
-/* ── 연락처 ── */
-.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:20px}
-.contact-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 16px;text-decoration:none;color:var(--text);display:flex;flex-direction:column;gap:8px;transition:.2s}
-.contact-card:hover{border-color:var(--gold);transform:translateY(-2px)}
-.contact-icon{font-size:1.6rem}
-.contact-title{font-weight:700;font-size:.9rem}
-.contact-sub{font-size:.78rem;color:var(--muted);line-height:1.5}
-.contact-action{font-size:.8rem;color:var(--gold);font-weight:700;margin-top:auto}
-
-/* 토스트 */
-#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 20px;font-size:.88rem;opacity:0;transition:.3s;z-index:999;pointer-events:none}
-#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-
-  .btn-mic{flex:none;width:44px;height:44px;border-radius:50%;cursor:pointer;
-    background:rgba(201,162,39,.12);border:1px solid rgba(201,162,39,.32);
-    color:#F5C76E;display:flex;align-items:center;justify-content:center;
-    transition:background .2s,border-color .2s;}
-  .btn-mic svg{width:19px;height:19px;}
-  .btn-mic:hover{background:rgba(201,162,39,.22);border-color:#F5C76E;}
-  .btn-mic.on{background:#C9A227;color:#0d1117;border-color:#C9A227;
-    animation:micPulse 1.3s ease-in-out infinite;}
-  @keyframes micPulse{0%,100%{box-shadow:0 0 0 0 rgba(201,162,39,.5);}
-                      50%{box-shadow:0 0 0 9px rgba(201,162,39,0);}}
-  .btn-mic.hide{display:none;}
-
-  /* 손가락 크기 · 초점 (2026-11-03) */
-  button,input,select,textarea{font-family:inherit;}
-  input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select{min-height:44px;}
-  textarea{min-height:88px;}
-  input[type=checkbox],input[type=radio]{width:20px;height:20px;}
-  label:has(> input[type=checkbox]),label:has(> input[type=radio]){min-height:44px;}
-  .logo,.nav-logo,.nav-back,.back,.lang-btn,.lang,header nav a,footer a{display:inline-flex;align-items:center;min-height:44px;}
-  .lang-btn,.lang{min-width:44px;justify-content:center;}
-  :focus-visible{outline:3px solid #F0C040;outline-offset:2px;}
+/* 도움말 — 먼저 묻고, 안 되면 바로 사람에게. 두 길을 첫 화면에 나란히 둔다 */
+.jg .hp{padding-top:28px}
+.jg .hp .lead{max-width:640px}
+.jg .hp-g{margin-top:28px}
+.jg .cb-h{font-size:16px;color:var(--sub)}
+.jg .chat{border:2px solid var(--ink);border-radius:12px;padding:18px 16px 16px}
+.jg .cms{display:flex;flex-direction:column;gap:12px;max-height:460px;overflow-y:auto;overscroll-behavior:contain;margin-top:14px}
+.jg .msg{max-width:88%;padding:12px 16px;background:var(--mist);align-self:flex-start;white-space:pre-line;overflow-wrap:anywhere;flex:none}
+.jg .msg.user{background:var(--sky);align-self:flex-end;font-weight:600}
+.jg .msg.typing{color:var(--sub)}
+.jg .msg a{color:var(--primary);font-weight:700;text-decoration:underline;text-underline-offset:4px;padding:12px 0}
+.jg .ask{display:flex;align-items:flex-end;gap:8px;margin-top:18px}
+.jg .ask-b{position:relative;flex:1;min-width:0}
+.jg .ask .inp{height:56px;min-height:56px;resize:none;display:block;line-height:24px;padding:14px 16px}
+.jg .ask-b:has(.mic:not(.hide)) .inp{padding-right:56px}
+.jg .ask .btn{flex:none;min-height:56px}
+.jg .btn:disabled{background:#E3EEF0;color:#4C6764;cursor:not-allowed}
+.jg .chat .chips{margin-top:12px}
+.jg .ctc{margin-top:28px}
+.jg .ctc ul{margin-top:6px}
+.jg .ctc li+li{border-top:1px solid var(--leaf)}
+.jg .ctc li a{display:block;padding:18px 0}
+.jg .ctc li:last-child a{padding-bottom:4px}
+.jg .ctc span{line-height:1.5}
+.jg .ctc .ct-t{font-size:21px;font-weight:800;letter-spacing:-.03em}
+.jg .ctc .ct-s{display:block;font-size:17px;overflow-wrap:anywhere}
+.jg .ctc .ct-g{display:block;margin-top:4px;font-weight:700;color:var(--primary);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.jg .fqs{margin-top:72px}
+.jg .fqs .inp{margin-top:16px}
+.jg .faq-list{margin-top:12px}
+.jg .faq-item{border-bottom:1px solid var(--line)}
+.jg .faq-item.hidden{display:none}
+.jg .faq-q{display:block;position:relative;width:100%;min-height:64px;padding:17px 44px 17px 0;border:0;background:transparent;font:inherit;font-size:19px;font-weight:700;line-height:1.45;letter-spacing:-.025em;color:inherit;text-align:left;cursor:pointer}
+.jg .faq-q:hover{color:var(--primary)}
+.jg .faq-q::after{content:"+";position:absolute;right:0;top:50%;margin-top:-14px;width:28px;text-align:center;font-size:28px;line-height:1;font-weight:500}
+.jg .faq-item.open .faq-q::after{content:"–"}
+.jg .faq-a{display:none;padding:0 0 24px;max-width:680px}
+.jg .faq-item.open .faq-a{display:block}
+.jg .faq-a p+p,.jg .faq-a ol+p{margin-top:10px}
+.jg .faq-a ol{margin:0;padding-left:24px}
+.jg .faq-a li+li{margin-top:6px}
+.jg .faq-a a{display:inline-block;padding:9px 0;font-weight:700;color:var(--primary);text-decoration:underline;text-underline-offset:4px}
+.jg .faq-0{padding:24px 0}
+.jg #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);max-width:calc(100vw - 40px);padding:14px 20px;border-radius:12px;background:var(--ink);color:#FFFFFF;font-weight:600;font-size:17px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60}
+.jg #toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:359px){.jg .ask{flex-wrap:wrap}.jg .ask-b{flex:1 0 100%}.jg .ask .btn{flex:1}}
+@media (min-width:600px) and (max-width:899px){
+.jg .ctc ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.jg .ctc li+li{border:0}
+}
+@media (min-width:900px){
+.jg .hp{padding-top:44px}
+.jg .hp-g{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);column-gap:48px;align-items:start;margin-top:36px}
+.jg .chat{padding:28px 32px 28px}
+.jg .cms{min-height:150px}
+.jg .msg{max-width:76%}
+.jg .ctc{margin-top:0;padding:28px 32px}
+.jg .fqs{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);column-gap:64px;align-items:start;margin-top:112px}
+.jg .fqs-h{position:sticky;top:112px}
+.jg .faq-list{margin-top:0;border-top:2px solid var(--ink)}
+.jg .faq-q{font-size:21px;min-height:72px}
+}
+@media (prefers-reduced-motion:reduce){.jg #toast{transition:none}}
 </style>
 </head>
-<body>
+<body class="jg">
+<div id="toast" role="status"></div>
+<!-- hd: -->
+<a class="vh-f" href="#main"><span class="ko">본문으로 건너뛰기</span><span class="en">Skip to content</span></a>
+<header class="hd"><div class="in hd-in">
+<a class="brand" href="/"><svg class="mark" viewBox="0 0 30 30" width="30" height="30" aria-hidden="true" focusable="false"><path d="M15,0.5 L10,10 L15,15 Z" fill="#FFC53A"/><path d="M15,0.5 L20,10 L15,15 Z" fill="#FFB120"/><path d="M29.5,15 L20,10 L15,15 Z" fill="#FF8F6E"/><path d="M29.5,15 L20,20 L15,15 Z" fill="#FF714E"/><path d="M15,29.5 L20,20 L15,15 Z" fill="#5CC79A"/><path d="M15,29.5 L10,20 L15,15 Z" fill="#3DB47D"/><path d="M0.5,15 L10,20 L15,15 Z" fill="#4AA8DC"/><path d="M0.5,15 L10,10 L15,15 Z" fill="#2D8ECF"/><rect x="12.5" y="12.5" width="5" height="5" fill="#FFFFFF"/></svg><span>HebronGuide<sup class="tm-mark">™</sup></span></a>
+<div class="hd-r"><button class="tl-b" type="button" id="lang-btn" onclick="toggleLang()" aria-label="언어 바꾸기, Change language"><span id="lang-label" lang="en">English</span></button><div class="mn"><button class="mb" type="button" id="hgBurger" onclick="toggleMenu()" aria-expanded="false" aria-controls="hgDrawer"><span class="ko">메뉴</span><span class="en">Menu</span></button>
+<div class="mp" id="hgDrawer">
+<ul><li><a class="row" href="/people/"><span><span class="ko">환대의 얼굴들</span><span class="en">Faces of Hospitality</span></span></a></li></ul>
+<p class="mt"><span class="ko">처음 오신 분</span><span class="en">Just arriving</span></p><ul>
+<li><a class="row" href="/arrive.html"><span><span class="ko">막 도착했어요</span><span class="en">Just arrived</span></span></a></li>
+<li><a class="row" href="/hospitality-board.html"><span><span class="ko">게시판</span><span class="en">Board</span></span></a></li>
+<li><a class="row" href="/faq.html"><span><span class="ko">자주 묻는 질문</span><span class="en">FAQ</span></span></a></li>
+<li><a class="row" href="/about.html"><span><span class="ko">헤브론 이야기</span><span class="en">About Hebron</span></span></a></li>
+<li><a class="row" href="/career-ready.html"><span><span class="ko">환대의 커리어</span><span class="en">Career Ready</span></span></a></li>
+</ul><p class="mt"><span class="ko">함께하는 분</span><span class="en">Joining in</span></p><ul>
+<li><a class="row" href="/ad-request.html#list"><span><span class="ko">무료 등재 신청</span><span class="en">List for free</span></span><span class="sub"><span class="ko">교회와 업소</span><span class="en">churches and businesses</span></span></a></li>
+<li><a class="row" href="/volunteer.html"><span><span class="ko">환대의 자원봉사</span><span class="en">Volunteer</span></span></a></li>
+<li><a class="row" href="/donate.html"><span><span class="ko">환대의 후원</span><span class="en">Support</span></span></a></li>
+<li><a class="row" href="https://nanuriweb.com" target="_blank" rel="noopener"><span><span class="ko">홈페이지 제작 나누리웹</span><span class="en">Websites by NanuriWeb</span></span></a></li>
+</ul><p class="mt cm-x"><span class="ko">커뮤니티</span><span class="en">Community</span></p><ul class="cm-x">
+<li><a class="row" href="/community.html#posts"><span><span class="ko">이웃 글</span><span class="en">Neighbor posts</span></span></a></li>
+<li><a class="row" href="/community.html#jobs"><span><span class="ko">구인구직</span><span class="en">Jobs</span></span></a></li>
+</ul></div></div></div>
+<nav class="gn" aria-label="주요 메뉴, Main menu"><a class="tl" href="/#cities"><span class="ko">도시</span><span class="en">City</span></a><a class="tl" href="/arrive.html"><span class="ko">도착</span><span class="en">Arrived</span></a><a class="tl" href="/open.html"><span class="ko">돕기</span><span class="en">Lend a hand</span></a><a class="tl" href="/people/"><span class="ko">얼굴들</span><span class="en">People</span></a><a class="tl cm-x" href="/community.html"><span class="ko">커뮤니티</span><span class="en">Community</span></a></nav>
+</div></header>
+<div class="mv" id="hgMenuOverlay" onclick="closeMenu()"></div>
+<!-- /hd -->
+<main id="main" class="in hp">
+  <h1 class="h1 h1c"><span class="ko">무엇이든 물어보세요</span><span class="en">Ask Us Anything</span></h1>
+  <p class="lead"><span class="ko">24시간 도움말 센터. AI가 즉시 답변합니다. 해결 안 되면 직접 연결해 드립니다.</span><span class="en">AI answers instantly. We'll connect you directly if needed.</span></p>
 
-<div id="toast"></div>
-
-<!-- 헤더 -->
-<div class="header">
-  <a href="/" class="logo">HebronGuide</a>
-  <div class="header-right">
-    <a href="/register.html" style="color:var(--muted);text-decoration:none;font-size:.82rem;display:inline-flex;align-items:center;min-height:44px" class="ko">등록하기</a>
-    <a href="/register.html" style="color:var(--muted);text-decoration:none;font-size:.82rem" class="en">Register</a>
-    <button class="lang-btn" id="btn-ko" onclick="setLang('ko')">한국어</button>
-    <button class="lang-btn" id="btn-en" onclick="setLang('en')">English</button>
-  </div>
-</div>
-
-<!-- 히어로 -->
-<div class="hero">
-  <div class="hero-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4 5h16v11H9l-4 4V5z"/></svg> 24시간 도움말 센터</div>
-  <h1 class="ko">무엇이든 물어보세요</h1>
-  <h1 class="en">Ask Us Anything</h1>
-  <p class="ko">AI가 즉시 답변합니다 · 해결 안 되면 직접 연결해 드립니다</p>
-  <p class="en">AI answers instantly · We'll connect you directly if needed</p>
-</div>
-
-<div class="main">
-
-  <!-- ① AI 채팅 -->
-  <div style="margin-bottom:8px" class="section-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><rect x="5.5" y="8" width="13" height="10" rx="2"/><path d="M12 4v4"/><circle cx="12" cy="4" r="1"/><path d="M9.5 12.5v1.5"/><path d="M14.5 12.5v1.5"/></svg> <span class="ko">AI 즉시 답변</span><span class="en">AI Instant Answer</span></div>
-
-  <div class="chat-card">
-    <div class="chat-header">
-      <div class="chat-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M5 20c0-8 5-14 14-15-1 9-7 14-14 15z"/><path d="M9 16c2-3 5-5 8-6"/></svg></div>
-      <div>
-        <div class="chat-name">HebronGuide AI</div>
-        <div class="chat-status ko">지금 온라인 · 평균 응답 2초</div>
-        <div class="chat-status en">Online now · Avg response 2 sec</div>
+  <div class="hp-g">
+    <section class="chat" aria-labelledby="chat-h">
+      <h2 class="h3" id="chat-h"><span class="ko">AI 즉시 답변</span><span class="en">AI Instant Answer</span></h2>
+      <p class="cb-h">HebronGuide AI, <span class="ko">지금 온라인</span><span class="en">Online now</span></p>
+      <div class="cms" id="chat-messages" role="log" aria-live="polite" tabindex="0" aria-labelledby="chat-h">
+        <div class="msg bot ko">안녕하세요! HebronGuide AI입니다.<br>비자, 교회, 식당, 정착, 무엇이든 물어보세요.</div>
+        <div class="msg bot en">Hello! I'm the HebronGuide AI.<br>Visa, church, food, settling in, ask me anything.</div>
       </div>
-    </div>
+      <div class="ask">
+        <div class="ask-b">
+          <label class="vh" for="chat-input"><span class="ko">질문</span><span class="en">Your question</span></label>
+          <textarea class="inp" id="chat-input" rows="1" placeholder="질문을 입력하세요" data-ph-ko="질문을 입력하세요" data-ph-en="Type your question" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+          <button class="mic hide" id="btn-mic" type="button" aria-label="말로 물어보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        </div>
+        <button class="btn go" id="btn-send" type="button" onclick="sendMessage()"><span class="ko">전송</span><span class="en">Send</span></button>
+      </div>
+      <div class="chips"><button type="button" class="chip tab ko" onclick="quickAsk('비자 신청 방법')">비자 신청</button><button type="button" class="chip tab ko" onclick="quickAsk('한인 교회 찾기')">교회 찾기</button><button type="button" class="chip tab ko" onclick="quickAsk('건강보험 가입 방법')">건강보험</button><button type="button" class="chip tab ko" onclick="quickAsk('운전면허 취득')">운전면허</button><button type="button" class="chip tab ko" onclick="quickAsk('은행 계좌 개설')">은행 개설</button><button type="button" class="chip tab en" onclick="quickAsk('how to apply for visa')">Visa</button><button type="button" class="chip tab en" onclick="quickAsk('find korean church')">Church</button><button type="button" class="chip tab en" onclick="quickAsk('health insurance')">Insurance</button></div>
+    </section>
 
-    <div class="chat-messages" id="chat-messages">
-      <div class="msg bot ko">안녕하세요! <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 3v7"/><path d="M9 6l3 4 3-4"/><path d="M7 21c0-4 2-7 5-7s5 3 5 7z"/></svg> HebronGuide AI입니다.<br>비자, 교회, 식당, 정착 — 무엇이든 물어보세요.</div>
-      <div class="msg bot en">Hello! <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 3v7"/><path d="M9 6l3 4 3-4"/><path d="M7 21c0-4 2-7 5-7s5 3 5 7z"/></svg> I'm the HebronGuide AI.<br>Visa, church, food, settling in — ask me anything.</div>
-    </div>
-
-    <!-- 빠른 질문 -->
-    <div class="quick-tags">
-      <div class="quick-tag ko" onclick="quickAsk('비자 신청 방법')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9.5 5V4a2.5 2.5 0 0 1 5 0v1"/><path d="M9 4.5h6"/></svg> 비자 신청</div>
-      <div class="quick-tag ko" onclick="quickAsk('한인 교회 찾기')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 2v5"/><path d="M9.5 4.5h5"/><path d="M6 22V11l6-4 6 4v11"/><path d="M10 22v-5h4v5"/></svg> 교회 찾기</div>
-      <div class="quick-tag ko" onclick="quickAsk('건강보험 가입 방법')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v8"/><path d="M8 12h8"/></svg> 건강보험</div>
-      <div class="quick-tag ko" onclick="quickAsk('운전면허 취득')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4 13l1.5-5h13L20 13"/><path d="M3 13h18v4H3z"/><circle cx="7" cy="17" r="1.3"/><circle cx="17" cy="17" r="1.3"/></svg> 운전면허</div>
-      <div class="quick-tag ko" onclick="quickAsk('은행 계좌 개설')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M5 21V6l7-3 7 3v15"/><path d="M9 9h.01M12 9h.01M15 9h.01M9 13h.01M12 13h.01M15 13h.01"/><path d="M10 21v-4h4v4"/></svg> 은행 개설</div>
-      <div class="quick-tag en" onclick="quickAsk('how to apply for visa')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9.5 5V4a2.5 2.5 0 0 1 5 0v1"/><path d="M9 4.5h6"/></svg> Visa</div>
-      <div class="quick-tag en" onclick="quickAsk('find korean church')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 2v5"/><path d="M9.5 4.5h5"/><path d="M6 22V11l6-4 6 4v11"/><path d="M10 22v-5h4v5"/></svg> Church</div>
-      <div class="quick-tag en" onclick="quickAsk('health insurance')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v8"/><path d="M8 12h8"/></svg> Insurance</div>
-    </div>
-
-    <div class="chat-input-row">
-      <textarea class="chat-input" id="chat-input" placeholder="질문을 입력하세요... / Type your question..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
-      <button class="btn-mic hide" id="btn-mic" type="button" aria-label="말로 물어보기">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
-      </button>
-      <button class="btn-send" id="btn-send" onclick="sendMessage()">
-        <span class="ko">전송</span><span class="en">Send</span>
-      </button>
-    </div>
+    <section class="cloth-n c-mint ctc" aria-labelledby="ctc-h">
+      <h2 class="h3" id="ctc-h"><span class="ko">직접 연락하기</span><span class="en">Contact Us Directly</span></h2>
+      <ul>
+        <li><a href="https://pf.kakao.com/_dxdxlbX" target="_blank" rel="noopener"><span class="ct-t"><span class="ko">카카오 채널</span><span class="en">KakaoTalk Channel</span></span><span class="ct-s"><span class="ko">가장 빠른 소통 창구.<br>채널 구독 후 소식·문의</span><span class="en">Fastest communication.<br>Subscribe for updates &amp; support</span></span><span class="ct-g"><span class="ko">채널 구독하기</span><span class="en">Subscribe</span></span></a></li>
+        <li><a href="mailto:Hebronplatform@gmail.com?subject=HebronGuide 문의"><span class="ct-t">Email</span><span class="ct-s">Hebronplatform@gmail.com<br><span class="ko">48시간 안에 답장</span><span class="en">Reply within 48 hours</span></span><span class="ct-g"><span class="ko">이메일 보내기</span><span class="en">Send email</span></span></a></li>
+        <li><a href="/register.html"><span class="ct-t"><span class="ko">등록·신청</span><span class="en">Register / Apply</span></span><span class="ct-s"><span class="ko">교회, 사업체, 이야기, 협력 목사 등록</span><span class="en">Church, business, story, partner pastor registration</span></span><span class="ct-g"><span class="ko">등록하기</span><span class="en">Register</span></span></a></li>
+      </ul>
+    </section>
   </div>
 
-  <!-- ② FAQ -->
-  <div class="section-title" style="margin-top:28px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 .8-1 1.7"/><path d="M12 17h.01"/></svg> <span class="ko">자주 묻는 질문</span><span class="en">FAQ</span></div>
-
-  <input class="faq-search ko" placeholder=" 질문 검색..." oninput="filterFAQ(this.value)">
-  <input class="faq-search en" placeholder=" Search questions..." oninput="filterFAQ(this.value)" style="display:none">
-
-  <div class="faq-list" id="faq-list">
-
-    <!-- 정착 -->
+  <section class="fqs" aria-labelledby="fqs-h">
+    <div class="fqs-h">
+      <h2 class="h2" id="fqs-h"><span class="ko">자주 묻는 질문</span><span class="en">FAQ</span></h2>
+      <label class="vh" for="faq-search"><span class="ko">질문 검색</span><span class="en">Search questions</span></label>
+      <input class="inp faq-search" id="faq-search" type="search" placeholder="질문 검색" data-ph-ko="질문 검색" data-ph-en="Search questions" oninput="filterFAQ(this.value)">
+    </div>
+    <div>
+    <div class="faq-list" id="faq-list">
     <div class="faq-item" data-tags="비자 visa 체류 신분">
-      <div class="faq-q" onclick="toggleFAQ(this)">
-        <span class="ko">미국 비자 종류별 체류 신분 차이가 뭔가요?</span>
-        <span class="en">What are the different US visa categories?</span>
-        <span class="arrow">▼</span>
-      </div>
-      <div class="faq-a">
-        <span class="ko">F-1(유학), J-1(교환), H-1B(취업), L-1(주재원), O-1(특기자), EB(영주권) 등이 있습니다. 각 비자마다 취업 가능 여부, 체류 기간, 갱신 조건이 다릅니다. USCIS.gov에서 공식 확인하시고, 이민 변호사 상담을 권장합니다.</span>
-        <span class="en">Common categories: F-1 (student), J-1 (exchange), H-1B (work), L-1 (intracompany), O-1 (extraordinary ability), EB (green card). Each differs in work authorization, stay period, and renewal conditions. Check USCIS.gov for official info.</span>
-      </div>
+      <h3><button type="button" class="faq-q" id="fq1" aria-expanded="false" aria-controls="fa1" onclick="toggleFAQ(this)"><span class="ko">미국 비자 종류별 체류 신분 차이가 뭔가요?</span><span class="en">What are the different US visa categories?</span></button></h3>
+      <div class="faq-a" id="fa1" role="region" aria-labelledby="fq1"><div class="ko"><p>F-1(유학), J-1(교환), H-1B(취업), L-1(주재원), O-1(특기자), EB(영주권) 등이 있습니다. 각 비자마다 취업 가능 여부, 체류 기간, 갱신 조건이 다릅니다. USCIS.gov에서 공식 확인하시고, 이민 변호사 상담을 권장합니다.</p></div><div class="en"><p>Common categories: F-1 (student), J-1 (exchange), H-1B (work), L-1 (intracompany), O-1 (extraordinary ability), EB (green card). Each differs in work authorization, stay period, and renewal conditions. Check USCIS.gov for official info.</p></div></div>
     </div>
-
     <div class="faq-item" data-tags="건강보험 health insurance 의료">
-      <div class="faq-q" onclick="toggleFAQ(this)">
-        <span class="ko"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v8"/><path d="M8 12h8"/></svg> 미국 건강보험 어떻게 가입하나요?</span>
-        <span class="en"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v8"/><path d="M8 12h8"/></svg> How do I get health insurance in the US?</span>
-        <span class="arrow">▼</span>
-      </div>
-      <div class="faq-a">
-        <span class="ko">① 직장 제공 보험 — 고용주가 제공하면 입사 시 가입<br>② ACA 마켓플레이스 — healthcare.gov (Open Enrollment: 11월~1월)<br>③ Medicaid — 저소득층 무료 (주마다 다름)<br>④ 학교 보험 — 유학생은 학교 제공 보험 의무 가입<br>도착 직후 최우선으로 처리하세요!</span>
-        <span class="en">① Employer insurance — enroll at job start<br>② ACA Marketplace — healthcare.gov (Open Enrollment: Nov-Jan)<br>③ Medicaid — free for low-income (varies by state)<br>④ Student insurance — international students usually required<br>Make this your top priority upon arrival!</span>
-      </div>
+      <h3><button type="button" class="faq-q" id="fq2" aria-expanded="false" aria-controls="fa2" onclick="toggleFAQ(this)"><span class="ko">미국 건강보험 어떻게 가입하나요?</span><span class="en">How do I get health insurance in the US?</span></button></h3>
+      <div class="faq-a" id="fa2" role="region" aria-labelledby="fq2"><div class="ko"><ol><li><b>직장 제공 보험</b> 고용주가 제공하면 입사 시 가입</li><li><b>ACA 마켓플레이스</b> healthcare.gov (Open Enrollment: 11월~1월)</li><li><b>Medicaid</b> 저소득층 무료 (주마다 다름)</li><li><b>학교 보험</b> 유학생은 학교 제공 보험 의무 가입</li></ol><p>도착 직후 최우선으로 처리하세요!</p></div><div class="en"><ol><li><b>Employer insurance</b> enroll at job start</li><li><b>ACA Marketplace</b> healthcare.gov (Open Enrollment: Nov-Jan)</li><li><b>Medicaid</b> free for low-income (varies by state)</li><li><b>Student insurance</b> international students usually required</li></ol><p>Make this your top priority upon arrival!</p></div></div>
     </div>
-
     <div class="faq-item" data-tags="은행 bank 계좌 account 개설">
-      <div class="faq-q" onclick="toggleFAQ(this)">
-        <span class="ko"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M5 21V6l7-3 7 3v15"/><path d="M9 9h.01M12 9h.01M15 9h.01M9 13h.01M12 13h.01M15 13h.01"/><path d="M10 21v-4h4v4"/></svg> 미국 은행 계좌 개설 시 필요한 서류는?</span>
-        <span class="en"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M5 21V6l7-3 7 3v15"/><path d="M9 9h.01M12 9h.01M15 9h.01M9 13h.01M12 13h.01M15 13h.01"/><path d="M10 21v-4h4v4"/></svg> What documents do I need to open a US bank account?</span>
-        <span class="arrow">▼</span>
-      </div>
-      <div class="faq-a">
-        <span class="ko">필수: 여권 + 비자 + SSN(또는 ITIN) + 미국 주소<br>SSN 없어도 가능한 은행: Chase, Bank of America, Wells Fargo (여권+비자+주소만으로 가능한 경우 있음)<br>한인 직원 있는 지점 방문을 추천합니다.</span>
-        <span class="en">Required: Passport + Visa + SSN (or ITIN) + US address<br>Some banks (Chase, BofA, Wells Fargo) may open accounts with just passport+visa+address.<br>Recommend visiting a branch with Korean-speaking staff.</span>
-      </div>
+      <h3><button type="button" class="faq-q" id="fq3" aria-expanded="false" aria-controls="fa3" onclick="toggleFAQ(this)"><span class="ko">미국 은행 계좌 개설 시 필요한 서류는?</span><span class="en">What documents do I need to open a US bank account?</span></button></h3>
+      <div class="faq-a" id="fa3" role="region" aria-labelledby="fq3"><div class="ko"><p>필수: 여권 + 비자 + SSN(또는 ITIN) + 미국 주소</p><p>SSN 없어도 가능한 은행: Chase, Bank of America, Wells Fargo (여권+비자+주소만으로 가능한 경우 있음)</p><p>한인 직원 있는 지점 방문을 추천합니다.</p></div><div class="en"><p>Required: Passport + Visa + SSN (or ITIN) + US address</p><p>Some banks (Chase, BofA, Wells Fargo) may open accounts with just passport+visa+address.</p><p>Recommend visiting a branch with Korean-speaking staff.</p></div></div>
     </div>
-
     <div class="faq-item" data-tags="운전면허 driver license 취득">
-      <div class="faq-q" onclick="toggleFAQ(this)">
-        <span class="ko"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4 13l1.5-5h13L20 13"/><path d="M3 13h18v4H3z"/><circle cx="7" cy="17" r="1.3"/><circle cx="17" cy="17" r="1.3"/></svg> 한국 면허증으로 미국에서 운전할 수 있나요?</span>
-        <span class="en"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4 13l1.5-5h13L20 13"/><path d="M3 13h18v4H3z"/><circle cx="7" cy="17" r="1.3"/><circle cx="17" cy="17" r="1.3"/></svg> Can I drive in the US with my Korean license?</span>
-        <span class="arrow">▼</span>
-      </div>
-      <div class="faq-a">
-        <span class="ko">입국 후 일정 기간(주마다 다름, 보통 30~90일) 한국 면허+국제면허(IDP)로 운전 가능합니다. 이후 해당 주 DMV에서 필기+실기 시험을 통해 현지 면허 취득 필요. 국제면허(IDP)는 한국 출발 전 발급받으세요.</span>
-        <span class="en">You can drive with a Korean license + International Driving Permit (IDP) for a limited period (usually 30-90 days, varies by state). After that, visit your local DMV for written + driving tests. Get your IDP before leaving Korea.</span>
-      </div>
+      <h3><button type="button" class="faq-q" id="fq4" aria-expanded="false" aria-controls="fa4" onclick="toggleFAQ(this)"><span class="ko">한국 면허증으로 미국에서 운전할 수 있나요?</span><span class="en">Can I drive in the US with my Korean license?</span></button></h3>
+      <div class="faq-a" id="fa4" role="region" aria-labelledby="fq4"><div class="ko"><p>입국 후 일정 기간(주마다 다름, 보통 30~90일) 한국 면허+국제면허(IDP)로 운전 가능합니다. 이후 해당 주 DMV에서 필기+실기 시험을 통해 현지 면허 취득 필요. 국제면허(IDP)는 한국 출발 전 발급받으세요.</p></div><div class="en"><p>You can drive with a Korean license + International Driving Permit (IDP) for a limited period (usually 30-90 days, varies by state). After that, visit your local DMV for written + driving tests. Get your IDP before leaving Korea.</p></div></div>
     </div>
-
-    <!-- 교회 -->
     <div class="faq-item" data-tags="교회 church 찾기 등록">
-      <div class="faq-q" onclick="toggleFAQ(this)">
-        <span class="ko"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 2v5"/><path d="M9.5 4.5h5"/><path d="M6 22V11l6-4 6 4v11"/><path d="M10 22v-5h4v5"/></svg> 내 도시의 한인 교회를 어떻게 찾나요?</span>
-        <span class="en"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 2v5"/><path d="M9.5 4.5h5"/><path d="M6 22V11l6-4 6 4v11"/><path d="M10 22v-5h4v5"/></svg> How do I find a Korean church in my city?</span>
-        <span class="arrow">▼</span>
-      </div>
-      <div class="faq-a">
-        <span class="ko">HebronGuide 해당 도시 페이지 → 교회 탭을 확인하세요. Tier1<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 3.5l2.6 5.3 5.9.8-4.3 4.1 1 5.8L12 16.8 6.8 19.5l1-5.8L3.5 9.6l5.9-.8z"/></svg> 교회는 새가족 환영 프로그램이 있습니다. 또는 <a href="/church-join.html" style="color:var(--mint)">교회 등록 신청</a>으로 교회를 추가할 수도 있습니다.</span>
-        <span class="en">Visit your city page on HebronGuide → Church tab. Tier1<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 3.5l2.6 5.3 5.9.8-4.3 4.1 1 5.8L12 16.8 6.8 19.5l1-5.8L3.5 9.6l5.9-.8z"/></svg> churches have newcomer welcome programs. You can also <a href="/church-join.html" style="color:var(--mint)">register a church</a> to add it to our directory.</span>
-      </div>
+      <h3><button type="button" class="faq-q" id="fq5" aria-expanded="false" aria-controls="fa5" onclick="toggleFAQ(this)"><span class="ko">내 도시의 한인 교회를 어떻게 찾나요?</span><span class="en">How do I find a Korean church in my city?</span></button></h3>
+      <div class="faq-a" id="fa5" role="region" aria-labelledby="fq5"><div class="ko"><p>HebronGuide 해당 도시 페이지의 교회 탭을 확인하세요. 협력교회는 새가족 환영 프로그램이 있습니다. 또는 <a href="/church-join.html">교회 등록 신청</a>으로 교회를 추가할 수도 있습니다.</p></div><div class="en"><p>Visit your city page on HebronGuide, then the Church tab. Partner churches have newcomer welcome programs. You can also <a href="/church-join.html">register a church</a> to add it to our directory.</p></div></div>
     </div>
-
-    <!-- HebronGuide 사용 -->
     <div class="faq-item" data-tags="HebronGuide 사용 등록 비용 무료">
-      <div class="faq-q" onclick="toggleFAQ(this)">
-        <span class="ko"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v10"/><path d="M14.5 9.5a2.5 2 0 0 0-5 0c0 2.5 5 1 5 4a2.5 2 0 0 1-5 0"/></svg> HebronGuide 이용 비용이 있나요?</span>
-        <span class="en"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v10"/><path d="M14.5 9.5a2.5 2 0 0 0-5 0c0 2.5 5 1 5 4a2.5 2 0 0 1-5 0"/></svg> Is HebronGuide free to use?</span>
-        <span class="arrow">▼</span>
-      </div>
-      <div class="faq-a">
-        <span class="ko">개인 이용자에게 완전 무료입니다. 교회·사업체 등재도 2026년 10월까지 무료입니다. HebronGuide는 이민자를 섬기는 플랫폼입니다 (막10:45).</span>
-        <span class="en">Completely free for individual users. Church and business listings are also free until October 2026. HebronGuide is a platform that serves immigrants (Mark 10:45).</span>
-      </div>
+      <h3><button type="button" class="faq-q" id="fq6" aria-expanded="false" aria-controls="fa6" onclick="toggleFAQ(this)"><span class="ko">HebronGuide 이용 비용이 있나요?</span><span class="en">Is HebronGuide free to use?</span></button></h3>
+      <div class="faq-a" id="fa6" role="region" aria-labelledby="fq6"><div class="ko"><p>개인 이용자에게 완전 무료입니다. 교회·사업체 등재는 무료입니다. HebronGuide는 이민자를 섬기는 플랫폼입니다 (막10:45).</p></div><div class="en"><p>Completely free for individual users. Church and business listings are free. HebronGuide is a platform that serves immigrants (Mark 10:45).</p></div></div>
     </div>
-
     <div class="faq-item" data-tags="교회 사업체 등록 how register">
-      <div class="faq-q" onclick="toggleFAQ(this)">
-        <span class="ko"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M6 3.5h8l4 4V20.5H6z"/><path d="M14 3.5v4h4"/><path d="M9 12h6"/><path d="M9 15.5h4"/></svg> 교회·사업체를 HebronGuide에 등록하려면?</span>
-        <span class="en"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M6 3.5h8l4 4V20.5H6z"/><path d="M14 3.5v4h4"/><path d="M9 12h6"/><path d="M9 15.5h4"/></svg> How do I register my church or business?</span>
-        <span class="arrow">▼</span>
-      </div>
-      <div class="faq-a">
-        <span class="ko"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 2v5"/><path d="M9.5 4.5h5"/><path d="M6 22V11l6-4 6 4v11"/><path d="M10 22v-5h4v5"/></svg> 교회: <a href="/church-join.html" style="color:var(--mint)">church-join.html</a> (30초 완료)<br><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4 9.5 5 4.5h14l1 5"/><path d="M4 9.5a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M5.5 12v8h13v-8"/></svg> 사업체: <a href="/biz-join.html" style="color:var(--mint)">biz-join.html</a> (30초 완료)<br>검토 후 24-48시간 내 게시됩니다.</span>
-        <span class="en"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 2v5"/><path d="M9.5 4.5h5"/><path d="M6 22V11l6-4 6 4v11"/><path d="M10 22v-5h4v5"/></svg> Church: <a href="/church-join.html" style="color:var(--mint)">church-join.html</a> (30 sec)<br><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M4 9.5 5 4.5h14l1 5"/><path d="M4 9.5a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M5.5 12v8h13v-8"/></svg> Business: <a href="/biz-join.html" style="color:var(--mint)">biz-join.html</a> (30 sec)<br>Posted within 24-48 hours after review.</span>
-      </div>
+      <h3><button type="button" class="faq-q" id="fq7" aria-expanded="false" aria-controls="fa7" onclick="toggleFAQ(this)"><span class="ko">교회·사업체를 HebronGuide에 등록하려면?</span><span class="en">How do I register my church or business?</span></button></h3>
+      <div class="faq-a" id="fa7" role="region" aria-labelledby="fq7"><div class="ko"><p>교회: <a href="/church-join.html">church-join.html</a> (30초 완료)</p><p>사업체: <a href="/biz-join.html">biz-join.html</a> (30초 완료)</p><p>검토 후 24-48시간 내 게시됩니다.</p></div><div class="en"><p>Church: <a href="/church-join.html">church-join.html</a> (30 sec)</p><p>Business: <a href="/biz-join.html">biz-join.html</a> (30 sec)</p><p>Posted within 24-48 hours after review.</p></div></div>
     </div>
-
     <div class="faq-item" data-tags="이야기 story 제출 submit">
-      <div class="faq-q" onclick="toggleFAQ(this)">
-        <span class="ko"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M5 4.5A2 2 0 0 1 7 3h11v15H7a2 2 0 0 0-2 2z"/><path d="M5 18.5A2 2 0 0 1 7 21h11"/></svg> 이야기를 제출하면 어떻게 되나요?</span>
-        <span class="en"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M5 4.5A2 2 0 0 1 7 3h11v15H7a2 2 0 0 0-2 2z"/><path d="M5 18.5A2 2 0 0 1 7 21h11"/></svg> What happens when I submit a story?</span>
-        <span class="arrow">▼</span>
-      </div>
-      <div class="faq-a">
-        <span class="ko">HebronGuide 팀이 K-드라마 5막(도착→아픔→만남→변화→희망)으로 재구성합니다. 이름·장소는 가명 처리 또는 익명으로 바꿉니다. 완성본 확인 후 출판 동의를 받습니다. <a href="/story-submit.html" style="color:var(--mint)">이야기 제출하기 →</a></span>
-        <span class="en">Our team dramatizes your story into a K-drama 5-act structure. Names and locations are changed to pseudonyms or anonymized. You review the final version before publication. <a href="/story-submit.html" style="color:var(--mint)">Submit a story →</a></span>
-      </div>
+      <h3><button type="button" class="faq-q" id="fq8" aria-expanded="false" aria-controls="fa8" onclick="toggleFAQ(this)"><span class="ko">이야기를 제출하면 어떻게 되나요?</span><span class="en">What happens when I submit a story?</span></button></h3>
+      <div class="faq-a" id="fa8" role="region" aria-labelledby="fq8"><div class="ko"><p>HebronGuide 팀이 K-드라마 5막(도착, 아픔, 만남, 변화, 희망)으로 재구성합니다. 이름·장소는 가명 처리 또는 익명으로 바꿉니다. 완성본 확인 후 출판 동의를 받습니다.</p><p><a href="/story-submit.html">이야기 제출하기</a></p></div><div class="en"><p>Our team dramatizes your story into a K-drama 5-act structure. Names and locations are changed to pseudonyms or anonymized. You review the final version before publication.</p><p><a href="/story-submit.html">Submit a story</a></p></div></div>
     </div>
-
-  </div>
-
-  <!-- ③ 직접 연락 -->
-  <div class="section-title" style="margin-top:28px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M5 4h3.5l1.2 5-2 1.3a12 12 0 0 0 5 5l1.3-2 5 1.2V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg> <span class="ko">직접 연락하기</span><span class="en">Contact Us Directly</span></div>
-
-  <div class="contact-grid">
-    <a href="https://pf.kakao.com/_dxdxlbX" target="_blank" class="contact-card">
-      <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><path d="M12 20s-6.5-4.2-8.5-8.2A4.3 4.3 0 0 1 12 6.6a4.3 4.3 0 0 1 8.5 5.2C18.5 15.8 12 20 12 20z"/></svg></div>
-      <div class="contact-title ko">카카오 채널</div>
-      <div class="contact-title en">KakaoTalk Channel</div>
-      <div class="contact-sub ko">가장 빠른 소통 창구.<br>채널 구독 후 소식·문의</div>
-      <div class="contact-sub en">Fastest communication.<br>Subscribe for updates & support</div>
-      <div class="contact-action ko">채널 구독하기 →</div>
-      <div class="contact-action en">Subscribe →</div>
-    </a>
-
-    <a href="mailto:Hebronplatform@gmail.com?subject=HebronGuide 문의" class="contact-card">
-      <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg></div>
-      <div class="contact-title">Email</div>
-      <div class="contact-sub ko">Hebronplatform@gmail.com<br>24-48시간 내 답변</div>
-      <div class="contact-sub en">Hebronplatform@gmail.com<br>Response within 24-48 hrs</div>
-      <div class="contact-action ko">이메일 보내기 →</div>
-      <div class="contact-action en">Send email →</div>
-    </a>
-
-    <a href="/register.html" class="contact-card">
-      <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.15em;flex:none"><rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9.5 5V4a2.5 2.5 0 0 1 5 0v1"/><path d="M9 4.5h6"/></svg></div>
-      <div class="contact-title ko">등록·신청</div>
-      <div class="contact-title en">Register / Apply</div>
-      <div class="contact-sub ko">교회·사업체·이야기·<br>협력 목사 등록</div>
-      <div class="contact-sub en">Church, business, story,<br>partner pastor registration</div>
-      <div class="contact-action ko">등록하기 →</div>
-      <div class="contact-action en">Register →</div>
-    </a>
-  </div>
-
-</div>
-
+    </div>
+    <p class="faq-0" id="faq-0" role="status" hidden><span class="ko">찾으시는 질문이 여기 없어요. 위에서 바로 물어보시면 돼요.</span><span class="en">No match here. You can ask it directly above.</span></p>
+    </div>
+  </section>
+</main>
+<!-- ft -->
+<footer class="ft"><div class="in">
+<div class="ft-b"><p class="ft-l"><span class="ko">어디에 도착하든, 첫 밤이 혼자가 아니도록.</span><span class="en">Wherever you land, so the first night isn’t spent alone.</span></p>
+<p class="ft-k"><a class="tl" href="mailto:Hebronplatform@gmail.com">Hebronplatform@gmail.com</a><a class="tl" href="/privacy.html"><span class="ko">개인정보</span><span class="en">Privacy</span></a><a class="tl" href="/terms.html"><span class="ko">이용약관</span><span class="en">Terms</span></a></p>
+<p class="sm">© 2026 HebronGuide™ Hebron Platform LLC, <span class="ko">무단 전재와 복제 금지</span><span class="en">All rights reserved</span></p></div>
+</div></footer>
+<!-- /ft -->
+<script src="/jogakbo.js"></script>
 <script>
-// ── 언어 ────────────────────────────────────────────────────
-function setLang(lang) {
-  document.documentElement.lang = lang
-  localStorage.setItem('hg_lang', lang)
-  document.getElementById('btn-ko').classList.toggle('active', lang==='ko')
-  document.getElementById('btn-en').classList.toggle('active', lang==='en')
-  // FAQ 검색창 토글
-  document.querySelectorAll('.faq-search').forEach((el,i) => {
-    el.style.display = (i===0 && lang==='ko') || (i===1 && lang==='en') ? '' : 'none'
-  })
-}
-const _lang = localStorage.getItem('hg_lang') || 'ko'
-setLang(_lang)
-
 // ── AI 채팅 ─────────────────────────────────────────────────
 const chatBox = document.getElementById('chat-messages')
 const citySlug = (location.pathname.match(/^\/([a-z]+)\//) || [])[1] || 'seattle'
+const T = (ko, en) => document.documentElement.lang === 'en' ? en : ko
 
+// 글자는 글자로만 넣는다(태그로 읽지 않는다). 답에 든 /arrive.html 만 눌러 갈 수 있게 잇는다
 function addMsg(text, type) {
   const div = document.createElement('div')
   div.className = `msg ${type}`
-  div.innerHTML = text
+  String(text).split(/(\/arrive\.html)/).forEach(t => {
+    if (t === '/arrive.html' && type === 'bot') {
+      const a = document.createElement('a'); a.href = t; a.textContent = t; div.appendChild(a)
+    } else if (t) div.appendChild(document.createTextNode(t))
+  })
   chatBox.appendChild(div)
   chatBox.scrollTop = chatBox.scrollHeight
   return div
@@ -351,14 +232,14 @@ async function sendMessage() {
   const input = document.getElementById('chat-input')
   const btn = document.getElementById('btn-send')
   const q = input.value.trim()
-  if (!q) return
+  if (!q || btn.disabled) return
 
   addMsg(q, 'user')
   input.value = ''
-  input.style.height = '44px'
+  input.style.height = '56px'
   btn.disabled = true
 
-  const typing = addMsg('<span class="ko">생각 중...</span><span class="en">Thinking...</span>', 'bot typing')
+  const typing = addMsg(T('생각 중...', 'Thinking...'), 'bot typing')
 
   try {
     const lang = document.documentElement.lang || 'ko'
@@ -370,10 +251,10 @@ async function sendMessage() {
     })
     const data = await res.json()
     typing.remove()
-    addMsg(data.reply || '잠시 후 다시 시도해 주세요.', 'bot')
+    addMsg(data.reply || T('잠시 후 다시 시도해 주세요.', 'Please try again shortly.'), 'bot')
   } catch {
     typing.remove()
-    addMsg('<span class="ko">잠시 후 다시 시도해 주세요. 또는 아래 이메일로 문의해 주세요.</span><span class="en">Please try again shortly or contact us via email below.</span>', 'bot')
+    addMsg(T('잠시 후 다시 시도해 주세요. 또는 이메일로 문의해 주세요.\nHebronplatform@gmail.com', 'Please try again shortly or contact us via email.\nHebronplatform@gmail.com'), 'bot')
   }
   btn.disabled = false
   input.focus()
@@ -385,29 +266,34 @@ function quickAsk(q) {
 }
 
 function handleKey(e) {
-  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage() }
+  // 한글을 조합하는 중의 엔터는 글자를 끝내는 것이지 보내는 것이 아니다
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendMessage() }
 }
 
 function autoResize(el) {
-  el.style.height = '44px'
-  el.style.height = Math.min(el.scrollHeight, 120) + 'px'
+  el.style.height = '56px'
+  el.style.height = Math.max(56, Math.min(el.scrollHeight + 4, 128)) + 'px'
 }
 
 // ── FAQ ─────────────────────────────────────────────────────
 function toggleFAQ(el) {
   const item = el.closest('.faq-item')
   const isOpen = item.classList.contains('open')
-  document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'))
-  if (!isOpen) item.classList.add('open')
+  document.querySelectorAll('.faq-item').forEach(i => { i.classList.remove('open'); i.querySelector('.faq-q').setAttribute('aria-expanded', 'false') })
+  if (!isOpen) { item.classList.add('open'); el.setAttribute('aria-expanded', 'true') }
 }
 
 function filterFAQ(q) {
-  const kw = q.toLowerCase()
+  const kw = q.trim().toLowerCase()
+  let n = 0
   document.querySelectorAll('.faq-item').forEach(item => {
     const tags = (item.dataset.tags || '').toLowerCase()
     const text = item.textContent.toLowerCase()
-    item.classList.toggle('hidden', kw && !tags.includes(kw) && !text.includes(kw))
+    const off = !!kw && !tags.includes(kw) && !text.includes(kw)
+    item.classList.toggle('hidden', off)
+    if (!off) n++
   })
+  document.getElementById('faq-0').hidden = n > 0
 }
 
 // ── 토스트 ───────────────────────────────────────────────────
@@ -423,6 +309,8 @@ function toast(msg) {
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var mic = document.getElementById('btn-mic');
   var box = document.getElementById('chat-input');
+  function name(){ if (mic) mic.setAttribute('aria-label', T('말로 물어보기', 'Ask by voice')); }
+  name(); document.addEventListener('hg-lang', name);
   if (!SR || !mic || !box) return;
   mic.classList.remove('hide');
   var rec = new SR(), listening = false;

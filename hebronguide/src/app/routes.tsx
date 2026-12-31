@@ -11,7 +11,7 @@ function MainApp() {
         <div
           style={{
             minHeight: "100vh",
-            background: "#f0f0ee",
+            background: "var(--color-background)",
             display: "flex",
             justifyContent: "center",
           }}

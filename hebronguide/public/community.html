@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<script>
+/* 언어 결정은 첫 화면과 같다: 고른 것 > 브라우저 언어 > 영어. 검색 로봇은 늘 한국어 */
+(function(){
+  var bot=/bot|crawl|spider|slurp|yeti|daum|bingpreview|facebookexternalhit|embedly|headless|lighthouse/i.test(navigator.userAgent||'')||navigator.webdriver===true;
+  if(bot){ document.documentElement.lang='ko'; return; }
+  var lang=null;
+  try{ var s=localStorage.getItem('hg_lang'); if(s==='ko'||s==='en') lang=s; }catch(e){}
+  if(!lang){
+    var p=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];
+    lang='en';
+    for(var i=0;i<p.length;i++){ if(String(p[i]||'').toLowerCase().indexOf('ko')===0){ lang='ko'; break; } }
+  }
+  document.documentElement.lang=lang;
+})();
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>헤브론 커뮤니티 — HebronGuide</title>
+<meta name="description" content="막 도착한 사람과 먼저 온 이웃이 함께 쓰는 한인 생활 커뮤니티. 이웃 글, 구인구직, 첫 달 안내."/>
+<!-- 예시 글이 들어 있는 동안은 검색에 나오지 않게 둔다. 진짜 글이 올라오면 이 줄을 지우고 sitemap.xml 에 더한다. -->
+<meta name="robots" content="noindex"/>
+<meta name="theme-color" content="#FFFFFF"/>
+<link rel="icon" type="image/png" href="/icon-192.png"/>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"/>
+<link rel="stylesheet" href="/jogakbo.css"/>
+<style>
+/* 이 페이지에만 있는 것. 색은 jogakbo.css 의 이름으로만 쓴다 */
+.jg h1[tabindex]:focus{outline:0}
+.jg .cv-n{color:var(--sub)}
+.jg .cp{padding-top:20px}
+.jg .cp.cg{margin-top:0}
+.jg .cm-soon .btn{margin-top:24px}
+.jg .cm-soon .ml{margin-top:12px}
+.jg .bar h1{margin-right:12px}
+html[lang="ko"] .jg .bar h1{white-space:nowrap}
+.jg .ml{display:inline-block;padding:10px 0;min-height:44px;line-height:24px;font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px;text-decoration-color:var(--edge)}
+.jg .ml,.jg .tbi,.jg .cnt-n,.jg .jb-p>*,.jg .po-m>span{white-space:nowrap}
+.jg .jb-p{flex-wrap:wrap;gap:0 12px}
+.jg .wv{color:var(--ink);font-weight:600}
+.jg .ml:hover{color:var(--primary)}
+.jg .wt .ml{margin:8px 0 14px}
+.jg .bar{margin-bottom:0}
+.jg .cp .nt{margin-bottom:20px}
+/* 켜고 끄는 조건: 갈래(둥근 탭)와 달라 보이게 네모 표시를 단다 */
+.jg .fx{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 0;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:600;line-height:24px;text-align:left;cursor:pointer}
+.jg .fx i{flex:none;width:26px;height:26px;border:2px solid var(--sub);border-radius:6px;background:var(--paper)}
+.jg .fx[aria-pressed="true"] i{background:var(--ink);border-color:var(--ink)}
+.jg .fx[aria-pressed="true"] i::after{content:"";display:block;width:7px;height:13px;margin:2px auto 0;border:solid var(--paper);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.jg .fr2{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:12px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.jg .cnt-n{flex:none;color:var(--sub);font-weight:600}
+.jg .sel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.jg .sel label{display:block;font-weight:700;margin-bottom:6px}
+.jg select.inp{padding-left:14px;padding-right:12px;text-overflow:ellipsis}
+.jg .emp{padding:40px 0 8px}
+.jg .emp p+p{margin-top:6px}
+.jg .emp .btn{margin-top:18px}
+.jg .cg-s>*+*{margin-top:56px}
+.jg .mt1 .go{background:var(--primary)}
+.jg .mt1 .go:hover{background:var(--primary-press)}
+.jg .hl .row .sub{text-align:right}
+/* 마중: 한 가지를 마칠 때마다 조각 하나가 이어진다 */
+.jg .pcs{display:grid;grid-template-columns:repeat(10,1fr);margin-top:24px}
+.jg .pcs span{height:36px;background:var(--mist);border-right:4px solid var(--line);border-bottom:4px solid var(--line)}
+.jg .pcs .q0{background:var(--coral);border-color:var(--coral-e)}
+.jg .pcs .q1{background:var(--blue);border-color:var(--blue-e)}
+.jg .pcs .q2{background:var(--gold);border-color:var(--gold-e)}
+.jg .pcs .q3{background:var(--leaf);border-color:var(--leaf-e)}
+.jg .wn{margin-top:10px;font-weight:700}
+.jg .wg{display:grid;gap:40px;margin-top:40px}
+.jg .wg .ls{margin-top:6px}
+.jg .wg .ck{line-height:1.4;font-size:19px;padding:10px 0}
+.jg .wx{margin-top:56px;display:grid;gap:40px}
+/* 글 하나 */
+.jg .dt{font-size:30px;line-height:1.35;font-weight:800;letter-spacing:-.035em;margin-top:12px}
+.jg .dh{margin-top:12px}
+.jg .dx{margin-top:24px;font-size:19px;line-height:1.75;white-space:pre-line;max-width:640px}
+.jg .df{margin-top:24px;border-top:1px solid var(--line)}
+.jg .df div{display:flex;gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}
+.jg .df dt{flex:none;width:64px;color:var(--sub)}
+.jg .df dd{font-weight:700}
+.jg .df .pay{font-size:23px;line-height:29px;font-weight:800;letter-spacing:-.03em}
+.jg .dn{margin-top:24px;max-width:640px}
+.jg .da{margin-top:36px;background:var(--mist);padding:28px 24px}
+.jg .da p{margin-top:8px}
+.jg .da .btn{margin-top:20px}
+.jg .dr{margin-top:20px}
+.jg .dr .ml{font-weight:500;color:var(--sub);text-decoration-thickness:1px}
+.jg .ww{max-width:760px}
+.jg .ww .btn{margin-top:24px}
+.jg .ww .ls,.jg .ww .dn{margin-top:8px}
+.jg .ww h2{margin-top:56px}
+/* 페이지 안의 이동 한 벌: 휴대폰에서는 엄지가 닿는 아래, 넓은 화면에서는 위 메뉴 밑 */
+@media (max-width:899px){
+html{scroll-padding-bottom:96px}
+.jg .cmn{position:fixed;left:0;right:0;bottom:0;z-index:8;padding-bottom:env(safe-area-inset-bottom)}
+.jg .cmn .tbi{padding:14px 0 16px}
+body:has(input.inp:focus) .cmn{display:none}
+.jg .ft{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+}
+@media (max-width:359px){.jg .cmn .tbi{font-size:16px}.jg .bar .btn{padding-left:16px;padding-right:16px}}
+html[lang="en"] .jg .cat .tab{flex:none;max-width:none;padding-left:14px;padding-right:14px}
+@media (min-width:900px){
+.jg .cmn{display:flex;gap:36px;padding:0 max(40px,calc(50% - 600px));border-top:0;border-bottom:1px solid var(--line)}
+.jg .cmn .tbi{border-top:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:14px 2px 11px;color:var(--sub)}
+.jg .cmn .tbi:hover{color:var(--primary)}
+.jg .cmn .tbi.on{color:var(--ink);border-bottom-color:var(--ink)}
+.jg .cv{padding-top:28px}
+.jg .cp{padding-top:44px}
+.jg .bar h1{font-size:52px}
+.jg .cg-m>.wt,.jg .cg-s>aside:first-child{margin-top:0}
+.jg .dt{font-size:42px;line-height:1.3}
+.jg .dx{font-size:20px}
+.jg .dg{display:grid;grid-template-columns:minmax(0,16fr) minmax(0,10fr);column-gap:64px;align-items:start}
+.jg .da{margin-top:12px;padding:32px}
+.jg .wg{grid-template-columns:repeat(3,minmax(0,1fr));gap:48px;margin-top:56px}
+.jg .wx{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center}
+.jg .pcs span{height:52px}
+.jg .sel{max-width:520px}
+html[lang="en"] .jg .po{grid-template-columns:92px minmax(0,1fr)}
+}
+</style>
+</head>
+<body class="jg">
+<!-- hd:community -->
+<a class="vh-f" href="#main"><span class="ko">본문으로 건너뛰기</span><span class="en">Skip to content</span></a>
+<header class="hd"><div class="in hd-in">
+<a class="brand" href="/"><svg class="mark" viewBox="0 0 30 30" width="30" height="30" aria-hidden="true" focusable="false"><path d="M15,0.5 L10,10 L15,15 Z" fill="#FFC53A"/><path d="M15,0.5 L20,10 L15,15 Z" fill="#FFB120"/><path d="M29.5,15 L20,10 L15,15 Z" fill="#FF8F6E"/><path d="M29.5,15 L20,20 L15,15 Z" fill="#FF714E"/><path d="M15,29.5 L20,20 L15,15 Z" fill="#5CC79A"/><path d="M15,29.5 L10,20 L15,15 Z" fill="#3DB47D"/><path d="M0.5,15 L10,20 L15,15 Z" fill="#4AA8DC"/><path d="M0.5,15 L10,10 L15,15 Z" fill="#2D8ECF"/><rect x="12.5" y="12.5" width="5" height="5" fill="#FFFFFF"/></svg><span>HebronGuide<sup class="tm-mark">™</sup></span></a>
+<div class="hd-r"><button class="tl-b" type="button" id="lang-btn" onclick="toggleLang()" aria-label="언어 바꾸기, Change language"><span id="lang-label" lang="en">English</span></button><div class="mn"><button class="mb" type="button" id="hgBurger" onclick="toggleMenu()" aria-expanded="false" aria-controls="hgDrawer"><span class="ko">메뉴</span><span class="en">Menu</span></button>
+<div class="mp" id="hgDrawer">
+<ul><li><a class="row" href="/people/"><span><span class="ko">환대의 얼굴들</span><span class="en">Faces of Hospitality</span></span></a></li></ul>
+<p class="mt"><span class="ko">처음 오신 분</span><span class="en">Just arriving</span></p><ul>
+<li><a class="row" href="/arrive.html"><span><span class="ko">막 도착했어요</span><span class="en">Just arrived</span></span></a></li>
+<li><a class="row" href="/hospitality-board.html"><span><span class="ko">게시판</span><span class="en">Board</span></span></a></li>
+<li><a class="row" href="/faq.html"><span><span class="ko">자주 묻는 질문</span><span class="en">FAQ</span></span></a></li>
+<li><a class="row" href="/about.html"><span><span class="ko">헤브론 이야기</span><span class="en">About Hebron</span></span></a></li>
+<li><a class="row" href="/career-ready.html"><span><span class="ko">환대의 커리어</span><span class="en">Career Ready</span></span></a></li>
+</ul><p class="mt"><span class="ko">함께하는 분</span><span class="en">Joining in</span></p><ul>
+<li><a class="row" href="/ad-request.html#list"><span><span class="ko">무료 등재 신청</span><span class="en">List for free</span></span><span class="sub"><span class="ko">교회와 업소</span><span class="en">churches and businesses</span></span></a></li>
+<li><a class="row" href="/volunteer.html"><span><span class="ko">환대의 자원봉사</span><span class="en">Volunteer</span></span></a></li>
+<li><a class="row" href="/donate.html"><span><span class="ko">환대의 후원</span><span class="en">Support</span></span></a></li>
+<li><a class="row" href="https://nanuriweb.com" target="_blank" rel="noopener"><span><span class="ko">홈페이지 제작 나누리웹</span><span class="en">Websites by NanuriWeb</span></span></a></li>
+</ul><p class="mt cm-x"><span class="ko">커뮤니티</span><span class="en">Community</span></p><ul class="cm-x">
+<li><a class="row" href="/community.html#posts"><span><span class="ko">이웃 글</span><span class="en">Neighbor posts</span></span></a></li>
+<li><a class="row" href="/community.html#jobs"><span><span class="ko">구인구직</span><span class="en">Jobs</span></span></a></li>
+</ul></div></div></div>
+<nav class="gn" aria-label="주요 메뉴, Main menu"><a class="tl" href="/#cities"><span class="ko">도시</span><span class="en">City</span></a><a class="tl" href="/arrive.html"><span class="ko">도착</span><span class="en">Arrived</span></a><a class="tl" href="/open.html"><span class="ko">돕기</span><span class="en">Lend a hand</span></a><a class="tl" href="/people/"><span class="ko">얼굴들</span><span class="en">People</span></a><a class="tl on cm-x" href="/community.html" aria-current="page"><span class="ko">커뮤니티</span><span class="en">Community</span></a></nav>
+</div></header>
+<div class="mv" id="hgMenuOverlay" onclick="closeMenu()"></div>
+<!-- /hd -->
+<nav class="tb cmn cm-x" id="cmNav" aria-label="커뮤니티 안 메뉴, Inside Community">
+<a class="tbi" href="#home" data-v="home"><span class="ko">처음</span><span class="en">Home</span></a>
+<a class="tbi" href="#welcome" data-v="welcome"><span class="ko">마중</span><span class="en">Welcome</span></a>
+<a class="tbi" href="#posts" data-v="posts"><span class="ko">이웃 글</span><span class="en">Posts</span></a>
+<a class="tbi" href="#jobs" data-v="jobs"><span class="ko">구인구직</span><span class="en">Jobs</span></a>
+</nav>
+<main>
+<!-- 커뮤니티를 감춰 둔 동안에만 보인다. 켜고 끄는 줄은 jogakbo.css 의 「커뮤니티 감춤」 -->
+<div class="in cp cm-soon" id="cmSoon"><h1 class="h1 h1c" tabindex="-1"><span class="ko">커뮤니티는 준비하고 있어요</span><span class="en">The community is on its way</span></h1><p class="lead"><span class="ko">이웃이 직접 글을 쓸 수 있을 때 열게요. 지금 막막한 일이 있으시면 한 사람을 이어 드려요.</span><span class="en">It opens when neighbors can write here themselves. If you need a hand now, we will connect you with someone.</span></p><a class="btn go" href="/arrive.html"><span class="ko">한 사람 만나기</span><span class="en">Meet one person</span></a><p><a class="ml" href="/hospitality-board.html"><span class="ko">게시판 보기</span><span class="en">See the board</span></a></p></div>
+<div id="main" class="cm-x"><noscript><div class="in cp"><h1 class="h1 h1c">헤브론 커뮤니티</h1><p class="lead">이 화면을 보시려면 브라우저의 자바스크립트를 켜 주세요. This page needs JavaScript.</p><p><a class="ml" href="/hospitality-board.html">게시판, Board</a></p></div></noscript></div></main>
+<!-- ft -->
+<footer class="ft"><div class="in">
+<div class="ft-b"><p class="ft-l"><span class="ko">어디에 도착하든, 첫 밤이 혼자가 아니도록.</span><span class="en">Wherever you land, so the first night isn’t spent alone.</span></p>
+<p class="ft-k"><a class="tl" href="mailto:Hebronplatform@gmail.com">Hebronplatform@gmail.com</a><a class="tl" href="/privacy.html"><span class="ko">개인정보</span><span class="en">Privacy</span></a><a class="tl" href="/terms.html"><span class="ko">이용약관</span><span class="en">Terms</span></a></p>
+<p class="sm">© 2026 HebronGuide™ Hebron Platform LLC, <span class="ko">무단 전재와 복제 금지</span><span class="en">All rights reserved</span></p></div>
+</div></footer>
+<!-- /ft -->
+<template id="art-talk"><svg class="sc" viewBox="0 0 520 300" width="520" height="300" aria-hidden="true" focusable="false"><rect x="-160" y="0" width="160" height="130" fill="#E6F6FD"/><rect x="-6" y="0" width="6" height="130" fill="#DCF2FC"/><rect x="-160" y="124" width="154" height="6" fill="#DCF2FC"/><rect x="-160" y="130" width="160" height="90" fill="#D6F0FC"/><rect x="-6" y="130" width="6" height="90" fill="#C7EAFA"/><rect x="-160" y="214" width="154" height="6" fill="#C7EAFA"/><rect x="520" y="0" width="160" height="120" fill="#E6F6FD"/><rect x="674" y="0" width="6" height="120" fill="#DCF2FC"/><rect x="520" y="114" width="154" height="6" fill="#DCF2FC"/><rect x="520" y="120" width="160" height="100" fill="#D6F0FC"/><rect x="674" y="120" width="6" height="100" fill="#C7EAFA"/><rect x="520" y="214" width="154" height="6" fill="#C7EAFA"/><rect x="0" y="0" width="150" height="110" fill="#D6F0FC"/><rect x="144" y="0" width="6" height="110" fill="#C7EAFA"/><rect x="0" y="104" width="144" height="6" fill="#C7EAFA"/><rect x="150" y="0" width="200" height="80" fill="#E6F6FD"/><rect x="344" y="0" width="6" height="80" fill="#DCF2FC"/><rect x="150" y="74" width="194" height="6" fill="#DCF2FC"/><rect x="350" y="0" width="170" height="130" fill="#BFE6FA"/><rect x="514" y="0" width="6" height="130" fill="#AADCF8"/><rect x="350" y="124" width="164" height="6" fill="#AADCF8"/><rect x="0" y="110" width="90" height="110" fill="#E6F6FD"/><rect x="84" y="110" width="6" height="110" fill="#DCF2FC"/><rect x="0" y="214" width="84" height="6" fill="#DCF2FC"/><rect x="90" y="110" width="60" height="110" fill="#BFE6FA"/><rect x="144" y="110" width="6" height="110" fill="#AADCF8"/><rect x="90" y="214" width="54" height="6" fill="#AADCF8"/><rect x="150" y="80" width="200" height="140" fill="#FFF1B5"/><rect x="344" y="80" width="6" height="140" fill="#FFEB9D"/><rect x="150" y="214" width="194" height="6" fill="#FFEB9D"/><rect x="350" y="130" width="170" height="90" fill="#D6F0FC"/><rect x="514" y="130" width="6" height="90" fill="#C7EAFA"/><rect x="350" y="214" width="164" height="6" fill="#C7EAFA"/><g transform="translate(40 236) scale(0.9 0.9)"><path d="M0,0 V-70" fill="none" stroke="#9A6B4B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-46,-60 L0,-190 V-60Z" fill="#5CC79A"/><path d="M0,-190 L46,-60 H0Z" fill="#46B38A"/><path d="M-46,-60 H46" fill="none" stroke="#3FA17C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(488 232) scale(1 1)"><path d="M0,0 V-70" fill="none" stroke="#9A6B4B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-46,-60 L0,-190 V-60Z" fill="#7FD0A2"/><path d="M0,-190 L46,-60 H0Z" fill="#5CC79A"/><path d="M-46,-60 H46" fill="none" stroke="#52B38A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="-160" y="220" width="160" height="80" fill="#A9E3BF"/><rect x="-6" y="220" width="6" height="80" fill="#8FD8AA"/><rect x="-160" y="294" width="154" height="6" fill="#8FD8AA"/><rect x="520" y="220" width="160" height="80" fill="#BDEACB"/><rect x="674" y="220" width="6" height="80" fill="#A7E2B9"/><rect x="520" y="294" width="154" height="6" fill="#A7E2B9"/><rect x="0" y="220" width="170" height="80" fill="#BDEACB"/><rect x="164" y="220" width="6" height="80" fill="#A7E2B9"/><rect x="0" y="294" width="164" height="6" fill="#A7E2B9"/><rect x="170" y="220" width="180" height="34" fill="#A9E3BF"/><rect x="344" y="220" width="6" height="34" fill="#8FD8AA"/><rect x="170" y="248" width="174" height="6" fill="#8FD8AA"/><rect x="350" y="220" width="170" height="80" fill="#A9E3BF"/><rect x="514" y="220" width="6" height="80" fill="#8FD8AA"/><rect x="350" y="294" width="164" height="6" fill="#8FD8AA"/><rect x="170" y="254" width="180" height="46" fill="#8FD9AE"/><rect x="344" y="254" width="6" height="46" fill="#71CB95"/><rect x="170" y="294" width="174" height="6" fill="#71CB95"/><g transform="translate(140 284) scale(0.98 0.98)"><path d="M20,-179 L34,-146 L62,-128" fill="none" stroke="#7566AE" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(62 -128) rotate(-10)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#FAD6B8"/><path d="M2,-4 L8,-11" fill="none" stroke="#FAD6B8" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M-9,-60 L-9,-14" fill="none" stroke="#FAD6B8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-9 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#5B4A42"/></g><path d="M11,-60 L11,-14" fill="none" stroke="#FAD6B8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(11 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#5B4A42"/></g><path d="M-23,-130 H23 L37,-48 Q0,-38 -37,-48Z" fill="#F2B632"/><path d="M8,-108 L15,-44" fill="none" stroke="#D4A02C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-14" cy="-218" r="9" fill="#C9D0D2"/><circle cx="-15" cy="-230" r="10" fill="#C9D0D2"/><circle cx="-7" cy="-241" r="11" fill="#C9D0D2"/><circle cx="6" cy="-245" r="11" fill="#C9D0D2"/><circle cx="18" cy="-238" r="9" fill="#C9D0D2"/><path d="M2,-208 V-190" fill="none" stroke="#E8C7AB" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M-21,-192 Q2,-200 21,-192 Q29,-187 29,-172 L25,-108 Q0,-102 -25,-108 L-29,-172 Q-29,-187 -21,-192Z" fill="#8C7AD0"/><ellipse cx="3" cy="-223" rx="18" ry="21" fill="#FAD6B8"/><circle cx="-9" cy="-219" r="4.5" fill="#EDCBAE"/><path d="M-15,-212 Q-20,-246 4,-248 Q24,-247 23,-231 Q13,-228 7,-235 Q-2,-228 -8,-224 Q-7,-214 -10,-209Z" fill="#C9D0D2"/><circle cx="5.5" cy="-221" r="1.9" fill="#23312F"/><circle cx="15.5" cy="-221" r="1.9" fill="#23312F"/><path d="M6.5,-212.5 Q11,-208.5 15,-212.5" fill="none" stroke="#B4533C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1.5" cy="-214" r="3.6" fill="#F29A83" fill-opacity=".55"/><path d="M-20,-179 L-26,-146 L10,-138" fill="none" stroke="#7E6DBB" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(10 -138) rotate(0)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#FAD6B8"/><path d="M2,-4 L8,-11" fill="none" stroke="#FAD6B8" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(262 284) scale(-1 1)"><path d="M20,-179 L36,-148 L40,-134" fill="none" stroke="#DCEDF3" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(40 -134) rotate(0)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#EDB58D"/></g><path d="M-11,-116 L-12,-62 L-13,-14" fill="none" stroke="#28617C" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-13 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#23312F"/></g><path d="M10,-116 L11,-62 L12,-14" fill="none" stroke="#2E6F8E" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(12 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#23312F"/></g><path d="M2,-208 V-190" fill="none" stroke="#DCA883" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M-21,-192 Q2,-200 21,-192 Q29,-187 29,-172 L25,-108 Q0,-102 -25,-108 L-29,-172 Q-29,-187 -21,-192Z" fill="#FFFFFF"/><ellipse cx="3" cy="-223" rx="18" ry="21" fill="#EDB58D"/><circle cx="-9" cy="-219" r="4.5" fill="#E1AB85"/><path d="M-15,-214 Q-21,-250 6,-250 Q28,-249 23,-229 Q20,-237 6,-237 Q-4,-236 -7,-224 Q-7,-214 -10,-211 Q-13,-210 -15,-214Z" fill="#3A2A22"/><circle cx="5.5" cy="-221" r="1.9" fill="#23312F"/><circle cx="15.5" cy="-221" r="1.9" fill="#23312F"/><path d="M6.5,-212.5 Q11,-208.5 15,-212.5" fill="none" stroke="#B4533C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1.5" cy="-214" r="3.6" fill="#F29A83" fill-opacity=".55"/><path d="M-18,-179 L-20,-142 L18,-134" fill="none" stroke="#DCEDF3" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(18 -134) rotate(0)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#EDB58D"/></g><g transform="translate(42 -130) scale(1 1)"><path d="M-7,-28.5 q-7,-9 0,-18 t0,-18 M7,-26.5 q-7,-9 0,-18 t0,-16" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95"/><ellipse cx="0" cy="-18.5" rx="22" ry="5.3" fill="#FFFFFF"/><path d="M-22,-18.5 Q-18.5,0 -7.9,0 H7.9 Q18.5,0 22,-18.5 Q0,-9.7 -22,-18.5Z" fill="#FF7F5C"/></g></g><g transform="translate(330 288) scale(-0.68 0.68)"><path d="M20,-179 L36,-206 L34,-240" fill="none" stroke="#D6A530" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(34 -240) rotate(-90)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#EDB58D"/><path d="M2,-4 L8,-11" fill="none" stroke="#EDB58D" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M-11,-116 L-12,-62 L-13,-14" fill="none" stroke="#4193C1" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-13 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#23312F"/></g><path d="M10,-116 L11,-62 L12,-14" fill="none" stroke="#4AA8DC" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(12 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#23312F"/></g><path d="M-19,-222 Q-22,-251 4,-251 Q28,-250 25,-222 L24,-203 Q4,-196 -17,-202 Q-21,-206 -19,-222Z" fill="#5B3A2A"/><path d="M2,-208 V-190" fill="none" stroke="#DCA883" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M-21,-192 Q2,-200 21,-192 Q29,-187 29,-172 L25,-108 Q0,-102 -25,-108 L-29,-172 Q-29,-187 -21,-192Z" fill="#FFC53A"/><ellipse cx="3" cy="-223" rx="18" ry="21" fill="#EDB58D"/><path d="M-15,-219 Q-18,-248 5,-248 Q25,-247 23,-227 Q10,-228 4,-238 Q-3,-227 -11,-223 L-12,-206 Q-16,-210 -15,-219Z" fill="#5B3A2A"/><circle cx="5.5" cy="-221" r="1.9" fill="#23312F"/><circle cx="15.5" cy="-221" r="1.9" fill="#23312F"/><path d="M6.5,-212.5 Q11,-208.5 15,-212.5" fill="none" stroke="#B4533C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1.5" cy="-214" r="3.6" fill="#F29A83" fill-opacity=".55"/><path d="M-20,-179 L-30,-146 L-24,-112" fill="none" stroke="#E5B134" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-24 -112) rotate(95)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#EDB58D"/><path d="M2,-4 L8,-11" fill="none" stroke="#EDB58D" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(412 284) scale(-0.98 0.98)"><path d="M18,-178 L42,-168 L60,-196" fill="none" stroke="#3A9681" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(60 -196) rotate(-60)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#F6C9A6"/><path d="M2,-4 L8,-11" fill="none" stroke="#F6C9A6" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M-11,-116 L-12,-62 L-13,-14" fill="none" stroke="#1E4642" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-13 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#23312F"/></g><path d="M10,-116 L11,-62 L12,-14" fill="none" stroke="#23504C" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(12 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#23312F"/></g><circle cx="-15" cy="-243" r="10" fill="#4A332B"/><path d="M2,-208 V-190" fill="none" stroke="#E4BA9A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M-21,-192 Q2,-200 21,-192 Q29,-187 29,-172 L25,-108 Q0,-102 -25,-108 L-29,-172 Q-29,-187 -21,-192Z" fill="#46B39A"/><ellipse cx="3" cy="-223" rx="18" ry="21" fill="#F6C9A6"/><circle cx="-9" cy="-219" r="4.5" fill="#E9BE9D"/><path d="M-15,-214 Q-20,-248 4,-248 Q25,-248 23,-230 Q8,-231 0,-238 Q-5,-228 -8,-216 Q-11,-210 -15,-214Z" fill="#4A332B"/><circle cx="5.5" cy="-221" r="1.9" fill="#23312F"/><circle cx="15.5" cy="-221" r="1.9" fill="#23312F"/><path d="M6.5,-212.5 Q11,-208.5 15,-212.5" fill="none" stroke="#B4533C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1.5" cy="-214" r="3.6" fill="#F29A83" fill-opacity=".55"/><path d="M-20,-179 L-29,-145 L-24,-110" fill="none" stroke="#3FA18A" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-24 -110) rotate(95)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#F6C9A6"/></g></g></svg></template>
+<template id="art-wave"><svg class="bs" viewBox="0 0 200 170" width="200" height="170" aria-hidden="true" focusable="false"><g transform="translate(104 304) scale(-1.12 1.12)"><path d="M20,-179 L31,-146 L28,-92" fill="none" stroke="#3A9681" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(28 -92) rotate(0)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#F6C9A6"/><path d="M2,-4 L8,-11" fill="none" stroke="#F6C9A6" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M-11,-116 L-12,-62 L-13,-14" fill="none" stroke="#1E4642" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-13 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#23312F"/></g><path d="M10,-116 L11,-62 L12,-14" fill="none" stroke="#23504C" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(12 0) rotate(0)"><path d="M-10,-15 H7 Q9,-8 21,-6 Q27,-5 27,0 H-10Z" fill="#23312F"/></g><circle cx="-15" cy="-243" r="10" fill="#4A332B"/><path d="M2,-208 V-190" fill="none" stroke="#E4BA9A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M-21,-192 Q2,-200 21,-192 Q29,-187 29,-172 L25,-108 Q0,-102 -25,-108 L-29,-172 Q-29,-187 -21,-192Z" fill="#46B39A"/><ellipse cx="3" cy="-223" rx="18" ry="21" fill="#F6C9A6"/><circle cx="-9" cy="-219" r="4.5" fill="#E9BE9D"/><path d="M-15,-214 Q-20,-248 4,-248 Q25,-248 23,-230 Q8,-231 0,-238 Q-5,-228 -8,-216 Q-11,-210 -15,-214Z" fill="#4A332B"/><circle cx="5.5" cy="-221" r="1.9" fill="#23312F"/><circle cx="15.5" cy="-221" r="1.9" fill="#23312F"/><path d="M6.5,-212.5 Q11,-208.5 15,-212.5" fill="none" stroke="#B4533C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1.5" cy="-214" r="3.6" fill="#F29A83" fill-opacity=".55"/><path d="M-20,-179 L-44,-190 L-50,-226" fill="none" stroke="#3FA18A" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-50 -226) rotate(-95)"><ellipse cx="5" cy="0" rx="10" ry="7" fill="#F6C9A6"/><path d="M2,-4 L8,-11" fill="none" stroke="#F6C9A6" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg></template>
+<script src="/jogakbo.js"></script>
+<script>
+(function(){
+/* ━━━ 예시 데이터는 여기 한곳에만 있다. 모두 지어낸 것이고 실제 사람, 업체, 사건이 아니다.
+   진짜 글을 받게 되면 SAMPLE 을 지우고 같은 모양의 데이터로 채운다.
+   첫 화면(index.html)이 posts 2, 5, 10 번으로 바로 거니 번호를 바꾸지 않는다. ━━━ */
+var SAMPLE={
+posts:[
+  {"id":1,"category":"질문","title":"다음 주에 린우드로 이사 옵니다. 아이 학교 등록은 무엇부터 하면 될까요?","content":"초등학교 2학년 아이가 있습니다. 집 계약은 끝났고 짐은 다음 주에 도착해요.\n\n한국에서 예방접종 기록은 영문으로 받아 두었습니다. 교육구에 먼저 연락하는 게 맞는지, 학교로 바로 가도 되는지 궁금합니다.","minutesAgo":14,"replies":0},
+  {"id":2,"category":"맛집","title":"비 오는 날 생각나는 순두부, 여러분은 어디로 가세요?","content":"이번 주 내내 비네요. 뜨끈한 국물이 생각나는데 늘 가던 곳만 가게 됩니다.\n\n혼자 가도 편한 집이면 더 좋겠습니다.","minutesAgo":52,"replies":12},
+  {"id":3,"category":"자유","title":"눈 예보에 체인을 처음 사 봤습니다","content":"남쪽에서 온 지 석 달째라 눈길 운전이 처음입니다. 주차장에서 한 번 끼워 보는 데 40분이 걸렸어요.\n\n옆집 분이 나와서 도와주셨습니다. 덕분에 저녁도 같이 먹었네요.","minutesAgo":125,"replies":9},
+  {"id":4,"category":"육아","title":"한글책 바꿔 읽으실 분 계신가요? 다섯 살, 일곱 살 책이 있어요","content":"아이들이 커서 읽지 않는 그림책이 스무 권쯤 있습니다. 비슷한 또래 책과 바꿔 읽으면 좋겠습니다.\n\n벨뷰 도서관 근처에서 만나면 편합니다.","minutesAgo":190,"replies":5},
+  {"id":5,"category":"모임","title":"토요일 아침 호숫가 함께 걸어요. 처음 오시는 분이 더 반갑습니다","content":"천천히 한 시간쯤 걷고 커피 한 잔 마시고 헤어집니다. 유모차도 괜찮은 길입니다.\n\n비가 많이 오면 쉽니다.","minutesAgo":260,"replies":7},
+  {"id":6,"category":"질문","title":"운전면허 필기시험을 한국어로 볼 수 있나요?","content":"어머니가 면허를 새로 받으셔야 합니다. 영어 시험은 부담스러워하셔서요.\n\n최근에 보신 분이 계시면 어떻게 준비하셨는지 듣고 싶습니다.","minutesAgo":330,"replies":0},
+  {"id":7,"category":"자유","title":"이민 첫해에 받은 김치 한 통을 아직도 기억합니다","content":"스무 해가 넘은 일입니다. 이름도 모르던 아래층 아주머니가 문 앞에 두고 가셨어요.\n\n이번 겨울에는 제가 한 통 더 담갔습니다. 새로 오신 분께 드리려고요.","minutesAgo":1500,"replies":23},
+  {"id":8,"category":"맛집","title":"페더럴웨이에서 조용히 이야기하기 좋은 카페 추천합니다","content":"창가 자리가 넓고 음악이 작아서 오래 앉아 있기 좋았습니다. 주차는 건물 뒤쪽이 편해요.\n\n가게 이름은 예시라서 적지 않았습니다.","minutesAgo":1720,"replies":6},
+  {"id":9,"category":"육아","title":"아이가 학교에서 말을 거의 안 한다고 합니다","content":"전학 온 지 두 달 됐습니다. 집에서는 수다스러운데 학교에서는 조용하대요.\n\n기다려 주면 되는지, 선생님께 먼저 부탁드릴 게 있는지 겪어 보신 분 이야기를 듣고 싶습니다.","minutesAgo":2900,"replies":0},
+  {"id":10,"category":"모임","title":"혼자 새해 맞으시는 분, 떡국 같이 드실래요?","content":"저희 집 식탁에 네 자리가 남습니다. 준비해 오실 것은 없어요.\n\n못 드시는 음식이 있으면 미리 알려 주세요.","minutesAgo":4400,"replies":15}
+],
+jobs:[
+  {"id":1,"type":"구인","title":"상업 청소 업체 남부 지역 수퍼바이저 구함 (켄트)","location":"켄트","salary":"월 $4,600","salaryEn":"$4,600 a month","category":"청소·건물관리","content":"저녁 시간에 현장 세 곳을 돌며 팀을 챙기는 일입니다.\n운전면허가 필요합니다.","minutesAgo":35,"firstJobOk":false},
+  {"id":2,"type":"구인","title":"한식당 주방 보조, 주 4일 저녁","location":"린우드","salary":"시급 $23","salaryEn":"$23 an hour","category":"식당·카페","content":"재료 손질과 설거지부터 시작합니다.\n주방에서는 한국어로 일합니다.","minutesAgo":80,"firstJobOk":true},
+  {"id":3,"type":"구직","title":"회계 사무 5년 경력, 오전 시간 일자리 찾습니다","location":"벨뷰","salary":"희망 시급 $32","salaryEn":"Hoping for $32 an hour","category":"사무·회계","content":"한국에서 회계팀에서 일했습니다. 아이 학교 시간에 맞춰 오전에 일하고 싶습니다.","minutesAgo":150,"firstJobOk":false},
+  {"id":4,"type":"구인","title":"마트 계산과 진열 함께하실 분","location":"페더럴웨이","salary":"시급 $22","salaryEn":"$22 an hour","category":"마트·판매","content":"주말 하루는 꼭 나오셔야 합니다.\n첫 두 주는 옆에서 같이 일하며 알려 드립니다.","minutesAgo":240,"firstJobOk":true},
+  {"id":5,"type":"구인","title":"방과 후 한글 교실 선생님","location":"벨뷰","salary":"시급 $30","salaryEn":"$30 an hour","category":"돌봄·교육","content":"초등학생 여덟 명 반입니다. 화요일과 목요일 오후에 수업합니다.","minutesAgo":410,"firstJobOk":false},
+  {"id":6,"type":"구직","title":"주말 배송 일 찾습니다. 제 차로 다닐 수 있어요","location":"타코마","salary":"협의","salaryEn":"Negotiable","category":"운전·배송","content":"토요일과 일요일 종일 가능합니다. 타코마와 페더럴웨이 길에 익숙합니다.","minutesAgo":600,"firstJobOk":false},
+  {"id":7,"type":"구인","title":"카페 오픈 근무, 새벽 5시 30분 시작","location":"시애틀","salary":"시급 $24 + 팁","salaryEn":"$24 an hour plus tips","category":"식당·카페","content":"손님 응대가 있어 기본 영어가 필요합니다.\n커피는 와서 배우셔도 됩니다.","minutesAgo":1500,"firstJobOk":true},
+  {"id":8,"type":"구인","title":"사무실 야간 청소, 두 사람이 한 조로 일합니다","location":"시애틀","salary":"시급 $25","salaryEn":"$25 an hour","category":"청소·건물관리","content":"평일 저녁 7시부터 11시까지입니다.\n도구는 모두 준비되어 있습니다.","minutesAgo":1800,"firstJobOk":true},
+  {"id":9,"type":"구직","title":"어르신 돌봄 경력 3년, 평일 낮 가능합니다","location":"린우드","salary":"희망 시급 $27","salaryEn":"Hoping for $27 an hour","category":"돌봄·교육","content":"식사 준비와 병원 동행을 해 왔습니다. 린우드에서 30분 거리까지 갑니다.","minutesAgo":3000,"firstJobOk":false},
+  {"id":10,"type":"구인","title":"무역 회사 사무 보조, 한국어와 영어 메일 업무","location":"타코마","salary":"월 $4,300","salaryEn":"$4,300 a month","category":"사무·회계","content":"주문서 정리와 메일 답장이 주된 일입니다.\n엑셀을 다룰 줄 알면 좋습니다.","minutesAgo":4500,"firstJobOk":false}
+]};
+
+/* ━━━ 두 언어: [한국어, 영어] ━━━ */
+var L={
+  site:['헤브론 커뮤니티','Hebron Community'],
+  hi:['어서 오세요','Welcome in'],need:['무엇이 필요하세요?','What do you need today?'],
+  arrived:['막 도착했어요','I just arrived'],living:['여기 살고 있어요','I live here'],
+  sample:['예시 화면입니다. 글과 일자리는 모두 지어낸 것이에요.','Sample screen. Every post and job here is made up.'],
+  sPosts:['여기 보이는 글은 모두 지어낸 예시예요. 글쓰기는 아직 준비하고 있어요.','Every post here is a made-up sample, kept in Korean. Writing is not open yet.'],
+  sJobs:['여기 보이는 일자리는 모두 지어낸 예시예요. 글쓰기는 아직 준비하고 있어요.','Every job here is a made-up sample, kept in Korean. Writing is not open yet.'],
+  sPost:['지어낸 예시 글이에요. 실제 이웃이 쓴 글이 아니에요.','This is a made-up sample. No real neighbor wrote it.'],
+  sJob:['지어낸 예시예요. 실제 업체나 사람이 올린 글이 아니에요.','This is a made-up sample. No real business or person posted it.'],
+  waitT:['첫 답을 기다리는 이웃','Neighbors waiting for a first reply'],waitN:['아는 만큼 한 줄이면 됩니다.','One line of what you know is enough.'],
+  allPosts:['이웃 글 모두 보기','See all posts'],
+  firstT:['미국 첫 직장도 괜찮은 일자리','Jobs open to first-time workers'],firstN:['미국에서 처음 일하는 분도 괜찮다고 적은 글이에요. 모두 예시입니다.','Posts that welcome people new to work in the U.S. All are samples.'],
+  allJobs:['구인구직 모두 보기','See all jobs'],
+  oneT:['아는 사람이 아직 없으세요?','Don’t know anyone yet?'],oneN:['먼저 온 한 사람을 이어 드릴게요.','We’ll connect you with one person who came before you.'],oneB:['한 사람 만나기','Meet one person'],
+  open:['지금 쓸 수 있는 곳','Open now'],
+  biz:['한인 업체','Korean businesses'],bizN:['시애틀','Seattle'],
+  board:['게시판','Board'],boardN:['컨퍼런스, 수련회, 무료 강좌','Conferences, retreats, free classes'],
+  mail:['헤브론 소식 받기','Get Hebron news'],mailN:['메일로 보내 드려요','Sent by email'],
+  list:['무료 등재 신청','List for free'],listN:['교회와 업소','Churches and businesses'],
+  posts:['이웃 글','Neighbor posts'],postsN:['먼저 묻고, 먼저 답하는 이웃들','Neighbors who ask first and answer first'],
+  jobs:['구인구직','Jobs'],jobsN:['급여와 동네를 먼저 보여 드려요.','Pay and area come first.'],
+  write:['글쓰기','Write'],writeS:['글쓰기는 준비 중','Writing opens later'],all:['전체','All'],find:['제목·내용에서 찾기','Search titles and text'],go:['찾기','Search'],
+  gPosts:['이웃 글 갈래','Kinds of posts'],gJobs:['구인, 구직 고르기','Hiring or seeking'],
+  waiting:['첫 답을 기다려요','Waiting for a first reply'],onlyWait:['첫 답을 기다리는 글만','Only posts with no reply yet'],
+  firstOk:['미국 첫 직장도 괜찮아요','First U.S. job is fine'],onlyFirst:['미국 첫 직장도 괜찮은 곳만','Only jobs open to first-timers'],
+  anyCat:['모든 업종','All fields'],anyReg:['모든 지역','All areas'],cat:['업종','Field'],reg:['지역','Area'],pay:['급여','Pay'],
+  eFind:['찾는 말이 들어간 글이 아직 없어요','No post has those words yet'],eFindN:['더 짧은 낱말로 찾아 보셔도 좋아요.','A shorter word may find more.'],eFindB:['찾는 말 지우기','Clear search'],
+  eMix:['고른 조건에 모두 맞는 글이 아직 없어요','Nothing matches everything you picked'],eMixN:['조건을 풀면 다른 글을 볼 수 있어요.','Clear the filters to see other posts.'],eMixB:['조건 모두 풀기','Clear filters'],
+  wT:['잘 오셨습니다','You made it'],wN:['오늘 할 것 하나만 골라 보실래요?','Would you like to pick just one thing for today?'],
+  saved:['표시한 내용은 이 기기에만 남아요.','Your checks stay on this device only.'],
+  cityT:['내 도시 안내','Your city guide'],city:['도시별 정착 안내','City guides'],cityN:['비자, 은행, 학교, 병원','Visas, banks, schools, clinics'],
+  toPosts:['이웃 글 목록','All neighbor posts'],toJobs:['구인구직 목록','All jobs'],
+  noReply:['첫 답을 기다리고 있어요','Waiting for a first reply'],
+  repN:['예시라서 답은 개수만 적어 두었어요.','As this is a sample, only the number of replies is shown.'],
+  soonR:['답 남기기는 아직 준비하고 있어요. 지금 도움이 필요하시면 먼저 온 한 사람을 이어 드릴게요.','Replies are not open yet. If you need help now, we can connect you with one person who came before you.'],
+  hireT:['일을 찾고 계세요?','Looking for work?'],hireN:['예시라서 지원할 수는 없어요. 대신 먼저 온 한 사람을 이어 드릴게요.','You can’t apply to a sample. We can connect you with one person who came before you.'],
+  seekT:['일할 분을 찾고 계세요?','Looking to hire?'],seekN:['예시라서 연락할 수는 없어요. 업소라면 먼저 무료로 등재해 두실 수 있어요.','You can’t contact a sample. If you run a business, you can list it for free first.'],
+  care:['일을 시작하기 전에 돈을 먼저 보내라고 하면 멈추고 주변에 물어보세요.','If anyone asks you to send money before you start work, stop and ask someone you trust.'],
+  report:['신고·삭제 요청','Report or remove'],
+  soonT:['글쓰기는 준비하고 있어요','Writing is on its way'],
+  soonN:['글과 답을 안전하게 올리고 지킬 방법을 갖춘 뒤에 엽니다. 지금 도움이 필요하시면 먼저 온 한 사람을 이어 드릴게요.','We’ll open it once posts and replies can be kept safe. If you need help now, we can connect you with one person who came before you.'],
+  safeT:['글쓰기가 열리면','When writing opens'],
+  safe:['글에는 집 주소, 전화번호, 항공편을 적지 않는 것이 좋아요. 동네와 날짜면 충분합니다.','Please leave out your home address, phone number and flight. Your area and dates are enough.'],
+  lostT:['찾는 글이 여기 없어요','That post isn’t here'],lostN:['주소가 바뀌었거나 지워진 글일 수 있어요.','It may have moved or been removed.']
+};
+var WORDS={'자유':'Talk','질문':'Questions','맛집':'Food','육아':'Parenting','모임':'Meetups','구인':'Hiring','구직':'Seeking',
+  '청소·건물관리':'Cleaning','식당·카페':'Food service','마트·판매':'Retail','사무·회계':'Office','운전·배송':'Driving','돌봄·교육':'Care and teaching',
+  '시애틀':'Seattle','벨뷰':'Bellevue','린우드':'Lynnwood','켄트':'Kent','페더럴웨이':'Federal Way','타코마':'Tacoma'};
+var TAG={'질문':'ts','육아':'tg','맛집':'to','자유':'tw','모임':'ty','구인':'ts','구직':'tg'};
+var KINDS={posts:['자유','질문','맛집','육아','모임'],jobs:['구인','구직'],
+  cat:['청소·건물관리','식당·카페','마트·판매','사무·회계','운전·배송','돌봄·교육'],reg:['시애틀','벨뷰','린우드','켄트','페더럴웨이','타코마']};
+var STEPS=[
+  [['첫날','Day one'],[['a1','가족에게 잘 도착했다고 알리기','Tell your family you arrived safely'],['a2','휴대폰이 되는지 확인하기','Check that your phone works'],['a3','물, 간단한 먹을거리, 이불 챙기기','Get water, simple food and bedding']]],
+  [['첫 주','First week'],[['b1','은행 계좌 만들기','Open a bank account'],['b2','아이 학교 등록 서류 물어보기','Ask what the school needs to enroll your child'],['b3','가까운 한인 마트와 병원 알아 두기','Find the nearest Korean market and clinic'],['b4','이웃 한 사람과 인사하기','Say hello to one neighbor']]],
+  [['첫 달','First month'],[['c1','운전면허와 차 보험 알아보기','Look into a driver’s license and car insurance'],['c2','건강보험 가입 방법 확인하기','Check how to get health insurance'],['c3','일자리와 모임 둘러보기','Look around for work and gatherings']]]
+];
+
+/* ━━━ 그리기: 모든 글은 글자로만 넣는다(textContent). HTML 로 읽지 않는다 ━━━ */
+var root=document.documentElement,main=document.getElementById('main'),soonEl=document.getElementById('cmSoon');
+/* 감춰 둔 동안인가: jogakbo.css 의 「커뮤니티 감춤」 한 줄이 정한다 */
+function hidden(){return getComputedStyle(soonEl).display!=='none';}
+function en(){return root.lang==='en';}
+function t(k){return L[k][en()?1:0];}
+function w(s){return en()?(WORDS[s]||s):s;}
+function el(tag,at){
+  var e=document.createElement(tag),k;
+  for(k in at||{})if(at[k]!=null&&at[k]!==false)e.setAttribute(k,at[k]===true?'':at[k]);
+  for(var i=2;i<arguments.length;i++)add(e,arguments[i]);
+  return e;
+}
+function add(e,c){
+  if(c==null||c===false||c==='')return;
+  if(Array.isArray(c))c.forEach(function(x){add(e,x);});
+  else e.appendChild(typeof c==='object'?c:document.createTextNode(String(c)));
+}
+function art(id){return document.getElementById(id).content.firstElementChild.cloneNode(true);}
+function h1(s,cls,lang){return el('h1',{'class':cls||'h1 h1c',tabindex:'-1',lang:lang},s);}
+function ago(m){
+  if(m<60)return en()?m+' min ago':m+'분 전';
+  if(m<1440){var h=Math.floor(m/60);return en()?h+' hr ago':h+'시간 전';}
+  var d=Math.floor(m/1440);return d===1?(en()?'Yesterday':'어제'):(en()?d+' days ago':d+'일 전');
+}
+function ans(n){return en()?n+(n===1?' reply':' replies'):'답 '+n;}
+function pay(j){return en()?j.salaryEn:j.salary;}
+function tag(k){return el('span',{'class':'tag '+TAG[k]},w(k));}
+function postRow(p,hn){
+  return el('li',null,el('a',{'class':'po',href:'#posts/'+p.id},tag(p.category),
+    el('div',{'class':'po-b'},el(hn,{'class':'po-t',lang:'ko'},p.title),
+      el('span',{'class':'po-m'},el('span',null,ago(p.minutesAgo)),p.replies?el('span',null,ans(p.replies)):el('span',{'class':'wv'},t('waiting'))))));
+}
+function jobRow(j,hn){
+  return el('li',null,el('a',{'class':'jb',href:'#jobs/'+j.id},
+    el('span',{'class':'jb-p'},el('b',null,pay(j)),el('span',null,w(j.location))),
+    el('div',{'class':'jb-b'},el(hn,{'class':'po-t',lang:'ko'},j.title),
+      el('span',{'class':'po-m'},tag(j.type),el('span',null,w(j.category)),j.firstJobOk&&el('span',null,t('firstOk'))))));
+}
+function ls(items){return el('ul',{'class':'ls'},items);}
+function link(href,k,sub){return el('li',null,el('a',{'class':'row',href:href},el('span',null,t(k)),sub&&el('span',{'class':'sub'},t(sub))));}
+function meet(main){
+  return el('aside',{'class':'mt1'},el('h2',{'class':'h3'},t('oneT')),el('p',null,t('oneN')),
+    el('a',{'class':main?'btn go':'btn',href:'/arrive.html'},t('oneB')),art('art-wave'));
+}
+function places(){
+  return el('section',{'class':'hl'},el('h2',{'class':'h3'},t('open')),ls([
+    link('/seattle/?tab=business','biz','bizN'),link('/hospitality-board.html','board','boardN'),
+    link('/newsletter.html','mail','mailN'),link('/ad-request.html#list','list','listN')]));
+}
+
+function vHome(){
+  return [el('section',{'class':'in cv'},
+      el('div',{'class':'cv-t'},el('p',{'class':'cv-n'},t('site')),h1(t('hi')),el('p',{'class':'nt'},t('sample')),
+        el('h2',{'class':'h3'},t('need')),
+        el('div',{'class':'cv-b'},el('a',{'class':'pk pk1',href:'#welcome'},t('arrived')),el('a',{'class':'pk pk2',href:'#waiting'},t('living')))),
+      el('div',{'class':'cv-a'},art('art-talk'))),
+    el('div',{'class':'in cg'},
+      el('div',{'class':'cg-m'},
+        el('section',{'class':'wt'},el('h2',{'class':'h2'},t('waitT')),el('p',null,t('waitN')),
+          ls(SAMPLE.posts.filter(function(p){return !p.replies;}).map(function(p){return postRow(p,'h3');})),
+          el('a',{'class':'ml',href:'#posts'},t('allPosts'))),
+        el('div',{'class':'ps'},places())),
+      el('div',{'class':'cg-s'},
+        el('section',{'class':'jbs'},el('h2',{'class':'h2'},t('firstT')),el('p',null,t('firstN')),
+          ls(SAMPLE.jobs.filter(function(j){return j.firstJobOk;}).slice(0,3).map(function(j){return jobRow(j,'h3');})),
+          el('a',{'class':'ml',href:'#jobs'},t('allJobs'))),
+        meet(true)))];
+}
+
+/* 마중 */
+var TOTAL=STEPS.reduce(function(n,s){return n+s[1].length;},0);
+function readDone(){try{var a=JSON.parse(localStorage.getItem('hg_welcome_done')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+var done=readDone();
+function doneN(){return STEPS.reduce(function(n,s){return n+s[1].filter(function(i){return done.indexOf(i[0])>=0;}).length;},0);}
+function drawDone(){
+  var n=doneN();
+  [].forEach.call(document.getElementById('pcs').children,function(s,i){s.className=i<n?'q'+i%4:'';});
+  document.getElementById('doneN').textContent=en()?n+' of '+TOTAL+' done':TOTAL+'가지 가운데 '+n+'가지 했어요';
+}
+function vWelcome(){
+  var pcs=el('div',{'class':'pcs',id:'pcs','aria-hidden':'true'});
+  for(var i=0;i<TOTAL;i++)pcs.appendChild(el('span'));
+  return [el('div',{'class':'in cp'},h1(t('wT')),el('p',{'class':'lead'},t('wN')),pcs,
+    el('p',{'class':'wn',id:'doneN',role:'status','aria-live':'polite'}),
+    el('div',{'class':'wg'},STEPS.map(function(s){
+      return el('section',null,el('h2',{'class':'h3'},s[0][en()?1:0]),ls(s[1].map(function(i){
+        var c=el('input',{type:'checkbox','class':'cb',id:'st-'+i[0],'data-step':i[0]});
+        c.checked=done.indexOf(i[0])>=0;
+        return el('li',null,el('label',{'class':'ck','for':'st-'+i[0]},c,el('span',{'class':'bx','aria-hidden':'true'}),el('span',{'class':'ck-t'},i[en()?2:1])));
+      })));
+    })),
+    el('p',{'class':'sm dn'},t('saved')),
+    el('div',{'class':'wx'},meet(true),el('section',{'class':'hl'},el('h2',{'class':'h3'},t('cityT')),ls([link('/#cities','city','cityN'),link('/seattle/?tab=business','biz','bizN')]))))];
+}
+
+/* 목록 */
+var f={posts:fresh('posts'),jobs:fresh('jobs')};
+function fresh(k){return k==='posts'?{tab:'',q:'',only:false}:{tab:'',q:'',cat:'',reg:'',only:false};}
+function has(q){
+  var c=function(s){return s.toLowerCase().replace(/\s+/g,'');},n=c(q);
+  for(var i=1;i<arguments.length;i++)if(c(arguments[i]).indexOf(n)>=0)return true;
+  return !n;
+}
+function pick(k,any){
+  return el('div',null,el('label',{'for':k},t(k)),el('select',{'class':'inp',id:k,'data-pick':k},
+    el('option',{value:''},t(any)),KINDS[k].map(function(i){return el('option',{value:i},w(i));})));
+}
+function vList(k){
+  return [el('div',{'class':'in cg cp'},el('div',{'class':'cg-m'},
+    el('div',{'class':'bar'},h1(t(k)),el('a',{'class':'btn',href:'#write'},t('writeS'))),
+    el('p',{'class':'lead'},t(k+'N')),
+    el('p',{'class':'nt'},t(k==='posts'?'sPosts':'sJobs')),
+    el('form',{'class':'sr',role:'search',id:'find'},el('label',{'class':'vh','for':'q'},t('find')),
+      el('input',{'class':'inp',id:'q',type:'search',autocomplete:'off',enterkeyhint:'search',placeholder:t('find')}),
+      el('button',{type:'submit','class':'btn bl'},t('go'))),
+    el('div',{'class':'tabs'+(k==='posts'?' cat':''),role:'group','aria-label':t(k==='posts'?'gPosts':'gJobs')},
+      [''].concat(KINDS[k]).map(function(c){return el('button',{type:'button','class':'tab','data-tab':c},c?w(c):t('all'));})),
+    k==='jobs'&&el('div',{'class':'sel'},pick('cat','anyCat'),pick('reg','anyReg')),
+    el('div',{'class':'fr2'},el('button',{type:'button','class':'fx',id:'only'},el('i',{'aria-hidden':'true'}),el('span',null,t(k==='posts'?'onlyWait':'onlyFirst'))),
+      el('p',{'class':'cnt-n',id:'count',role:'status','aria-live':'polite'})),
+    el('div',{id:'list'})),
+    el('div',{'class':'cg-s'},meet(true)))];
+}
+/* 단추와 칸을 지금 조건에 맞추고 목록만 다시 그린다. 결과 수 칸은 그대로 두어야 화면 낭독기가 읽는다 */
+function drawList(){
+  var k=view[0],s=f[k],box=document.getElementById('list'),q=document.getElementById('q'),list;
+  if(!box)return;
+  if(q.value!==s.q)q.value=s.q;
+  [].forEach.call(main.querySelectorAll('[data-tab]'),function(b){var on=b.getAttribute('data-tab')===s.tab;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+  [].forEach.call(main.querySelectorAll('[data-pick]'),function(x){x.value=s[x.getAttribute('data-pick')];});
+  document.getElementById('only').setAttribute('aria-pressed',s.only);
+  if(k==='posts')list=SAMPLE.posts.filter(function(p){return (!s.tab||p.category===s.tab)&&(!s.only||!p.replies)&&has(s.q,p.title,p.content);});
+  else list=SAMPLE.jobs.filter(function(j){return (!s.tab||j.type===s.tab)&&(!s.cat||j.category===s.cat)&&(!s.reg||j.location===s.reg)&&(!s.only||j.firstJobOk)&&has(s.q,j.title,j.content,j.location,j.category);});
+  document.getElementById('count').textContent=en()?list.length+(list.length===1?' result':' results'):list.length+'건';
+  box.textContent='';
+  if(list.length)box.appendChild(ls(list.map(function(x){return (k==='posts'?postRow:jobRow)(x,'h2');})));
+  else{
+    var e=s.q&&!s.tab&&!s.only&&!s.cat&&!s.reg?'eFind':'eMix';
+    box.appendChild(el('div',{'class':'emp'},el('p',{'class':'h3'},t(e)),el('p',null,t(e+'N')),el('button',{type:'button','class':'btn',id:'reset','data-was':e},t(e+'B'))));
+  }
+}
+
+/* 글 하나 */
+function report(){return el('p',{'class':'dr'},el('a',{'class':'ml',href:'mailto:Hebronplatform@gmail.com?subject='+encodeURIComponent('[HebronGuide] 신고·삭제 요청')},t('report')));}
+function vPost(p){
+  return [el('div',{'class':'in cp'},el('a',{'class':'ml',href:'#posts'},t('toPosts')),
+    el('article',{'class':'dg'},
+      el('div',null,el('p',{'class':'po-m dh'},tag(p.category),el('span',null,ago(p.minutesAgo))),
+        h1(p.title,'dt','ko'),el('p',{'class':'nt'},t('sPost')),el('p',{'class':'dx',lang:'ko'},p.content),report()),
+      el('section',{'class':'da'},el('h2',{'class':'h3'},p.replies?ans(p.replies):t('noReply')),
+        !!p.replies&&el('p',null,t('repN')),el('p',null,t('soonR')),el('a',{'class':'btn go',href:'/arrive.html'},t('oneB')))))];
+}
+function vJob(j){
+  var hire=j.type==='구인';
+  function fact(k,v,cls){return el('div',null,el('dt',null,t(k)),el('dd',{'class':cls},v));}
+  return [el('div',{'class':'in cp'},el('a',{'class':'ml',href:'#jobs'},t('toJobs')),
+    el('article',{'class':'dg'},
+      el('div',null,el('p',{'class':'po-m dh'},tag(j.type),el('span',null,ago(j.minutesAgo)),j.firstJobOk&&el('span',null,t('firstOk'))),
+        h1(j.title,'dt','ko'),el('p',{'class':'nt'},t('sJob')),
+        el('dl',{'class':'df'},fact('pay',pay(j),'pay'),fact('reg',w(j.location)),fact('cat',w(j.category))),
+        el('p',{'class':'dx',lang:'ko'},j.content),report()),
+      el('section',{'class':'da'},el('h2',{'class':'h3'},t(hire?'hireT':'seekT')),el('p',null,t(hire?'hireN':'seekN')),
+        hire&&el('p',null,t('care')),
+        el('a',{'class':'btn go',href:hire?'/arrive.html':'/ad-request.html#list'},t(hire?'oneB':'list')))))];
+}
+function vWrite(){
+  return [el('div',{'class':'in cp'},el('div',{'class':'ww'},h1(t('soonT')),el('p',{'class':'lead'},t('soonN')),
+    el('a',{'class':'btn go',href:'/arrive.html'},t('oneB')),
+    el('h2',{'class':'h3'},t('safeT')),el('p',{'class':'dn'},t('safe')),
+    el('h2',{'class':'h3'},t('open')),ls([link('/hospitality-board.html','board','boardN'),link('/ad-request.html#list','list','listN')])))];
+}
+function vLost(k){return [el('div',{'class':'in cp'},el('div',{'class':'ww'},h1(t('lostT')),el('p',{'class':'lead'},t('lostN')),el('a',{'class':'btn go',href:'#'+k},t(k==='jobs'?'allJobs':'allPosts'))))];}
+
+/* ━━━ 주소와 화면 ━━━ */
+var view=['home'],scrollAt={};
+function find(a,id){for(var i=0;i<a.length;i++)if(String(a[i].id)===id)return a[i];return null;}
+function draw(){
+  var a,id,x,name;
+  view=(location.hash.slice(1)||'home').split('/');a=view[0];id=view[1];
+  /* #waiting 은 첫 답을 기다리는 글만 켠 이웃 글 */
+  if(a==='waiting'){f.posts=fresh('posts');f.posts.only=true;a=view[0]='posts';id=undefined;try{history.replaceState(null,'','#posts');}catch(e){}}
+  var nodes;
+  if(a==='home'){nodes=vHome();}
+  else if(a==='welcome'){nodes=vWelcome();name=t('wT');}
+  else if(a==='write'){nodes=vWrite();name=t('soonT');}
+  else if((a==='posts'||a==='jobs')&&!id){nodes=vList(a);name=t(a);}
+  else if(a==='posts'&&(x=find(SAMPLE.posts,id))){nodes=vPost(x);name=x.title;}
+  else if(a==='jobs'&&(x=find(SAMPLE.jobs,id))){nodes=vJob(x);name=x.title;}
+  else{nodes=vLost(a);name=t('lostT');}
+  main.textContent='';add(main,nodes);
+  if(a==='welcome')drawDone();
+  drawList();
+  [].forEach.call(document.querySelectorAll('#cmNav a'),function(l){
+    var on=l.getAttribute('data-v')===a;l.classList.toggle('on',on);
+    if(on)l.setAttribute('aria-current',id?'true':'page');else l.removeAttribute('aria-current');
+  });
+  document.title=(name&&!hidden()?name+' — ':'')+t('site')+' — HebronGuide';
+}
+function title(){var h=(hidden()?soonEl:main).querySelector('h1');if(h)h.focus({preventScroll:true});}
+window.addEventListener('hashchange',function(){
+  if(location.hash==='#main'){try{history.replaceState(null,'','#'+view.join('/'));}catch(e){}title();return;}
+  var from=view;draw();
+  /* 글에서 목록으로 돌아오면 보던 자리로, 아니면 맨 위로 */
+  window.scrollTo(0,!view[1]&&from[1]&&from[0]===view[0]?scrollAt[view[0]]||0:0);
+  title();
+});
+/* 본문으로 건너뛰기가 화면 주소를 바꾸지 않게 한다 */
+document.querySelector('.vh-f').addEventListener('click',function(e){e.preventDefault();window.scrollTo(0,0);title();});
+document.addEventListener('hg-lang',function(){var y=window.pageYOffset;draw();window.scrollTo(0,y);});
+
+main.addEventListener('click',function(e){
+  var k=view[0],b=e.target.closest('button'),a=e.target.closest('a');
+  if(a&&!view[1]&&(k==='posts'||k==='jobs'))scrollAt[k]=window.pageYOffset;
+  if(!b)return;
+  if(b.hasAttribute('data-tab')){f[k].tab=b.getAttribute('data-tab');drawList();}
+  else if(b.id==='only'){f[k].only=!f[k].only;drawList();}
+  else if(b.id==='reset'){
+    var search=b.getAttribute('data-was')==='eFind';
+    f[k]=fresh(k);drawList();
+    if(search)document.getElementById('q').focus();else title();
+  }
+});
+main.addEventListener('input',function(e){if(e.target.id==='q'){f[view[0]].q=e.target.value;drawList();}});
+main.addEventListener('submit',function(e){e.preventDefault();var q=document.getElementById('q');f[view[0]].q=q.value;drawList();q.blur();});
+main.addEventListener('change',function(e){
+  var x=e.target,p=x.getAttribute('data-pick'),s=x.getAttribute('data-step');
+  if(p){f.jobs[p]=x.value;drawList();}
+  if(s){
+    done=done.filter(function(i){return i!==s;});if(x.checked)done.push(s);
+    try{localStorage.setItem('hg_welcome_done',JSON.stringify(done));}catch(err){}
+    drawDone();
+  }
+});
+draw();
+})();
+</script>
+</body>
+</html>
