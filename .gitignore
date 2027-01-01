@@ -1,4 +1,9 @@
 
+# node_modules — 절대 커밋 불필요 (npm install로 재생성). 2027-01-01 추적 해제.
+node_modules/
+# React/Vite 빌드 산출물 — Vercel이 npm run build로 재생성. 2027-01-01 추적 해제.
+hebronguide/dist/
+
 # Archive node_modules (절대 커밋 불필요)
 99_Archive/**/node_modules/
 99_Archive/**/__pycache__/
